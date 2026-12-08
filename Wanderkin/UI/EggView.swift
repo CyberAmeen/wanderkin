@@ -7,7 +7,12 @@ enum EggArt {
         switch kind {
         case .starter(let pattern): return "starter_\(pattern % 3 + 1)"
         case .gift: return "gift"
+        case .pairing: return exists("hybrid_egg") ? "hybrid_egg" : "starter_2"
         }
+    }
+
+    static func exists(_ name: String) -> Bool {
+        Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Eggs") != nil
     }
 
     static func image(_ name: String) -> Image {
@@ -66,10 +71,10 @@ struct EggShellHalves: View {
     var body: some View {
         let name = EggArt.fileName(kind)
         ZStack {
-            EggArt.image("shell_bottom_\(name)").resizable().scaledToFit()
+            EggArt.image(EggArt.exists("shell_bottom_\(name)") ? "shell_bottom_\(name)" : "shell_bottom").resizable().scaledToFit()
                 .offset(y: 40 * burst)
                 .opacity(1 - burst * 0.8)
-            EggArt.image("shell_top_\(name)").resizable().scaledToFit()
+            EggArt.image(EggArt.exists("shell_top_\(name)") ? "shell_top_\(name)" : "shell_top").resizable().scaledToFit()
                 .rotationEffect(.degrees(-35 * burst))
                 .offset(x: -60 * burst, y: -160 * burst)
                 .opacity(1 - burst)

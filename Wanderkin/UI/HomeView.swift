@@ -5,6 +5,8 @@ struct HomeView: View {
     @Environment(GameStore.self) private var store
     @State private var showRigLab = false
     @State private var showDev = false
+    @State private var showPair = false
+    @State private var giveSpecies = "owl"
 
     private var balance: GameBalance { store.engine.balance }
 
@@ -31,6 +33,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showRigLab) { RigLabView() }
+            .sheet(isPresented: $showPair) { PairView() }
         }
     }
 
@@ -85,10 +88,13 @@ struct HomeView: View {
                 HStack(spacing: 14) {
                     EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75).frame(width: 64)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(egg.kind == .gift ? "Gift egg" : "Mystery egg").font(.subheadline.bold())
+                        Text(eggTitle(egg)).font(.subheadline.bold())
                         ProgressView(value: egg.progress).tint(.orange)
                         Text("\(egg.steps.formatted()) / \(egg.stepsRequired.formatted()) steps")
                             .font(.caption).foregroundStyle(.secondary)
+                        if let lean = pairingLean(egg) {
+                            Text(lean).font(.caption).foregroundStyle(.orange)
+                        }
                     }
                 }
             }
@@ -98,7 +104,14 @@ struct HomeView: View {
 
     private var collectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Your Wanderkin").font(.headline)
+            HStack {
+                Text("Your Wanderkin").font(.headline)
+                Spacer()
+                if store.state.kin.count >= 2 {
+                    Button("Pair", systemImage: "heart.circle") { showPair = true }
+                        .buttonStyle(.borderedProminent).tint(.orange)
+                }
+            }
             Text("Tap one to make it your walking buddy.").font(.caption).foregroundStyle(.secondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
                 ForEach(store.state.kin) { kin in
@@ -129,11 +142,43 @@ struct HomeView: View {
                 Button("+5,000") { store.addDevSteps(5_000) }
             }
             Button("Skip to tomorrow (gift egg)") { store.devMakeItTomorrow() }
+            HStack {
+                Picker("Animal", selection: $giveSpecies) {
+                    ForEach(devSpeciesChoices, id: \.self) { Text(CreatureLibrary.displayName(for: $0)).tag($0) }
+                }
+                Button("Give") { store.devGive(giveSpecies) }
+            }
             Button("Reset game", role: .destructive) { store.resetGame() }
         }
         .buttonStyle(.bordered)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var devSpeciesChoices: [String] {
+        let c = CreatureLibrary.catalog
+        return c.base.map(\.id) + c.hybrids.map(\.id)
+    }
+
+    private func eggTitle(_ egg: Egg) -> String {
+        switch egg.kind {
+        case .gift: return "Gift egg"
+        case .starter: return "Mystery egg"
+        case .pairing: return "Pairing egg"
+        }
+    }
+
+    /// "Leaning Owlcat · walked 1,200 with Biscuit, 800 with Pip"
+    private func pairingLean(_ egg: Egg) -> String? {
+        guard case let .pairing(a, b, ifA, ifB) = egg.kind else { return nil }
+        func label(_ id: UUID) -> String {
+            let k = store.state.kin.first { $0.id == id }
+            return k?.name ?? k.map { CreatureLibrary.displayName(for: $0.species) } ?? "?"
+        }
+        let sa = egg.stepsWithParent?[a] ?? 0, sb = egg.stepsWithParent?[b] ?? 0
+        let lean = ifA == ifB ? "Hatching \(CreatureLibrary.displayName(for: ifA))"
+                              : "Leaning \(CreatureLibrary.displayName(for: egg.leadingResult ?? ifA))"
+        return "\(lean) · walked \(sa.formatted()) with \(label(a)), \(sb.formatted()) with \(label(b))"
     }
 
     private func growthBar(_ kin: Wanderkin) -> some View {
@@ -167,7 +212,7 @@ struct CreatureThumbnail: View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFit() } else { Color.clear }
         }
-        .task(id: species) { image = Self.render(species) }
+        .task(id: species) { image = CreatureLibrary.artSpecies(for: species).flatMap(Self.render) }
     }
 
     private static var cache: [String: UIImage] = [:]

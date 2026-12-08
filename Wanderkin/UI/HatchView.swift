@@ -41,7 +41,14 @@ struct HatchView: View {
 
                 if phase == .revealed {
                     VStack(spacing: 12) {
-                        Text("It's a \(speciesName)!").font(.largeTitle.bold())
+                        Text("It's a \(speciesName)!").font(.largeTitle.bold()).multilineTextAlignment(.center)
+                        if let parents = kin.parentSpecies, parents.count == 2 {
+                            Text("\(CreatureLibrary.displayName(for: parents[0])) + \(CreatureLibrary.displayName(for: parents[1]))")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        if let note = CreatureLibrary.catalog.info(kin.species)?.note {
+                            Text(note).font(.subheadline.italic()).foregroundStyle(.purple)
+                        }
                         if kin.isFirstKin {
                             Label("First Kin", systemImage: "star.circle.fill")
                                 .font(.headline).foregroundStyle(.orange)

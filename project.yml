@@ -27,6 +27,9 @@ targets:
       - path: Wanderkin/Resources/Eggs
         type: folder
         buildPhase: resources
+      - path: Wanderkin/Resources/Data
+        type: folder
+        buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
     info:

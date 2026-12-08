@@ -22,9 +22,30 @@ enum CreatureLibrary {
         return names.filter { !$0.hasPrefix(".") }.sorted()
     }
 
-    /// The name shown in the UI ("Ember Fox"), falling back to the folder name.
-    static func displayName(for name: String) -> String {
-        (try? loadSpec(name).displayName) ?? name.capitalized
+    /// The species catalog (names, rarity, hybrids, recipes) from Data/species.json.
+    static let catalog: SpeciesCatalog = {
+        guard let url = Bundle.main.url(forResource: "species", withExtension: "json", subdirectory: "Data"),
+              let c = try? SpeciesCatalog.load(from: url) else {
+            return SpeciesCatalog(base: [], hybrids: [], mythics: [])
+        }
+        return c
+    }()
+
+    /// The name shown in the UI ("Ember Fox").
+    static func displayName(for species: String) -> String {
+        catalog.info(species)?.name ?? (try? loadSpec(species).displayName) ?? species.capitalized
+    }
+
+    static func hasArt(_ species: String) -> Bool {
+        Bundle.main.url(forResource: "creature", withExtension: "json", subdirectory: "Creatures/\(species)") != nil
+    }
+
+    /// Which art to draw for a species. Hybrids without their own art yet borrow their body parent's;
+    /// nil means nothing to draw (e.g. mythics before their art exists).
+    static func artSpecies(for species: String) -> String? {
+        if hasArt(species) { return species }
+        if case let .hybrid(_, body)? = catalog.info(species)?.kind, hasArt(body) { return body }
+        return nil
     }
 
     static func loadRig(_ id: String) throws -> RigDefinition {

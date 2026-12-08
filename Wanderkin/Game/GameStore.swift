@@ -50,6 +50,25 @@ final class GameStore {
         save()
     }
 
+    /// Start a pairing egg. Returns a message if it isn't allowed.
+    func startPairing(_ a: UUID, _ b: UUID) -> String? {
+        switch engine.startPairing(a, b, catalog: CreatureLibrary.catalog, state: &state, now: Date()) {
+        case .success:
+            save()
+            return nil
+        case .failure(.notOwned): return "Pick two of your Wanderkin."
+        case .failure(.alreadyPairing): return "One of them is already looking after an egg."
+        case .failure(.notAllowed(let reason)): return reason
+        }
+    }
+
+    var busyParents: Set<UUID> { engine.busyParents(state) }
+
+    func devGive(_ species: String) {
+        engine.devGive(species, state: &state, now: Date())
+        save()
+    }
+
     func dismissEvent() {
         if !pendingEvents.isEmpty { pendingEvents.removeFirst() }
     }
