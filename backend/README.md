@@ -11,8 +11,9 @@ and every change (steps, trades, friends) goes through a function that checks th
 
 Deploying needs the Firebase project (Amin creates it) and `firebase deploy`. Cloud Functions need the Blaze (pay-as-you-go) plan.
 
-## Deploying from GitHub (no computer needed)
+## Deploying from GitHub (no computer, no stored keys)
 
-1. Firebase console -> Project settings -> Service accounts -> Generate new private key.
-2. Paste the whole JSON file into the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT`.
-3. Actions -> Backend -> Run workflow, tick "deploy". Functions need the Blaze plan.
+Actions -> Backend -> Run workflow, tick "deploy". GitHub signs in to Google through Workload Identity
+Federation (pool `github`, provider `github`, limited to CyberAmeen/wanderkin) as
+`github-deploy@wanderkin-7496c.iam.gserviceaccount.com`. Project wanderkin-7496c is on Blaze with a $5 spend
+cap on Cloud Run Functions (pauses functions for the month if reached).
