@@ -51,7 +51,7 @@
         {"part": "far_front_leg", "prop": "angle", "amp": -20, "wave": "sin", "period": 0.7},
         {"part": "body", "prop": "dy", "amp": 6, "wave": "abssin", "period": 0.7},
         {"part": "tail", "prop": "angle", "amp": 8, "wave": "sin", "period": 0.7},
-        {"part": "head", "prop": "angle", "amp": 3, "wave": "sin", "period": 0.35},
+        {"part": "head", "prop": "angle", "amp": 2, "wave": "sin", "period": 0.35},
         {"part": "ears", "prop": "angle", "amp": 5, "wave": "sin", "period": 0.35, "phase": 0.16},
         {"part": "eyes_closed", "prop": "alpha", "base": 0, "amp": 1, "wave": "blink", "period": 4.1, "phase": 0.5}
       ]
@@ -66,7 +66,7 @@
         {"part": "far_front_leg", "prop": "angle", "amp": 28, "wave": "hop", "period": 0.6},
         {"part": "near_back_leg", "prop": "angle", "amp": -28, "wave": "hop", "period": 0.6},
         {"part": "far_back_leg", "prop": "angle", "amp": -28, "wave": "hop", "period": 0.6},
-        {"part": "head", "prop": "angle", "amp": 7, "wave": "hop", "period": 0.6},
+        {"part": "head", "prop": "angle", "amp": 3, "wave": "hop", "period": 0.6},
         {"part": "ears", "prop": "angle", "amp": 12, "wave": "sin", "period": 0.2},
         {"part": "tail", "prop": "angle", "amp": 20, "wave": "sin", "period": 0.3}
       ]
@@ -88,7 +88,7 @@
         {"part": "near_back_leg", "prop": "angle", "base": -80, "wave": "const"},
         {"part": "far_back_leg", "prop": "angle", "base": -80, "wave": "const"},
         {"part": "body", "prop": "sy", "base": 1, "amp": 0.025, "wave": "sin", "period": 4},
-        {"part": "head", "prop": "angle", "base": -10, "amp": 1.5, "wave": "sin", "period": 4, "phase": 0.1},
+        {"part": "head", "prop": "angle", "base": -5, "amp": 1, "wave": "sin", "period": 4, "phase": 0.1},
         {"part": "ears", "prop": "angle", "base": -6, "wave": "const"},
         {"part": "tail", "prop": "angle", "base": -15, "amp": 2, "wave": "sin", "period": 4},
         {"part": "eyes_closed", "prop": "alpha", "base": 1, "wave": "const"}
