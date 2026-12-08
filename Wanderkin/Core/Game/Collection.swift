@@ -28,7 +28,7 @@ extension SpeciesCatalog {
                     if case let .hybrid(_, body) = h.kind { return body == b.id } else { return false }
                 }
             var seen = Set<String>()
-            pages.append(BookPage(title: "\(b.name)-shaped", species: hy.filter { seen.insert($0.id).inserted }))
+            pages.append(BookPage(title: "\(b.name)-moded", species: hy.filter { seen.insert($0.id).inserted }))
         }
         pages.append(BookPage(title: "Mythics", species: mythics.compactMap { info($0.id) }))
         return pages

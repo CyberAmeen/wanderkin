@@ -80,6 +80,13 @@ final class CollectionTests: XCTestCase {
         XCTAssertEqual(Set(all).count, all.count)
     }
 
+    // Amin (Dec 8): hybrid sections read "<Animal>-moded", e.g. "Raccoon-moded".
+    func testHybridSectionsAreModed() {
+        let titles = PairingTests.catalog.book().map(\.title)
+        XCTAssertTrue(titles.contains { $0.hasSuffix("-moded") })
+        XCTAssertFalse(titles.contains { $0.contains("-shaped") })
+    }
+
     func testDiscoveryStaysAfterTrading() {
         let engine = GameEngine()
         let now = Date()
