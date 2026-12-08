@@ -36,7 +36,18 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          # Normalise the pasted key (Windows line endings, pasted as one line, stray spaces) into a clean PEM.
+          # Prints only a shape summary, never the key.
+          printf '%s' "$ASC_KEY_P8" | python3 -c '
+          import sys, re, textwrap
+          t = sys.stdin.read().replace("\r", "")
+          has_head = "BEGIN PRIVATE KEY" in t
+          body = re.sub(r"-----(BEGIN|END) PRIVATE KEY-----", "", t)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          print(f"key shape: header={has_head} lines_in={t.count(chr(10))+1} base64_chars={len(body)}", file=open(sys.argv[1], "w"))
+          sys.stdout.write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n")
+          ' "$RUNNER_TEMP/keyshape.txt" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "::notice title=Key shape::$(cat "$RUNNER_TEMP/keyshape.txt")"
           echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
       - name: Generate Xcode project
         run: brew install xcodegen && xcodegen
