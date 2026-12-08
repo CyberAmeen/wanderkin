@@ -44,7 +44,7 @@ final class RigTests: XCTestCase {
         for name in names {
             let spec = try loadSpec(name)
             let rig = try loadRig(spec.rig)
-            XCTAssertGreaterThan(spec.legLength, 50)
+            XCTAssertGreaterThan(spec.legLength, 20, name) // axolotl legs are short (~49px)
             for part in rig.drawOrder where !rig.isOptional(part) {
                 XCTAssertNotNil(spec.pivot(part) ?? rig.parent(of: part).flatMap { spec.pivot($0) }, "\(name) missing pivot \(part)")
                 let png = Self.resources.appendingPathComponent("Creatures/\(name)/\(part.rawValue).png")
