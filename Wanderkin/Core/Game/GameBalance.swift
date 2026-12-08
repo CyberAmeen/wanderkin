@@ -31,6 +31,8 @@ public struct GameBalance: Codable, Equatable {
         }
     }
 
+    public var morphOdds = MorphOdds()
+
     public init() {}
     public static let standard = GameBalance()
 }

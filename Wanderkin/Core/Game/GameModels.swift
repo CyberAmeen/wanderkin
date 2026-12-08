@@ -74,6 +74,23 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var parentIDs: [UUID]?
     /// Their species, kept so the card can show parents even after a trade.
     public var parentSpecies: [String]?
+    /// Rare color morph, if any.
+    public var morph: Morph?
+    /// A normal-looking hybrid can secretly carry Shadow or Cloud.
+    public var carried: Carried?
+    /// Starlit only: fixes this animal's unique star pattern forever.
+    public var starSeed: UInt64?
+    /// Starlit only: the real constellation its stars form, if they do.
+    public var constellation: String?
+
+    public var morphTrait: MorphTrait { MorphTrait(morph: morph, carried: carried) }
+
+    /// "Starlit Owlcat · Orion", "Shadow Fox", "Fox"
+    public func title(speciesName: String) -> String {
+        var t = morph.map { "\($0 == .starlit ? "Starlit" : $0.title) \(speciesName)" } ?? speciesName
+        if let constellation { t += " · \(constellation)" }
+        return t
+    }
 
     public init(id: UUID = UUID(), species: String, name: String? = nil, hatchedAt: Date,
                 isFirstKin: Bool, stepsTogether: Int = 0, fromEgg: Egg.Kind) {
@@ -105,6 +122,8 @@ public struct GameState: Codable, Equatable {
     public var stepsCountedThrough: Date?
     public var totalSteps: Int = 0
     public var hasPickedStarter = false
+    /// Steps walked with each species as your buddy (raises that species' morph odds).
+    public var stepsWithSpecies: [String: Int]?
     public var giftEggGranted = false
 
     public init(createdAt: Date) { self.createdAt = createdAt }
@@ -117,4 +136,13 @@ public enum GameEvent: Equatable {
     case eggHatched(eggID: UUID, kinID: UUID)
     case grewUp(kinID: UUID, stage: GrowthStage)
     case giftEggArrived(eggID: UUID)
+}
+
+extension Wanderkin {
+    mutating func apply(_ m: MorphResult) {
+        morph = m.morph
+        carried = m.carried
+        starSeed = m.starSeed
+        constellation = m.constellation
+    }
 }

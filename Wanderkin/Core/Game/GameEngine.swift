@@ -46,6 +46,8 @@ public struct GameEngine {
         if let id = state.buddyID, let i = state.kin.firstIndex(where: { $0.id == id }) {
             let before = state.kin[i].stage(balance)
             state.kin[i].stepsTogether += n
+            state.stepsWithSpecies?[state.kin[i].species, default: 0] += n
+            if state.stepsWithSpecies == nil { state.stepsWithSpecies = [state.kin[i].species: n] }
             let after = state.kin[i].stage(balance)
             if after > before { events.append(.grewUp(kinID: id, stage: after)) }
         }
@@ -65,10 +67,18 @@ public struct GameEngine {
             if let species = egg.leadingResult, case let (a, b)? = egg.parents {
                 kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
                 kin.parentIDs = [a, b]
-                kin.parentSpecies = [a, b].compactMap { id in state.kin.first { $0.id == id }?.species }
+                let parents = [a, b].compactMap { id in state.kin.first { $0.id == id } }
+                kin.parentSpecies = parents.map(\.species)
+                let traits = parents.map(\.morphTrait)
+                // Walking with either parent species raises the odds.
+                let walked = parents.map { state.stepsWithSpecies?[$0.species] ?? 0 }.max() ?? 0
+                kin.apply(MorphRules.inherit(traits.first ?? MorphTrait(), traits.last ?? MorphTrait(),
+                                             stepsWithSpecies: walked, odds: balance.morphOdds, rng: &rng))
             } else {
                 let species = balance.commonSpecies.randomElement(using: &rng) ?? "fox"
                 kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
+                kin.apply(MorphRules.roll(stepsWithSpecies: state.stepsWithSpecies?[species] ?? 0,
+                                          odds: balance.morphOdds, rng: &rng))
             }
             state.kin.append(kin)
             if state.buddyID == nil { state.buddyID = kin.id }
@@ -126,8 +136,12 @@ public struct GameEngine {
 
     /// Developer/testing: add any animal straight to the collection.
     @discardableResult
-    public func devGive(_ species: String, state: inout GameState, now: Date) -> Wanderkin {
-        let kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: .gift)
+    public func devGive(_ species: String, morph: Morph? = nil, carried: Carried? = nil,
+                        state: inout GameState, now: Date) -> Wanderkin {
+        var kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: .gift)
+        kin.morph = morph
+        kin.carried = carried
+        if morph == .starlit { kin.starSeed = UInt64.random(in: 1...UInt64.max) }
         state.kin.append(kin)
         if state.buddyID == nil { state.buddyID = kin.id }
         return kin
