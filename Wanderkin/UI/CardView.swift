@@ -16,7 +16,9 @@ struct CardView: View {
                     VStack(spacing: 18) {
                         WanderkinCard(kin: kin, balance: store.engine.balance, animated: true)
                         HStack(spacing: 12) {
-                            if store.state.buddyID != kin.id {
+                            if store.awayKin.contains(kin.id) {
+                                Label("Out exploring", systemImage: "map").foregroundStyle(.secondary)
+                            } else if store.state.buddyID != kin.id {
                                 Button("Walk with \(kin.name ?? "this one")", systemImage: "figure.walk") {
                                     store.setBuddy(kin.id)
                                 }

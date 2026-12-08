@@ -10,6 +10,8 @@ struct RootView: View {
             if store.state.hasPickedStarter {
                 TabView {
                     HomeView().tabItem { Label("Home", systemImage: "house.fill") }
+                    ExpeditionsView().tabItem { Label("Trips", systemImage: "map.fill") }
+                        .badge(store.state.expeditions?.filter(\.isBack).count ?? 0)
                     DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
                 }
                 .tint(.orange)
@@ -63,6 +65,11 @@ struct RootView: View {
         switch event {
         case .eggHatched: return nil
         case .giftEggArrived: return "A gift egg arrived for coming back!"
+        case let .expeditionReturned(tripID):
+            let trip = store.state.expeditions?.first { $0.id == tripID }
+            let kin = store.state.kin.first { $0.id == trip?.kinID }
+            let name = kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "A Wanderkin"
+            return "\(name) is back from a trip! Open Trips to see what they found."
         case let .grewUp(kinID, stage):
             let kin = store.state.kin.first { $0.id == kinID }
             let name = kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "Your buddy"

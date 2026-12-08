@@ -58,11 +58,38 @@ final class GameStore {
             return nil
         case .failure(.notOwned): return "Pick two of your Wanderkin."
         case .failure(.alreadyPairing): return "One of them is already looking after an egg."
+        case .failure(.away): return "One of them is out on a trip."
         case .failure(.notAllowed(let reason)): return reason
         }
     }
 
-    var busyParents: Set<UUID> { engine.busyParents(state) }
+    var busyParents: Set<UUID> { engine.busyParents(state).union(engine.awayKin(state)) }
+
+    // MARK: Expeditions
+
+    var awayKin: Set<UUID> { engine.awayKin(state) }
+    let expeditionRules = ExpeditionBalance()
+
+    /// Send a Wanderkin exploring; returns a message if it can't go.
+    func sendOnExpedition(_ kinID: UUID, length: TripLength) -> String? {
+        switch engine.sendOnExpedition(kinID, length: length, rules: expeditionRules, state: &state, now: Date()) {
+        case .success:
+            save()
+            return nil
+        case .failure(.isBuddy): return "Your walking buddy stays with you. Pick someone else."
+        case .failure(.alreadyAway): return "They're already out exploring."
+        case .failure(.tooManyTrips): return "Only \(expeditionRules.maxTrips) trips at a time."
+        case .failure(.notOwned): return "Pick one of your Wanderkin."
+        }
+    }
+
+    /// Open a returned trip and keep what it found.
+    func collectExpedition(_ tripID: UUID) -> ExpeditionFind? {
+        let find = engine.collectExpedition(tripID, decor: Self.decorCatalog, rules: expeditionRules,
+                                            state: &state, rng: &rng)
+        save()
+        return find
+    }
 
     static let decorCatalog: DecorCatalog = {
         guard let url = Bundle.main.url(forResource: "decor", withExtension: "json", subdirectory: "Data"),

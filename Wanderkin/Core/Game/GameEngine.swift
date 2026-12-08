@@ -53,6 +53,7 @@ public struct GameEngine {
             if after > before { events.append(.grewUp(kinID: id, stage: after)) }
         }
 
+        events += advanceExpeditions(n, state: &state)
         events += hatchReadyEggs(state: &state, now: time, rng: &rng)
         events += grantGiftEggIfDue(state: &state, now: time)
         return events
@@ -101,7 +102,7 @@ public struct GameEngine {
     }
 
     public enum PairingError: Error, Equatable {
-        case notOwned, alreadyPairing, notAllowed(String)
+        case notOwned, alreadyPairing, away, notAllowed(String)
     }
 
     /// Animals currently tied up in an unhatched pairing egg.
@@ -116,6 +117,8 @@ public struct GameEngine {
               let kb = state.kin.first(where: { $0.id == b }) else { return .failure(.notOwned) }
         let busy = busyParents(state)
         if busy.contains(a) || busy.contains(b) { return .failure(.alreadyPairing) }
+        let away = awayKin(state)
+        if away.contains(a) || away.contains(b) { return .failure(.away) }
         let ifA: SpeciesInfo, ifB: SpeciesInfo
         switch catalog.pairingOutcome(ka.species, kb.species) {
         case let .hybrid(x, y): (ifA, ifB) = (x, y)
@@ -149,7 +152,7 @@ public struct GameEngine {
     }
 
     public func setBuddy(_ kinID: UUID, state: inout GameState) {
-        if state.kin.contains(where: { $0.id == kinID }) { state.buddyID = kinID }
+        if state.kin.contains(where: { $0.id == kinID }), !awayKin(state).contains(kinID) { state.buddyID = kinID }
     }
 }
 

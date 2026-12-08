@@ -128,6 +128,8 @@ public struct GameState: Codable, Equatable {
     public var wallet: Int?
     /// Decor standing in the den.
     public var decor: [PlacedDecor]?
+    /// Wanderkin out exploring (nil in older saves).
+    public var expeditions: [Expedition]?
     public var giftEggGranted = false
 
     public init(createdAt: Date) { self.createdAt = createdAt }
@@ -140,6 +142,7 @@ public enum GameEvent: Equatable {
     case eggHatched(eggID: UUID, kinID: UUID)
     case grewUp(kinID: UUID, stage: GrowthStage)
     case giftEggArrived(eggID: UUID)
+    case expeditionReturned(tripID: UUID)
 }
 
 extension Wanderkin {

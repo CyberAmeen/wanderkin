@@ -26,12 +26,14 @@ struct DenView: View {
         .onAppear(perform: refreshScene)
         .onChange(of: store.state.kin) { _, _ in refreshScene() }
         .onChange(of: store.state.decor) { _, _ in refreshScene() }
+        .onChange(of: store.state.expeditions) { _, _ in refreshScene() }
         .sheet(isPresented: $showShop) { ShopView() }
     }
 
     private func refreshScene() {
         // The walking buddy always gets a spot; then the newest arrivals.
-        var kin = store.state.kin.reversed() as [Wanderkin]
+        // Wanderkin out on a trip aren't home.
+        var kin = store.state.kin.reversed().filter { !store.awayKin.contains($0.id) } as [Wanderkin]
         if let buddy = store.state.buddy { kin.removeAll { $0.id == buddy.id }; kin.insert(buddy, at: 0) }
         scene.update(kin: kin, decor: store.state.decor ?? [])
     }
