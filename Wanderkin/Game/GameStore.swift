@@ -64,8 +64,8 @@ final class GameStore {
 
     var busyParents: Set<UUID> { engine.busyParents(state) }
 
-    func devGive(_ species: String) {
-        engine.devGive(species, state: &state, now: Date())
+    func devGive(_ species: String, morph: Morph? = nil) {
+        engine.devGive(species, morph: morph, state: &state, now: Date())
         save()
     }
 

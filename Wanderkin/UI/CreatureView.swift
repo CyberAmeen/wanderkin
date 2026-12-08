@@ -9,6 +9,9 @@ struct CreatureView: View {
     var widthShare: CGFloat = 0.85
     var groundShare: CGFloat = 0.1
     var transparent = true
+    var morph: Morph? = nil
+    var starSeed: UInt64? = nil
+    var constellation: String? = nil
 
     @State private var scene = CreatureScene(size: CGSize(width: 300, height: 300))
 
@@ -24,6 +27,7 @@ struct CreatureView: View {
         SpriteView(scene: scene, options: transparent ? [.allowsTransparency] : [])
             .onAppear(perform: configure)
             .onChange(of: species) { _, _ in configure() }
+            .onChange(of: morph) { _, _ in configure() }
             .onChange(of: animation) { _, a in scene.play(a) }
     }
 
@@ -33,7 +37,7 @@ struct CreatureView: View {
         scene.creatureWidthShare = widthShare
         scene.groundShare = groundShare
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
-        scene.showCreature(named: art, playing: animation)
+        scene.showCreature(named: art, playing: animation, morph: morph, starSeed: starSeed, constellation: constellation)
     }
 }
 
@@ -43,5 +47,14 @@ struct MysterySilhouette: View {
         Image(systemName: "questionmark.circle.fill")
             .resizable().scaledToFit().padding(30)
             .foregroundStyle(Color(red: 0.55, green: 0.45, blue: 0.7).opacity(0.6))
+    }
+}
+
+extension CreatureView {
+    /// A view of one owned Wanderkin, with its morph.
+    init(kin: Wanderkin, animation: AnimationName = .idle, strolls: Bool = false,
+         widthShare: CGFloat = 0.85, groundShare: CGFloat = 0.1) {
+        self.init(species: kin.species, animation: animation, strolls: strolls, widthShare: widthShare,
+                  groundShare: groundShare, morph: kin.morph, starSeed: kin.starSeed, constellation: kin.constellation)
     }
 }

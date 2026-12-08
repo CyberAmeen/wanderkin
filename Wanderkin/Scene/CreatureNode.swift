@@ -19,6 +19,7 @@ final class CreatureNode: SKNode {
     private var pivotNodes: [Part: SKNode] = [:]
     private var restPositions: [Part: CGPoint] = [:]
     private var pivotMarkers: [SKNode] = []
+    private var sprites: [Part: SKSpriteNode] = [:]
     private var zzzTimer: TimeInterval = 0
     /// Canvas y (SpriteKit coords) where the paws touch the ground.
     let groundY: CGFloat
@@ -68,6 +69,7 @@ final class CreatureNode: SKNode {
             // zPosition adds up through parents; pivot nodes stay at 0, so this is the draw order.
             sprite.zPosition = CGFloat(rig.drawOrder.firstIndex(of: part) ?? 0)
             pivotNode.addChild(sprite)
+            sprites[part] = sprite
 
             let marker = SKShapeNode(circleOfRadius: 9)
             marker.fillColor = .systemRed
@@ -81,6 +83,18 @@ final class CreatureNode: SKNode {
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
+
+    /// Starlit Eclipse: sprinkle this animal's own star pattern over its body.
+    func addStarFreckles(seed: UInt64, constellation: String?) {
+        guard let body = sprites[.body], let image = CreatureLibrary.image(spec.name, part: .body),
+              let mask = AlphaMask(image: image) else { return }
+        let stars = StarFrecklesNode(stars: StarPattern.stars(seed: seed, constellation: constellation),
+                                     mask: mask, canvas: CGFloat(spec.canvas))
+        // Same space as the body sprite, drawn just above it (below the near legs and head).
+        stars.position = body.position
+        stars.zPosition = body.zPosition + 0.5
+        body.parent?.addChild(stars)
+    }
 
     var showsPivots = false { didSet { pivotMarkers.forEach { $0.isHidden = !showsPivots } } }
 

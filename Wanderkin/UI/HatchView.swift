@@ -12,7 +12,7 @@ struct HatchView: View {
     @State private var name = ""
     @FocusState private var nameFocused: Bool
 
-    private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
+    private var speciesName: String { kin.title(speciesName: CreatureLibrary.displayName(for: kin.species)) }
 
     var body: some View {
         ZStack {
@@ -26,7 +26,7 @@ struct HatchView: View {
                             .rotationEffect(.degrees(shake ? 9 : -9), anchor: UnitPoint(x: 0.5, y: 0.8))
                     }
                     if phase != .shaking {
-                        CreatureView(species: kin.species, animation: .happy, widthShare: 0.8, groundShare: 0.32)
+                        CreatureView(kin: kin, animation: .happy, widthShare: 0.8, groundShare: 0.32)
                             .frame(height: 320)
                             .transition(.scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
                         EggShellHalves(kind: kin.fromEgg, burst: phase == .revealed ? 1 : 0)
@@ -49,13 +49,8 @@ struct HatchView: View {
                         if let note = CreatureLibrary.catalog.info(kin.species)?.note {
                             Text(note).font(.subheadline.italic()).foregroundStyle(.purple)
                         }
-                        if kin.isFirstKin {
-                            Label("First Kin", systemImage: "star.circle.fill")
-                                .font(.headline).foregroundStyle(.orange)
-                                .padding(.horizontal, 14).padding(.vertical, 6)
-                                .background(Color.orange.opacity(0.15), in: Capsule())
-                        }
-                        TextField("Name your \(speciesName.lowercased())", text: $name)
+                        MorphTags(kin: kin)
+                        TextField("Name your \(CreatureLibrary.displayName(for: kin.species).lowercased())", text: $name)
                             .textFieldStyle(.roundedBorder).font(.title3)
                             .multilineTextAlignment(.center)
                             .focused($nameFocused)

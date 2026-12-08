@@ -42,7 +42,7 @@ struct HomeView: View {
     @ViewBuilder private var buddyCard: some View {
         if let buddy = store.state.buddy {
             VStack(spacing: 6) {
-                CreatureView(species: buddy.species, animation: .walk, strolls: true, widthShare: 0.62, groundShare: 0.3)
+                CreatureView(kin: buddy, animation: .walk, strolls: true, widthShare: 0.62, groundShare: 0.3)
                     .id(buddy.id)
                     .frame(height: 230)
                 HStack(spacing: 8) {
@@ -51,8 +51,9 @@ struct HomeView: View {
                         Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.orange)
                     }
                 }
-                Text("\(buddy.stage(balance).title) \(CreatureLibrary.displayName(for: buddy.species).lowercased()) · walking buddy")
+                Text("\(buddy.stage(balance).title) \(buddy.title(speciesName: CreatureLibrary.displayName(for: buddy.species))) · walking buddy")
                     .font(.subheadline).foregroundStyle(.secondary)
+                MorphTags(kin: buddy)
                 growthBar(buddy)
             }
             .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
@@ -117,7 +118,7 @@ struct HomeView: View {
                 ForEach(store.state.kin) { kin in
                     Button { store.setBuddy(kin.id) } label: {
                         VStack(spacing: 4) {
-                            CreatureThumbnail(species: kin.species).frame(height: 80)
+                            CreatureThumbnail(species: kin.species, morph: kin.morph).frame(height: 80)
                             Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
                                 .font(.caption.bold()).lineLimit(1)
                             Text(kin.stage(balance).title).font(.caption2).foregroundStyle(.secondary)
@@ -147,6 +148,11 @@ struct HomeView: View {
                     ForEach(devSpeciesChoices, id: \.self) { Text(CreatureLibrary.displayName(for: $0)).tag($0) }
                 }
                 Button("Give") { store.devGive(giveSpecies) }
+            }
+            HStack {
+                Button("Give Shadow") { store.devGive(giveSpecies, morph: .shadow) }
+                Button("Cloud") { store.devGive(giveSpecies, morph: .cloud) }
+                Button("Starlit") { store.devGive(giveSpecies, morph: .starlit) }
             }
             Button("Reset game", role: .destructive) { store.resetGame() }
         }
@@ -206,13 +212,16 @@ struct HomeView: View {
 /// A still picture of a Wanderkin, assembled from its parts (cheaper than a live scene per grid cell).
 struct CreatureThumbnail: View {
     let species: String
+    var morph: Morph? = nil
     @State private var image: UIImage?
 
     var body: some View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFit() } else { Color.clear }
         }
-        .task(id: species) { image = CreatureLibrary.artSpecies(for: species).flatMap(Self.render) }
+        .task(id: "\(species)-\(morph?.rawValue ?? "")") {
+            image = CreatureLibrary.artSpecies(for: species).flatMap(Self.render).map { MorphLook.recolor($0, morph: morph) }
+        }
     }
 
     private static var cache: [String: UIImage] = [:]
@@ -233,5 +242,25 @@ struct CreatureThumbnail: View {
         }
         cache[species] = img
         return img
+    }
+}
+
+/// Small badges for rare traits: "Shadow", "Starlit Eclipse · Orion", "Carries Cloud", "First Kin".
+struct MorphTags: View {
+    let kin: Wanderkin
+    var body: some View {
+        HStack(spacing: 6) {
+            if kin.isFirstKin { tag("First Kin", .orange) }
+            if let m = kin.morph {
+                tag(m == .starlit ? "Starlit Eclipse" + (kin.constellation.map { " · \($0)" } ?? "") : m.title,
+                    m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)
+            }
+            if let c = kin.carried { tag(c.title, .gray) }
+        }
+    }
+
+    private func tag(_ text: String, _ color: Color) -> some View {
+        Text(text).font(.caption.bold()).padding(.horizontal, 10).padding(.vertical, 4)
+            .background(color.opacity(0.15), in: Capsule()).foregroundStyle(color)
     }
 }

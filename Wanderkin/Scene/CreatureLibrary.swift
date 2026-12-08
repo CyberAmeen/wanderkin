@@ -56,7 +56,13 @@ enum CreatureLibrary {
         try decode(CreatureSpec.self, resource: "creature", subdirectory: "Creatures/\(name)")
     }
 
-    static func textures(for spec: CreatureSpec, rig: RigDefinition) throws -> [Part: SKTexture] {
+    static func image(_ species: String, part: Part) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
+                                        subdirectory: "Creatures/\(species)") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil) throws -> [Part: SKTexture] {
         var result: [Part: SKTexture] = [:]
         for part in rig.drawOrder {
             guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
@@ -65,7 +71,7 @@ enum CreatureLibrary {
                 if rig.isOptional(part) { continue }
                 throw CreatureLoadError.missingPart("\(spec.name)/\(part.rawValue).png")
             }
-            let texture = SKTexture(image: image)
+            let texture = SKTexture(image: MorphLook.recolor(image, morph: morph))
             texture.filteringMode = .linear
             result[part] = texture
         }
