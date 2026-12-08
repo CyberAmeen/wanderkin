@@ -48,7 +48,9 @@ struct EggView: View {
             EggArt.image(EggArt.fileName(kind)).resizable().scaledToFit()
             let level = EggArt.crackLevel(progress)
             if level > 0 {
-                EggArt.image("crack_\(level)").resizable().scaledToFit()
+                // Narrower eggs have their own fitted cracks (crack_2_egg_rare); others share crack_2.
+                let fitted = "crack_\(level)_\(EggArt.fileName(kind))"
+                EggArt.image(EggArt.exists(fitted) ? fitted : "crack_\(level)").resizable().scaledToFit()
             }
         }
         .aspectRatio(1, contentMode: .fit)
