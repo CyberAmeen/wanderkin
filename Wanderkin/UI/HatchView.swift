@@ -20,7 +20,7 @@ struct HatchView: View {
         return k
     }
 
-    private var speciesName: String { kin.title(speciesName: CreatureLibrary.displayName(for: kin.species)) }
+    private var speciesName: String { CreatureLibrary.title(for: kin) }
 
     var body: some View {
         ZStack {

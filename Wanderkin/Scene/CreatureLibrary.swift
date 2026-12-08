@@ -52,6 +52,28 @@ enum CreatureLibrary {
         return nil
     }
 
+    static let coatCatalog: CoatCatalog? = {
+        guard let url = Bundle.main.url(forResource: "coats", withExtension: "json", subdirectory: "Data"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? CoatCatalog.load(from: data)
+    }()
+
+    /// "Calico Cat", "Shadow Fox", "Starlit Owlcat · Orion". A morph replaces the coat.
+    static func title(for kin: Wanderkin) -> String {
+        var name = displayName(for: kin.species)
+        if kin.morph == nil, let coat = coatCatalog?.coat(kin.coat, species: kin.species) { name = "\(coat.name) \(name)" }
+        return kin.title(speciesName: name)
+    }
+
+    /// Which folder to load parts from: a coat's own folder when it has art (and no morph hides it).
+    static func partsFolder(_ species: String, coat: String?, morph: Morph?) -> String {
+        if morph == nil, let coat, Bundle.main.url(forResource: "body", withExtension: "png",
+                                                    subdirectory: "Creatures/\(species)/coats/\(coat)") != nil {
+            return "Creatures/\(species)/coats/\(coat)"
+        }
+        return "Creatures/\(species)"
+    }
+
     static func loadRig(_ id: String) throws -> RigDefinition {
         try decode(RigDefinition.self, resource: id, subdirectory: "Rigs")
     }
@@ -60,9 +82,11 @@ enum CreatureLibrary {
         try decode(CreatureSpec.self, resource: "creature", subdirectory: "Creatures/\(name)")
     }
 
-    static func image(_ species: String, part: Part) -> UIImage? {
+    static func image(_ species: String, part: Part, coat: String? = nil) -> UIImage? {
         guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
-                                        subdirectory: "Creatures/\(species)") else { return nil }
+                                        subdirectory: partsFolder(species, coat: coat, morph: nil))
+                ?? Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: "Creatures/\(species)")
+        else { return nil }
         return UIImage(contentsOfFile: url.path)
     }
 
@@ -78,12 +102,13 @@ enum CreatureLibrary {
         }
     }
 
-    static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil,
+    static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil, coat: String? = nil,
                          maxPixels: CGFloat? = nil) throws -> [Part: SKTexture] {
         var result: [Part: SKTexture] = [:]
+        let folder = partsFolder(spec.name, coat: coat, morph: morph)
         for part in rig.drawOrder {
-            guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
-                                            subdirectory: "Creatures/\(spec.name)"),
+            guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: folder)
+                    ?? Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: "Creatures/\(spec.name)"),
                   let image = UIImage(contentsOfFile: url.path) else {
                 if rig.isOptional(part) { continue }
                 throw CreatureLoadError.missingPart("\(spec.name)/\(part.rawValue).png")

@@ -34,12 +34,12 @@ final class CreatureScene: SKScene {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    func showCreature(named name: String, playing animation: AnimationName, morph: Morph? = nil,
+    func showCreature(named name: String, playing animation: AnimationName, morph: Morph? = nil, coat: String? = nil,
                       carried: Carried? = nil, starSeed: UInt64? = nil, constellation: String? = nil) {
         do {
             let spec = try CreatureLibrary.loadSpec(name)
             let rig = try CreatureLibrary.loadRig(spec.rig)
-            let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: morph)
+            let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: morph, coat: coat)
             creature?.removeFromParent()
             let node = CreatureNode(spec: spec, rig: rig, textures: textures)
             node.showsPivots = showsPivots

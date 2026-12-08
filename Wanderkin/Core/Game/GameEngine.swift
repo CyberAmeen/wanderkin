@@ -7,11 +7,15 @@ public struct GameEngine {
     public var calendar: Calendar
     /// Live events from the server (egg rotations...). nil = no events.
     public var live: LiveConfig?
+    /// Real-world coats rolled at hatch. nil = no coats.
+    public var coats: CoatCatalog?
 
-    public init(balance: GameBalance = .standard, calendar: Calendar = .current, live: LiveConfig? = nil) {
+    public init(balance: GameBalance = .standard, calendar: Calendar = .current, live: LiveConfig? = nil,
+                coats: CoatCatalog? = nil) {
         self.balance = balance
         self.calendar = calendar
         self.live = live
+        self.coats = coats
     }
 
     /// The three starter-nest eggs to choose from (shown before the player has any egg).
@@ -105,6 +109,8 @@ public struct GameEngine {
                 kin.apply(MorphRules.roll(stepsWithSpecies: state.stepsWithSpecies?[species] ?? 0,
                                           odds: balance.morphOdds, rng: &rng))
             }
+            // Base animals roll a real-world coat. (Hybrid coats, blended from the parents, come with hybrid coat art.)
+            kin.coat = coats?.roll(species: kin.species, rng: &rng)
             state.kin.append(kin)
             if state.buddyID == nil { state.buddyID = kin.id }
             events.append(.eggHatched(eggID: egg.id, kinID: kin.id))
@@ -168,6 +174,8 @@ public struct GameEngine {
         var kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: .gift)
         kin.morph = morph
         kin.carried = carried
+        var rng = SystemRandomNumberGenerator()
+        kin.coat = coats?.roll(species: species, rng: &rng)
         if morph == .starlit { kin.starSeed = UInt64.random(in: 1...UInt64.max) }
         state.kin.append(kin)
         if state.buddyID == nil { state.buddyID = kin.id }

@@ -10,6 +10,7 @@ struct CreatureView: View {
     var groundShare: CGFloat = 0.1
     var transparent = true
     var morph: Morph? = nil
+    var coat: String? = nil
     var carried: Carried? = nil
     var starSeed: UInt64? = nil
     var constellation: String? = nil
@@ -29,6 +30,7 @@ struct CreatureView: View {
             .onAppear(perform: configure)
             .onChange(of: species) { _, _ in configure() }
             .onChange(of: morph) { _, _ in configure() }
+            .onChange(of: coat) { _, _ in configure() }
             .onChange(of: animation) { _, a in scene.play(a) }
     }
 
@@ -38,7 +40,8 @@ struct CreatureView: View {
         scene.creatureWidthShare = widthShare
         scene.groundShare = groundShare
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
-        scene.showCreature(named: art, playing: animation, morph: morph, carried: carried,
+        // A coat only applies to the species' own art (not when a hybrid borrows it).
+        scene.showCreature(named: art, playing: animation, morph: morph, coat: art == species ? coat : nil, carried: carried,
                            starSeed: starSeed, constellation: constellation)
     }
 }
@@ -57,7 +60,7 @@ extension CreatureView {
     init(kin: Wanderkin, animation: AnimationName = .idle, strolls: Bool = false,
          widthShare: CGFloat = 0.85, groundShare: CGFloat = 0.1) {
         self.init(species: kin.species, animation: animation, strolls: strolls, widthShare: widthShare,
-                  groundShare: groundShare, morph: kin.morph, carried: kin.carried,
+                  groundShare: groundShare, morph: kin.morph, coat: kin.coat, carried: kin.carried,
                   starSeed: kin.starSeed, constellation: kin.constellation)
     }
 }

@@ -64,7 +64,7 @@ struct WanderkinCard: View {
                     CreatureView(kin: kin, animation: .idle, widthShare: 0.8, groundShare: 0.28)
                 } else {
                     // Drawn synchronously so the share picture isn't blank.
-                    if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph) {
+                    if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph, coat: kin.coat) {
                         Image(uiImage: img).resizable().scaledToFit().padding(20)
                     }
                 }
@@ -78,7 +78,7 @@ struct WanderkinCard: View {
                     Spacer()
                     Text(rarity.title.uppercased()).font(.nunito(.caption, .extraBold)).foregroundStyle(rarityColor)
                 }
-                Text("\(kin.stage(balance).title) \(kin.title(speciesName: speciesName))")
+                Text("\(kin.stage(balance).title) \(CreatureLibrary.title(for: kin))")
                     .font(.nunito(.subheadline)).foregroundStyle(textSecondary)
                 MorphTags(kin: kin)
                 Divider().overlay(textSecondary.opacity(0.4))

@@ -82,6 +82,8 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var starSeed: UInt64?
     /// Starlit only: the real constellation its stars form, if they do.
     public var constellation: String?
+    /// Real-world coat colour (base animals with coat art). Hidden while a morph shows.
+    public var coat: String?
     /// Made by merging four Grown of its species.
     public var isElder: Bool?
 

@@ -1,0 +1,42 @@
+{
+ "comment": "Real-world coats per base species (design doc 'Coats'). The first coat is the original art. tier: common / rare / superRare. Art in Creatures/<species>/coats/<id>/. Names need the pre-launch fact check.",
+ "species": {
+  "cat": [
+   {"id": "grey_tabby", "name": "Grey Tabby", "tier": "common"},
+   {"id": "orange_tabby", "name": "Orange Tabby", "tier": "common"},
+   {"id": "black", "name": "Black", "tier": "common"},
+   {"id": "tuxedo", "name": "Tuxedo", "tier": "common"},
+   {"id": "cream", "name": "Cream", "tier": "common"},
+   {"id": "siamese", "name": "Siamese", "tier": "rare"},
+   {"id": "calico", "name": "Calico", "tier": "rare"}
+  ],
+  "rabbit": [
+   {"id": "agouti", "name": "Agouti", "tier": "common"},
+   {"id": "white", "name": "White", "tier": "common"},
+   {"id": "black", "name": "Black", "tier": "common"},
+   {"id": "dutch", "name": "Dutch", "tier": "common"},
+   {"id": "broken", "name": "Broken Spotted", "tier": "rare"}
+  ],
+  "fox": [
+   {"id": "red", "name": "Red", "tier": "common"},
+   {"id": "cross", "name": "Cross", "tier": "common"},
+   {"id": "silver", "name": "Silver", "tier": "rare"},
+   {"id": "marble", "name": "Marble", "tier": "rare"}
+  ],
+  "raccoon": [
+   {"id": "grey", "name": "Grey", "tier": "common"},
+   {"id": "brown", "name": "Brown", "tier": "common"},
+   {"id": "blonde", "name": "Blonde", "tier": "rare"}
+  ],
+  "squirrel": [
+   {"id": "red", "name": "Red", "tier": "common"},
+   {"id": "grey", "name": "Grey", "tier": "common"},
+   {"id": "fox_orange", "name": "Fox", "tier": "common"}
+  ],
+  "crow": [
+   {"id": "carrion", "name": "Carrion", "tier": "common"},
+   {"id": "hooded", "name": "Hooded", "tier": "common"},
+   {"id": "pied", "name": "Pied", "tier": "rare"}
+  ]
+ }
+}

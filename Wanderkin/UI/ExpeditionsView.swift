@@ -56,7 +56,7 @@ private struct TripRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            if let kin { CreatureThumbnail(species: kin.species, morph: kin.morph).frame(width: 64, height: 56) }
+            if let kin { CreatureThumbnail(species: kin.species, morph: kin.morph, coat: kin.coat).frame(width: 64, height: 56) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "Wanderkin")
                     .font(.nunito(.headline, .bold))
@@ -100,7 +100,7 @@ private struct SendTripView: View {
                             picked = kin.id
                         } label: {
                             HStack {
-                                CreatureThumbnail(species: kin.species, morph: kin.morph).frame(width: 56, height: 48)
+                                CreatureThumbnail(species: kin.species, morph: kin.morph, coat: kin.coat).frame(width: 56, height: 48)
                                 Text(kin.name ?? CreatureLibrary.displayName(for: kin.species)).foregroundStyle(.primary)
                                 Spacer()
                                 if picked == kin.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }

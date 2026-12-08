@@ -23,7 +23,7 @@ struct PairView: View {
                         ForEach(available) { kin in
                             Button { toggle(kin.id) } label: {
                                 VStack(spacing: 4) {
-                                    CreatureThumbnail(species: kin.species).frame(height: 70)
+                                    CreatureThumbnail(species: kin.species, morph: kin.morph, coat: kin.coat).frame(height: 70)
                                     Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
                                         .font(.nunito(.caption, .bold)).lineLimit(1)
                                 }

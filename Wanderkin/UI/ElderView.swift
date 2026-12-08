@@ -72,7 +72,7 @@ struct ElderView: View {
             }
         } label: {
             VStack(spacing: 4) {
-                CreatureThumbnail(species: k.species, morph: k.morph).frame(height: 70)
+                CreatureThumbnail(species: k.species, morph: k.morph, coat: k.coat).frame(height: 70)
                 Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.caption, .bold)).lineLimit(1)
                 Text(index == 0 ? "Keeper" : index != nil ? "Joins" : " ")
                     .font(.nunito(.caption2, .extraBold)).foregroundStyle(.tint)

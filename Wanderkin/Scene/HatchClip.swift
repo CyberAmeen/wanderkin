@@ -23,7 +23,8 @@ enum HatchClip {
         guard let art = CreatureLibrary.artSpecies(for: kin.species) else { throw ClipError.noArt }
         let spec = try CreatureLibrary.loadSpec(art)
         let rig = try CreatureLibrary.loadRig(spec.rig)
-        let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: kin.morph, maxPixels: 768)
+        let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: kin.morph,
+                                                     coat: art == kin.species ? kin.coat : nil, maxPixels: 768)
         let creature = CreatureNode(spec: spec, rig: rig, textures: textures)
         if kin.morph == .starlit { creature.addStarFreckles(seed: kin.starSeed ?? 1, constellation: kin.constellation) }
         creature.tintEyes(morph: kin.morph, carried: kin.carried)
@@ -210,7 +211,7 @@ enum HatchClip {
 
         // Words: fade in after the pop.
         let textA = min(1, max(0, (t - popTime - 0.5) / 0.4))
-        let speciesName = kin.title(speciesName: CreatureLibrary.displayName(for: kin.species))
+        let speciesName = CreatureLibrary.title(for: kin)
         if textA > 0 {
             let name = kin.name ?? speciesName
             drawText(look.atlas ? name.uppercased() : name, font: headingFont(look, 112), color: look.text.withAlphaComponent(textA),

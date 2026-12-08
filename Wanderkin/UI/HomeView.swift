@@ -57,7 +57,7 @@ struct HomeView: View {
                         Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.tint)
                     }
                 }
-                Text("\(buddy.stage(balance).title) \(buddy.title(speciesName: CreatureLibrary.displayName(for: buddy.species))) · walking buddy")
+                Text("\(buddy.stage(balance).title) \(CreatureLibrary.title(for: buddy)) · walking buddy")
                     .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
                 MorphTags(kin: buddy)
                 growthBar(buddy)
@@ -142,7 +142,7 @@ struct HomeView: View {
                 ForEach(store.state.kin) { kin in
                     Button { cardKin = kin } label: {
                         VStack(spacing: 4) {
-                            CreatureThumbnail(species: kin.species, morph: kin.morph).frame(height: 80)
+                            CreatureThumbnail(species: kin.species, morph: kin.morph, coat: kin.coat).frame(height: 80)
                             Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
                                 .font(.nunito(.caption, .bold)).lineLimit(1)
                             Text(kin.stage(balance).title).font(.nunito(.caption2)).foregroundStyle(theme.muted)
@@ -239,39 +239,43 @@ struct HomeView: View {
 struct CreatureThumbnail: View {
     let species: String
     var morph: Morph? = nil
+    var coat: String? = nil
     @State private var image: UIImage?
 
     var body: some View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFit() } else { Color.clear }
         }
-        .task(id: "\(species)-\(morph?.rawValue ?? "")") {
-            image = Self.image(species: species, morph: morph)
+        .task(id: "\(species)-\(morph?.rawValue ?? "")-\(coat ?? "")") {
+            image = Self.image(species: species, morph: morph, coat: coat)
         }
     }
 
     private static var cache: [String: UIImage] = [:]
 
-    /// The still picture, recolored for a morph; nil if there's no art yet.
-    static func image(species: String, morph: Morph?) -> UIImage? {
-        CreatureLibrary.artSpecies(for: species).flatMap(render).map { MorphLook.recolor($0, morph: morph) }
+    /// The still picture, recolored for a morph (or in its coat); nil if there's no art yet.
+    static func image(species: String, morph: Morph?, coat: String? = nil) -> UIImage? {
+        guard let art = CreatureLibrary.artSpecies(for: species) else { return nil }
+        let folder = CreatureLibrary.partsFolder(art, coat: art == species ? coat : nil, morph: morph)
+        return render(art, folder: folder).map { MorphLook.recolor($0, morph: morph) }
     }
 
-    static func render(_ species: String) -> UIImage? {
-        if let hit = cache[species] { return hit }
+    static func render(_ species: String, folder: String? = nil) -> UIImage? {
+        let folder = folder ?? "Creatures/\(species)"
+        if let hit = cache[folder] { return hit }
         guard let spec = try? CreatureLibrary.loadSpec(species),
               let rig = try? CreatureLibrary.loadRig(spec.rig) else { return nil }
         let size = CGSize(width: 256, height: 256)
         let renderer = UIGraphicsImageRenderer(size: size)
         let img = renderer.image { _ in
             for part in rig.drawOrder where part != .eyesClosed {
-                guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
-                                                subdirectory: "Creatures/\(species)"),
+                guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: folder)
+                        ?? Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: "Creatures/\(species)"),
                       let p = UIImage(contentsOfFile: url.path) else { continue }
                 p.draw(in: CGRect(origin: .zero, size: size))
             }
         }
-        cache[species] = img
+        cache[folder] = img
         return img
     }
 }
@@ -287,6 +291,9 @@ struct MorphTags: View {
                     m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)
             }
             if let c = kin.carried { tag(c.title, .gray) }
+            if kin.morph == nil, let coat = CreatureLibrary.coatCatalog?.coat(kin.coat, species: kin.species), coat.tier != .common {
+                tag(coat.tier == .superRare ? "Super rare coat" : "Rare coat", Theme.Palette.sage)
+            }
         }
     }
 
