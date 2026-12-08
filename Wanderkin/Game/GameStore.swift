@@ -13,7 +13,23 @@ final class GameStore {
     /// A short message when step counting isn't working.
     private(set) var stepProblem: String?
 
-    let engine = GameEngine()
+    private(set) var engine = GameEngine(live: GameStore.loadLiveConfig())
+
+    /// Events running right now (for the Home banner).
+    var activeEvents: [LiveConfig.Event] { engine.live?.activeEvents(at: Date()) ?? [] }
+
+    /// The newest live config we have: a cached server copy if newer than the bundled one.
+    /// (Fetching from the server comes with the backend.)
+    static func loadLiveConfig() -> LiveConfig? {
+        var best: LiveConfig?
+        if let url = Bundle.main.url(forResource: "live", withExtension: "json", subdirectory: "Data"),
+           let data = try? Data(contentsOf: url) { best = try? LiveConfig.load(from: data) }
+        let cache = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("live.json")
+        if let data = try? Data(contentsOf: cache), let cached = try? LiveConfig.load(from: data),
+           cached.version > (best?.version ?? 0) { best = cached }
+        return best
+    }
     private let source: PedometerStepSource
     @ObservationIgnored private var rng = SystemRandomNumberGenerator()
     @ObservationIgnored private var isRefreshing = false

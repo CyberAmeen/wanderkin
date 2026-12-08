@@ -5,10 +5,13 @@ import Foundation
 public struct GameEngine {
     public var balance: GameBalance
     public var calendar: Calendar
+    /// Live events from the server (egg rotations...). nil = no events.
+    public var live: LiveConfig?
 
-    public init(balance: GameBalance = .standard, calendar: Calendar = .current) {
+    public init(balance: GameBalance = .standard, calendar: Calendar = .current, live: LiveConfig? = nil) {
         self.balance = balance
         self.calendar = calendar
+        self.live = live
     }
 
     /// The three starter-nest eggs to choose from (shown before the player has any egg).
@@ -77,7 +80,10 @@ public struct GameEngine {
                 kin.apply(MorphRules.inherit(traits.first ?? MorphTrait(), traits.last ?? MorphTrait(),
                                              stepsWithSpecies: walked, odds: balance.morphOdds, rng: &rng))
             } else {
-                let species = balance.commonSpecies.randomElement(using: &rng) ?? "fox"
+                // Starter eggs are always the commons; gift eggs follow a live event's egg rotation.
+                let pool = egg.kind == .gift ? (live?.hatchPool(at: now, default: balance.commonSpecies) ?? balance.commonSpecies)
+                                             : balance.commonSpecies
+                let species = pool.randomElement(using: &rng) ?? "fox"
                 kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
                 kin.apply(MorphRules.roll(stepsWithSpecies: state.stepsWithSpecies?[species] ?? 0,
                                           odds: balance.morphOdds, rng: &rng))

@@ -1,0 +1,14 @@
+{
+ "comment": "Live events shipped with the app. The server will serve newer versions of this file (higher version wins). eggRotation = what gift eggs hatch during the event. Example event is in the past so nothing is active by default.",
+ "version": 1,
+ "events": [
+  {
+   "id": "example-night-owls",
+   "title": "Night Owls",
+   "blurb": "Owls and bats hatch from gift eggs this week.",
+   "starts": "2026-01-01T00:00:00Z",
+   "ends": "2026-01-08T00:00:00Z",
+   "eggRotation": ["owl", "bat"]
+  }
+ ]
+}

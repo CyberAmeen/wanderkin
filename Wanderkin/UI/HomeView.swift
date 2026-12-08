@@ -16,6 +16,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
+                    ForEach(store.activeEvents) { event in eventCard(event) }
                     buddyCard
                     stepsCard
                     if !store.state.eggs.isEmpty { eggsCard }
@@ -71,6 +72,20 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
             .padding().paperCard()
         }
+    }
+
+    private func eventCard(_ event: LiveConfig.Event) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "sparkles").font(.title2).foregroundStyle(.tint)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(event.title).heading(.title3)
+                Text(event.blurb).font(.nunito(.subheadline))
+                Text("Until \(event.ends.formatted(date: .abbreviated, time: .omitted))")
+                    .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding().paperCard()
     }
 
     private var stepsCard: some View {
