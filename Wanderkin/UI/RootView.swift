@@ -34,7 +34,10 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: hatchBinding) { kin in
+            // Mythic and Starlit hatches always use the Night Atlas look.
+            let grand = kin.morph == .starlit || CreatureLibrary.catalog.info(kin.species)?.rarity == .mythic
             HatchView(kin: kin) { store.dismissEvent() }
+                .environment(\.theme, grand ? .atlas : theme)
         }
         .overlay(alignment: .top) { banner }
         .task {

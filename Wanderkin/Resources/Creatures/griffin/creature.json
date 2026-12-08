@@ -1,0 +1,41 @@
+{
+ "name": "griffin",
+ "displayName": "Griffin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 109,
+ "pivots": {
+  "body": [
+   510,
+   809
+  ],
+  "ears": [
+   720,
+   340
+  ],
+  "far_back_leg": [
+   404,
+   809
+  ],
+  "far_front_leg": [
+   749,
+   809
+  ],
+  "head": [
+   690,
+   570
+  ],
+  "near_back_leg": [
+   287,
+   809
+  ],
+  "near_front_leg": [
+   602,
+   809
+  ],
+  "tail": [
+   205,
+   690
+  ]
+ }
+}

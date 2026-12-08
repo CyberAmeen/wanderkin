@@ -1,0 +1,41 @@
+{
+ "name": "thunderbird",
+ "displayName": "Thunderbird",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 115,
+ "pivots": {
+  "body": [
+   615,
+   835
+  ],
+  "crest": [
+   680,
+   380
+  ],
+  "far_leg": [
+   540,
+   835
+  ],
+  "far_wing": [
+   600,
+   560
+  ],
+  "head": [
+   700,
+   560
+  ],
+  "near_leg": [
+   690,
+   835
+  ],
+  "near_wing": [
+   600,
+   540
+  ],
+  "tail": [
+   340,
+   790
+  ]
+ }
+}

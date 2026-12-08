@@ -1,0 +1,47 @@
+{
+ "name": "nessie",
+ "displayName": "Nessie",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 181,
+ "pivots": {
+  "body": [
+   535,
+   769
+  ],
+  "ears": [
+   615,
+   400
+  ],
+  "far_back_leg": [
+   460,
+   800
+  ],
+  "far_front_leg": [
+   710,
+   770
+  ],
+  "head": [
+   710,
+   660
+  ],
+  "near_back_leg": [
+   370,
+   765
+  ],
+  "near_front_leg": [
+   600,
+   740
+  ],
+  "tail": [
+   350,
+   700
+  ]
+ },
+ "tuning": {
+  "near_front_leg.angle": 0.4,
+  "far_front_leg.angle": 0.4,
+  "near_back_leg.angle": 0.4,
+  "far_back_leg.angle": 0.4
+ }
+}

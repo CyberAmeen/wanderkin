@@ -1,0 +1,41 @@
+{
+ "name": "dragon",
+ "displayName": "Dragon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 108,
+ "pivots": {
+  "body": [
+   554,
+   792
+  ],
+  "ears": [
+   650,
+   470
+  ],
+  "far_back_leg": [
+   480,
+   792
+  ],
+  "far_front_leg": [
+   752,
+   792
+  ],
+  "head": [
+   690,
+   590
+  ],
+  "near_back_leg": [
+   365,
+   792
+  ],
+  "near_front_leg": [
+   620,
+   792
+  ],
+  "tail": [
+   300,
+   720
+  ]
+ }
+}

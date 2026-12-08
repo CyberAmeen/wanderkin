@@ -1,0 +1,41 @@
+{
+ "name": "phoenix",
+ "displayName": "Phoenix",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 75,
+ "pivots": {
+  "body": [
+   605,
+   840
+  ],
+  "crest": [
+   670,
+   318
+  ],
+  "far_leg": [
+   530,
+   840
+  ],
+  "far_wing": [
+   560,
+   600
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_leg": [
+   680,
+   840
+  ],
+  "near_wing": [
+   560,
+   585
+  ],
+  "tail": [
+   440,
+   680
+  ]
+ }
+}

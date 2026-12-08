@@ -17,7 +17,7 @@ struct HatchView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 250 / 255, green: 246 / 255, blue: 238 / 255).ignoresSafeArea()
+            theme.page.ignoresSafeArea()
             VStack(spacing: 16) {
                 Spacer(minLength: 20)
                 ZStack {
@@ -35,7 +35,7 @@ struct HatchView: View {
                             .allowsHitTesting(false)
                     }
                     if phase == .flash {
-                        Circle().fill(.white).frame(width: 360).blur(radius: 30).transition(.opacity)
+                        Circle().fill(theme.isAtlas ? Theme.Palette.gold.opacity(0.5) : .white).frame(width: 360).blur(radius: 30).transition(.opacity)
                     }
                 }
                 .frame(height: 320)
