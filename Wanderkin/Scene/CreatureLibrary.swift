@@ -185,6 +185,39 @@ enum CreatureLibrary {
         return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
     }
 
+    /// Where the drawn pixels sit on the canvas (canvas units, y down), across all parts. Cached per species.
+    /// Used to fit a creature inside short, wide views so heads and tails are never cut off.
+    private static var boundsCache: [String: CGRect] = [:]
+    static func contentBounds(species: String, textures: [Part: SKTexture], canvas: CGFloat) -> CGRect {
+        if let cached = boundsCache[species] { return cached }
+        let grid = 128
+        var minX = grid, minY = grid, maxX = -1, maxY = -1
+        var pixels = [UInt8](repeating: 0, count: grid * grid * 4)
+        for texture in textures.values {
+            let cg = texture.cgImage()
+            pixels.withUnsafeMutableBytes { buf in
+                guard let ctx = CGContext(data: buf.baseAddress, width: grid, height: grid, bitsPerComponent: 8,
+                                          bytesPerRow: grid * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                ctx.clear(CGRect(x: 0, y: 0, width: grid, height: grid))
+                ctx.draw(cg, in: CGRect(x: 0, y: 0, width: grid, height: grid))
+            }
+            for row in 0..<grid {
+                for col in 0..<grid where pixels[(row * grid + col) * 4 + 3] > 24 {
+                    // Bitmap rows run top-down in memory, matching canvas y-down.
+                    minX = min(minX, col); maxX = max(maxX, col); minY = min(minY, row); maxY = max(maxY, row)
+                }
+            }
+        }
+        let unit = canvas / CGFloat(grid)
+        let rect = maxX < 0
+            ? CGRect(x: 0, y: 0, width: canvas, height: canvas)
+            : CGRect(x: CGFloat(minX) * unit, y: CGFloat(minY) * unit,
+                     width: CGFloat(maxX - minX + 1) * unit, height: CGFloat(maxY - minY + 1) * unit)
+        boundsCache[species] = rect
+        return rect
+    }
+
     private static func decode<T: Decodable>(_ type: T.Type, resource: String, subdirectory: String) throws -> T {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "json", subdirectory: subdirectory) else {
             throw CreatureLoadError.missingFile("\(subdirectory)/\(resource).json")

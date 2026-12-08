@@ -183,7 +183,11 @@ final class DenScene: SKScene {
     }
 
     private func place(_ r: Resident) {
-        let scale = Canvas.creatureWidth * artScale / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
+        // Size by the art's width, but never so tall that a short, wide view (iPhone Duo) cuts heads off:
+        // the drawn animal (feet to ear tips, plus headroom) stays under 40% of the view height.
+        let byWidth = Canvas.creatureWidth * artScale
+        let byHeight = size.height * 0.4 / (r.node.drawnHeightFraction * 1.18)
+        let scale = min(byWidth, byHeight) / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
         r.node.setScale(scale)
         r.node.position.y = laneY(r.depth) - r.node.groundY * scale
         r.node.zPosition = 10 + r.depth * 800

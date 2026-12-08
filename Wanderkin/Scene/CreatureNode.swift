@@ -27,6 +27,8 @@ final class CreatureNode: SKNode {
     private var zzzTimer: TimeInterval = 0
     /// Canvas y (SpriteKit coords) where the paws touch the ground.
     let groundY: CGFloat
+    /// Feet-to-top height of the drawn art as a fraction of the canvas (1 when the parts aren't cropped).
+    private(set) var drawnHeightFraction: CGFloat = 1
 
     /// 1 = facing right (as drawn), -1 = facing left. Setting it flips at once; use `turn(to:)` to turn smoothly.
     var facing: CGFloat = 1 { didSet { if !turning { shownFacing = facing; rigRoot.xScale = facing } } }
@@ -79,6 +81,9 @@ final class CreatureNode: SKNode {
         let footCanvasY = rig.legs.compactMap { spec.pivot($0)?.y }.max().map { $0 + spec.legLength } ?? spec.canvas * 0.9
         groundY = CGFloat(half - footCanvasY)
         super.init()
+        if let top = rects.values.map(\.minY).min() {
+            drawnHeightFraction = max(0.2, min(1, CGFloat(footCanvasY - Double(top)) / CGFloat(spec.canvas)))
+        }
 
         shadow.size = CGSize(width: spec.canvas * 0.62, height: 84)
         shadow.position = CGPoint(x: 0, y: groundY)
