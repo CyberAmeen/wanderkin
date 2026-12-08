@@ -51,7 +51,7 @@ jobs:
           echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
       - name: Generate Xcode project
         run: brew install xcodegen && xcodegen
-      - name: Archive (signed by Apple's cloud signing)
+      - name: Archive (unsigned; the export step signs it for the App Store, so no test devices are needed)
         run: |
           set -o pipefail
           xcodebuild -project Wanderkin.xcodeproj -scheme Wanderkin \
@@ -63,6 +63,7 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|Error|failed|No profiles|No signing|provision" "$RUNNER_TEMP/archive.log" | sort -u | head -30 | while read -r l; do echo "::error title=Archive::$l"; done; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -n 20 "$RUNNER_TEMP/archive.log"
       - name: Upload to TestFlight
