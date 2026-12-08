@@ -7,6 +7,9 @@
 name: TestFlight
 on:
   workflow_dispatch:
+  # Pushing to the "testflight" branch also uploads a build (lets Claude start one without the Actions page).
+  push:
+    branches: [testflight]
 jobs:
   upload:
     runs-on: macos-15
@@ -49,7 +52,8 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            archive | tail -n 80
+            archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|Error|failed|No profiles|No signing|provision" "$RUNNER_TEMP/archive.log" | sort -u | head -30 | while read -r l; do echo "::error title=Archive::$l"; done; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
+          tail -n 20 "$RUNNER_TEMP/archive.log"
       - name: Upload to TestFlight
         run: |
           set -o pipefail
@@ -70,7 +74,8 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 80
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/export.log" 2>&1 || { grep -E "error|Error|failed|No profiles|provision" "$RUNNER_TEMP/export.log" | sort -u | head -30 | while read -r l; do echo "::error title=Export/Upload::$l"; done; tail -n 60 "$RUNNER_TEMP/export.log"; exit 1; }
+          tail -n 20 "$RUNNER_TEMP/export.log"
       - name: Remove key
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
