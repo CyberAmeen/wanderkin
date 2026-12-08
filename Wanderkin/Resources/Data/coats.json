@@ -2,41 +2,340 @@
  "comment": "Real-world coats per base species (design doc 'Coats'). The first coat is the original art. tier: common / rare / superRare. Art in Creatures/<species>/coats/<id>/. Names need the pre-launch fact check.",
  "species": {
   "cat": [
-   {"id": "grey_tabby", "name": "Grey Tabby", "tier": "common"},
-   {"id": "orange_tabby", "name": "Orange Tabby", "tier": "common"},
-   {"id": "black", "name": "Black", "tier": "common"},
-   {"id": "tuxedo", "name": "Tuxedo", "tier": "common"},
-   {"id": "cream", "name": "Cream", "tier": "common"},
-   {"id": "siamese", "name": "Siamese", "tier": "rare"},
-   {"id": "calico", "name": "Calico", "tier": "rare"}
+   {
+    "id": "grey_tabby",
+    "name": "Grey Tabby",
+    "tier": "common"
+   },
+   {
+    "id": "orange_tabby",
+    "name": "Orange Tabby",
+    "tier": "common"
+   },
+   {
+    "id": "black",
+    "name": "Black",
+    "tier": "common"
+   },
+   {
+    "id": "tuxedo",
+    "name": "Tuxedo",
+    "tier": "common"
+   },
+   {
+    "id": "cream",
+    "name": "Cream",
+    "tier": "common"
+   },
+   {
+    "id": "siamese",
+    "name": "Siamese",
+    "tier": "rare"
+   },
+   {
+    "id": "calico",
+    "name": "Calico",
+    "tier": "rare"
+   }
   ],
   "rabbit": [
-   {"id": "agouti", "name": "Agouti", "tier": "common"},
-   {"id": "white", "name": "White", "tier": "common"},
-   {"id": "black", "name": "Black", "tier": "common"},
-   {"id": "dutch", "name": "Dutch", "tier": "common"},
-   {"id": "broken", "name": "Broken Spotted", "tier": "rare"}
+   {
+    "id": "agouti",
+    "name": "Agouti",
+    "tier": "common"
+   },
+   {
+    "id": "white",
+    "name": "White",
+    "tier": "common"
+   },
+   {
+    "id": "black",
+    "name": "Black",
+    "tier": "common"
+   },
+   {
+    "id": "dutch",
+    "name": "Dutch",
+    "tier": "common"
+   },
+   {
+    "id": "broken",
+    "name": "Broken Spotted",
+    "tier": "rare"
+   }
   ],
   "fox": [
-   {"id": "red", "name": "Red", "tier": "common"},
-   {"id": "cross", "name": "Cross", "tier": "common"},
-   {"id": "silver", "name": "Silver", "tier": "rare"},
-   {"id": "marble", "name": "Marble", "tier": "rare"}
+   {
+    "id": "red",
+    "name": "Red",
+    "tier": "common"
+   },
+   {
+    "id": "cross",
+    "name": "Cross",
+    "tier": "common"
+   },
+   {
+    "id": "silver",
+    "name": "Silver",
+    "tier": "rare"
+   },
+   {
+    "id": "marble",
+    "name": "Marble",
+    "tier": "rare"
+   }
   ],
   "raccoon": [
-   {"id": "grey", "name": "Grey", "tier": "common"},
-   {"id": "brown", "name": "Brown", "tier": "common"},
-   {"id": "blonde", "name": "Blonde", "tier": "rare"}
+   {
+    "id": "grey",
+    "name": "Grey",
+    "tier": "common"
+   },
+   {
+    "id": "brown",
+    "name": "Brown",
+    "tier": "common"
+   },
+   {
+    "id": "blonde",
+    "name": "Blonde",
+    "tier": "rare"
+   }
   ],
   "squirrel": [
-   {"id": "red", "name": "Red", "tier": "common"},
-   {"id": "grey", "name": "Grey", "tier": "common"},
-   {"id": "fox_orange", "name": "Fox", "tier": "common"}
+   {
+    "id": "red",
+    "name": "Red",
+    "tier": "common"
+   },
+   {
+    "id": "grey",
+    "name": "Grey",
+    "tier": "common"
+   },
+   {
+    "id": "fox_orange",
+    "name": "Fox",
+    "tier": "common"
+   }
   ],
   "crow": [
-   {"id": "carrion", "name": "Carrion", "tier": "common"},
-   {"id": "hooded", "name": "Hooded", "tier": "common"},
-   {"id": "pied", "name": "Pied", "tier": "rare"}
+   {
+    "id": "carrion",
+    "name": "Carrion",
+    "tier": "common"
+   },
+   {
+    "id": "hooded",
+    "name": "Hooded",
+    "tier": "common"
+   },
+   {
+    "id": "pied",
+    "name": "Pied",
+    "tier": "rare"
+   }
+  ],
+  "owl": [
+   {
+    "id": "tawny",
+    "name": "Tawny",
+    "tier": "common"
+   },
+   {
+    "id": "barn",
+    "name": "Barn",
+    "tier": "common"
+   },
+   {
+    "id": "great_horned",
+    "name": "Great Horned",
+    "tier": "common"
+   },
+   {
+    "id": "snowy",
+    "name": "Snowy",
+    "tier": "rare"
+   }
+  ],
+  "bat": [
+   {
+    "id": "brown",
+    "name": "Brown",
+    "tier": "common"
+   },
+   {
+    "id": "golden_fruit",
+    "name": "Golden Fruit",
+    "tier": "common"
+   },
+   {
+    "id": "ghost",
+    "name": "Ghost",
+    "tier": "rare"
+   }
+  ],
+  "otter": [
+   {
+    "id": "river",
+    "name": "River",
+    "tier": "common"
+   },
+   {
+    "id": "sea_pale",
+    "name": "Pale-headed Sea",
+    "tier": "common"
+   },
+   {
+    "id": "giant_spotted",
+    "name": "Spot-throated Giant",
+    "tier": "rare"
+   }
+  ],
+  "hedgehog": [
+   {
+    "id": "salt_pepper",
+    "name": "Salt and Pepper",
+    "tier": "common"
+   },
+   {
+    "id": "cinnamon",
+    "name": "Cinnamon",
+    "tier": "common"
+   },
+   {
+    "id": "pinto",
+    "name": "Pinto",
+    "tier": "rare"
+   }
+  ],
+  "deer": [
+   {
+    "id": "red_brown",
+    "name": "Red-brown",
+    "tier": "common"
+   },
+   {
+    "id": "white_tailed",
+    "name": "White-tailed",
+    "tier": "common"
+   },
+   {
+    "id": "piebald",
+    "name": "Piebald",
+    "tier": "rare"
+   }
+  ],
+  "bear": [
+   {
+    "id": "brown",
+    "name": "Brown",
+    "tier": "common"
+   },
+   {
+    "id": "black",
+    "name": "Black",
+    "tier": "common"
+   },
+   {
+    "id": "cinnamon",
+    "name": "Cinnamon",
+    "tier": "common"
+   },
+   {
+    "id": "spirit",
+    "name": "Spirit",
+    "tier": "superRare"
+   }
+  ],
+  "redpanda": [
+   {
+    "id": "himalayan",
+    "name": "Himalayan",
+    "tier": "common"
+   },
+   {
+    "id": "chinese",
+    "name": "Chinese",
+    "tier": "common"
+   }
+  ],
+  "axolotl": [
+   {
+    "id": "wild",
+    "name": "Wild",
+    "tier": "common"
+   },
+   {
+    "id": "golden",
+    "name": "Golden",
+    "tier": "common"
+   },
+   {
+    "id": "copper",
+    "name": "Copper",
+    "tier": "common"
+   }
+  ],
+  "seaturtle": [
+   {
+    "id": "green",
+    "name": "Green",
+    "tier": "common"
+   },
+   {
+    "id": "loggerhead",
+    "name": "Loggerhead",
+    "tier": "common"
+   },
+   {
+    "id": "hawksbill",
+    "name": "Hawksbill",
+    "tier": "rare"
+   }
+  ],
+  "eagle": [
+   {
+    "id": "bald",
+    "name": "Bald",
+    "tier": "common"
+   },
+   {
+    "id": "golden",
+    "name": "Golden",
+    "tier": "common"
+   },
+   {
+    "id": "sea",
+    "name": "Sea",
+    "tier": "common"
+   }
+  ],
+  "snowleopard": [
+   {
+    "id": "smoky",
+    "name": "Smoky Grey",
+    "tier": "common"
+   },
+   {
+    "id": "pale",
+    "name": "Pale",
+    "tier": "rare"
+   }
+  ],
+  "pangolin": [
+   {
+    "id": "ground_tan",
+    "name": "Ground",
+    "tier": "common"
+   },
+   {
+    "id": "tree_dark",
+    "name": "Tree",
+    "tier": "common"
+   }
   ]
  }
 }
