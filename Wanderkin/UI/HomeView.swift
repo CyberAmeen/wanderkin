@@ -6,6 +6,7 @@ struct HomeView: View {
     @State private var showRigLab = false
     @State private var showDev = false
     @State private var showPair = false
+    @State private var cardKin: Wanderkin?
     @State private var giveSpecies = "owl"
 
     private var balance: GameBalance { store.engine.balance }
@@ -34,6 +35,7 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showRigLab) { RigLabView() }
             .sheet(isPresented: $showPair) { PairView() }
+            .sheet(item: $cardKin) { kin in CardView(kinID: kin.id) }
         }
     }
 
@@ -113,10 +115,10 @@ struct HomeView: View {
                         .buttonStyle(.borderedProminent).tint(.orange)
                 }
             }
-            Text("Tap one to make it your walking buddy.").font(.caption).foregroundStyle(.secondary)
+            Text("Tap one to see its card.").font(.caption).foregroundStyle(.secondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
                 ForEach(store.state.kin) { kin in
-                    Button { store.setBuddy(kin.id) } label: {
+                    Button { cardKin = kin } label: {
                         VStack(spacing: 4) {
                             CreatureThumbnail(species: kin.species, morph: kin.morph).frame(height: 80)
                             Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
