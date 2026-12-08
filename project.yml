@@ -33,6 +33,9 @@ targets:
       - path: Wanderkin/Resources/Den
         type: folder
         buildPhase: resources
+      - path: Wanderkin/Resources/Fonts
+        type: folder
+        buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
     info:
@@ -42,6 +45,13 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # Fraunces (day headings), Marcellus (night headings), Nunito (body). All SIL Open Font License.
+        UIAppFonts:
+          - Fonts/Fraunces-SemiBold.ttf
+          - Fonts/Marcellus-Regular.ttf
+          - Fonts/Nunito-Regular.ttf
+          - Fonts/Nunito-Bold.ttf
+          - Fonts/Nunito-ExtraBold.ttf
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSMotionUsageDescription: Wanderkin counts your steps to hatch eggs and grow your Wanderkin.

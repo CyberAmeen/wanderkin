@@ -13,9 +13,14 @@ final class PairingTests: XCTestCase {
     var rng = SeededRandom(seed: 7)
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
+    func testBigfootIsNotALaunchRecipe() {
+        guard case .notAllowed = catalog.pairingOutcome("bearcoon", "racotter") else { return XCTFail() }
+        XCTAssertNil(catalog.mythics.first { $0.id == "bigfoot" })
+    }
+
     func testRosterSize() {
         XCTAssertEqual(catalog.base.count, 18)
-        XCTAssertEqual(catalog.mythics.count, 8)
+        XCTAssertEqual(catalog.mythics.count, 7) // Bigfoot saved for the primate update
         // 18 × 17 ordered pairs, minus the reversed Flying Squirrel that doesn't exist
         XCTAssertEqual(catalog.hybridCount, 305)
     }

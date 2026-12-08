@@ -327,15 +327,6 @@
    ]
   },
   {
-   "id": "bigfoot",
-   "name": "Bigfoot",
-   "type": "cryptid",
-   "recipe": [
-    "bearcoon",
-    "racotter"
-   ]
-  },
-  {
    "id": "nessie",
    "name": "Nessie",
    "type": "cryptid",
@@ -343,6 +334,18 @@
     "shellotl",
     "racotter"
    ]
+  }
+ ],
+ "postLaunchMythics": [
+  {
+   "id": "bigfoot",
+   "name": "Bigfoot",
+   "type": "cryptid",
+   "recipe": [
+    "bearcoon",
+    "racotter"
+   ],
+   "note": "Saved for the primate update (Amin, Dec 8 2026): Bigfoot should come from an ape hybrid. Not loaded by the app."
   }
  ]
 }
