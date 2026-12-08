@@ -19,6 +19,16 @@ final class PairingTests: XCTestCase {
         XCTAssertNil(catalog.mythics.first { $0.id == "bigfoot" })
     }
 
+    func testHybridArtFoldersExist() {
+        let creatures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Wanderkin/Resources/Creatures")
+        for (key, folder) in catalog.hybridArt ?? [:] {
+            let parts = key.split(separator: ">").map(String.init)
+            XCTAssertNotNil(catalog.hybrid(features: parts[0], body: parts[1]), key)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: creatures.appendingPathComponent("\(folder)/creature.json").path), folder)
+        }
+    }
+
     func testRosterSize() {
         XCTAssertEqual(catalog.base.count, 18)
         XCTAssertEqual(catalog.mythics.count, 8) // Ahuizotl replaced Bigfoot (saved for the primate update)

@@ -48,6 +48,10 @@ public struct SpeciesCatalog: Codable {
     public var base: [Base]
     public var hybrids: [Hybrid]
     public var mythics: [Mythic]
+    /// Art folder for an unnamed hybrid, keyed "features>body".
+    public var hybridArt: [String: String]?
+
+    public func artFolder(features: String, body: String) -> String? { hybridArt?["\(features)>\(body)"] }
 
     public static func load(from url: URL) throws -> SpeciesCatalog {
         try JSONDecoder().decode(SpeciesCatalog.self, from: Data(contentsOf: url))

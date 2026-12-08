@@ -45,8 +45,8 @@ enum CreatureLibrary {
     static func artSpecies(for species: String) -> String? {
         if hasArt(species) { return species }
         if case let .hybrid(features, body)? = catalog.info(species)?.kind {
-            // Unnamed hybrids' art lives under "<features><body>" (e.g. foxrabbit = fox features, rabbit body).
-            if hasArt(features + body) { return features + body }
+            // Unnamed hybrids' art folders are listed in species.json "hybridArt".
+            if let folder = catalog.artFolder(features: features, body: body), hasArt(folder) { return folder }
             if hasArt(body) { return body }
         }
         return nil

@@ -1,0 +1,41 @@
+{
+ "name": "squirrelcoon",
+ "displayName": "Squirrelcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   528,
+   767
+  ],
+  "ears": [
+   680,
+   420
+  ],
+  "far_back_leg": [
+   473,
+   767
+  ],
+  "far_front_leg": [
+   680,
+   767
+  ],
+  "head": [
+   620,
+   640
+  ],
+  "near_back_leg": [
+   380,
+   767
+  ],
+  "near_front_leg": [
+   581,
+   767
+  ],
+  "tail": [
+   345,
+   660
+  ]
+ }
+}

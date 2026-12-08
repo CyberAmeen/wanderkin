@@ -1,0 +1,41 @@
+{
+ "name": "crowcoon",
+ "displayName": "Crowcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 93,
+ "pivots": {
+  "body": [
+   516,
+   776
+  ],
+  "ears": [
+   650,
+   350
+  ],
+  "far_back_leg": [
+   455,
+   776
+  ],
+  "far_front_leg": [
+   671,
+   776
+  ],
+  "head": [
+   620,
+   600
+  ],
+  "near_back_leg": [
+   358,
+   776
+  ],
+  "near_front_leg": [
+   578,
+   776
+  ],
+  "tail": [
+   315,
+   680
+  ]
+ }
+}

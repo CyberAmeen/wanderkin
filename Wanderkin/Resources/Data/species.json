@@ -356,5 +356,20 @@
    ],
    "note": "Saved for the primate update (Amin, Dec 8 2026): Bigfoot should come from an ape hybrid. Not loaded by the app."
   }
- ]
+ ],
+ "hybridArtComment": "Art folders for hybrids that don't have a hand-picked name yet, keyed features>body. Their names stay generated placeholders until named.",
+ "hybridArt": {
+  "fox>rabbit": "foxrabbit",
+  "rabbit>fox": "rabbitfox",
+  "fox>squirrel": "foxsquirrel",
+  "squirrel>fox": "squirrelfox",
+  "crow>fox": "crowfox",
+  "fox>crow": "foxcrow",
+  "raccoon>rabbit": "coonbun",
+  "rabbit>raccoon": "rabbitcoon",
+  "raccoon>squirrel": "coonsquirrel",
+  "squirrel>raccoon": "squirrelcoon",
+  "crow>raccoon": "crowcoon",
+  "raccoon>crow": "cooncrow"
+ }
 }

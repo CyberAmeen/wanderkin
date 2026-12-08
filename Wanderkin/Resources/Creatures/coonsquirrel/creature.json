@@ -1,0 +1,41 @@
+{
+ "name": "coonsquirrel",
+ "displayName": "Coonsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 58,
+ "pivots": {
+  "body": [
+   528,
+   853
+  ],
+  "ears": [
+   640,
+   430
+  ],
+  "far_back_leg": [
+   475,
+   853
+  ],
+  "far_front_leg": [
+   682,
+   853
+  ],
+  "head": [
+   600,
+   650
+  ],
+  "near_back_leg": [
+   375,
+   853
+  ],
+  "near_front_leg": [
+   578,
+   853
+  ],
+  "tail": [
+   330,
+   640
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "rabbitcoon",
+ "displayName": "Rabbitcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 107,
+ "pivots": {
+  "body": [
+   543,
+   841
+  ],
+  "ears": [
+   700,
+   445
+  ],
+  "far_back_leg": [
+   489,
+   841
+  ],
+  "far_front_leg": [
+   691,
+   841
+  ],
+  "head": [
+   640,
+   710
+  ],
+  "near_back_leg": [
+   392,
+   841
+  ],
+  "near_front_leg": [
+   601,
+   841
+  ],
+  "tail": [
+   360,
+   700
+  ]
+ }
+}
