@@ -10,8 +10,16 @@ import json, os, shutil, sys
 import numpy as np
 from PIL import Image
 
-LEGS = ['near_front_leg', 'far_front_leg', 'near_back_leg', 'far_back_leg']
-PARTS = ['body', 'head', 'ears', 'tail'] + LEGS
+RIGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Wanderkin', 'Resources', 'Rigs')
+
+def detect_rig(src, name):
+    """Pick the rig whose required parts all exist in the folder (bird before small_quad)."""
+    for rig_id in ['bird', 'small_quad']:
+        rig = json.load(open(f'{RIGS_DIR}/{rig_id}.json'))
+        needed = [p for p in rig['drawOrder'] if p not in rig.get('optionalParts', [])]
+        if all(os.path.exists(f'{src}/{name}_{p}.png') for p in needed):
+            return rig
+    raise SystemExit(f'{name}: parts match no rig')
 
 def main():
     src = sys.argv[1].rstrip('/')
@@ -19,23 +27,27 @@ def main():
     display = sys.argv[2] if len(sys.argv) > 2 else name.capitalize()
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Wanderkin', 'Resources', 'Creatures', name)
     os.makedirs(root, exist_ok=True)
+    rig = detect_rig(src, name)
+    LEGS = rig['legs']
+    PARTS = [p for p in rig['drawOrder'] if p not in rig.get('optionalParts', [])]
+    OPTIONAL = rig.get('optionalParts', [])
     pv = json.load(open(f'{src}/{name}_pivots.json'))
     lengths = []
     for p in LEGS:
         a = np.array(Image.open(f'{src}/{name}_{p}.png').convert('RGBA'))[:, :, 3] > 128
         lengths.append(int(np.where(a)[0].max()) - pv[p][1])
-    pv['body'] = [round(sum(pv[p][0] for p in LEGS) / 4), round(sum(pv[p][1] for p in LEGS) / 4)]
+    pv['body'] = [round(sum(pv[p][0] for p in LEGS) / len(LEGS)), round(sum(pv[p][1] for p in LEGS) / len(LEGS))]
     for p in PARTS:
         im = Image.open(f'{src}/{name}_{p}.png')
         assert im.size == (1024, 1024), f'{p} is {im.size}, expected 1024x1024'
         shutil.copy(f'{src}/{name}_{p}.png', f'{root}/{p}.png')
-    for extra in ['eyes_closed']:  # optional parts
+    for extra in OPTIONAL:  # optional parts
         if os.path.exists(f'{src}/{name}_{extra}.png'):
             shutil.copy(f'{src}/{name}_{extra}.png', f'{root}/{extra}.png')
-    spec = {'name': name, 'displayName': display, 'rig': 'small_quad', 'canvas': 1024,
+    spec = {'name': name, 'displayName': display, 'rig': rig['id'], 'canvas': 1024,
             'legLength': max(lengths), 'pivots': {k: pv[k] for k in sorted(pv)}}
     json.dump(spec, open(f'{root}/creature.json', 'w'), indent=1)
-    print(name, 'legLength', spec['legLength'], 'body pivot', pv['body'])
+    print(name, rig['id'], 'legLength', spec['legLength'], 'body pivot', pv['body'])
 
 if __name__ == '__main__':
     main()

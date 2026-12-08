@@ -89,8 +89,7 @@ extension AnimationClip {
             let u = period > 0 ? t / period + (c.phase ?? 0) : 0
             let v = ((c.base ?? 0) + (c.amp ?? 0) * Waves.value(c.wave, u: u)) * k
             let key = "\(c.part).\(c.prop.rawValue)"
-            let part = Part(rawValue: c.part)
-            if c.part != "root" && part == nil { continue } // unknown part name: ignore
+            let part: Part? = c.part == "root" ? nil : Part(c.part)
             var tr = part.map { pose[$0] } ?? pose.root
             let start: Double
             if touched.contains(key) { start = tr.value(c.prop) }
@@ -128,7 +127,8 @@ public final class Animator {
     private func withRest(_ pose: Pose) -> Pose {
         var p = pose
         for name in (rig.restAlpha ?? [:]).keys {
-            if let part = Part(rawValue: name), p.parts[part] == nil { p.parts[part] = rig.rest(part) }
+            let part = Part(name)
+            if p.parts[part] == nil { p.parts[part] = rig.rest(part) }
         }
         return p
     }

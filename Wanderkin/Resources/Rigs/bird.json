@@ -1,0 +1,105 @@
+{
+  "id": "bird",
+  "comment": "Shared rig for birds (crow, owl, eagle, bird hybrids). Same channel format as small_quad.json. Wings hang off the body at the shoulder; the crest hangs off the head.",
+  "drawOrder": [
+    "far_leg",
+    "far_wing",
+    "tail",
+    "body",
+    "near_leg",
+    "near_wing",
+    "head",
+    "eyes_closed",
+    "crest"
+  ],
+  "legs": [
+    "near_leg",
+    "far_leg"
+  ],
+  "parents": {
+    "body": null,
+    "near_leg": null,
+    "far_leg": null,
+    "tail": "body",
+    "near_wing": "body",
+    "far_wing": "body",
+    "head": "body",
+    "eyes_closed": "head",
+    "crest": "head"
+  },
+  "optionalParts": [
+    "eyes_closed",
+    "far_wing"
+  ],
+  "restAlpha": {
+    "eyes_closed": 0
+  },
+  "animations": {
+    "idle": {
+      "loop": true,
+      "blendIn": 0.3,
+      "channels": [
+        {"part": "body", "prop": "sy", "base": 1, "amp": 0.02, "wave": "sin", "period": 2.2},
+        {"part": "head", "prop": "angle", "amp": 3, "wave": "sin", "period": 2.2, "phase": 0.2},
+        {"part": "head", "prop": "angle", "amp": 8, "wave": "twitch", "period": 2.9},
+        {"part": "tail", "prop": "angle", "amp": 4, "wave": "sin", "period": 2.2},
+        {"part": "near_wing", "prop": "angle", "amp": 1.5, "wave": "sin", "period": 2.2},
+        {"part": "crest", "prop": "angle", "amp": 10, "wave": "twitch", "period": 3.3, "phase": 0.4},
+        {"part": "eyes_closed", "prop": "alpha", "base": 0, "amp": 1, "wave": "blink", "period": 3.7, "phase": 0.5}
+      ]
+    },
+    "walk": {
+      "loop": true,
+      "blendIn": 0.2,
+      "comment": "a bird hop-walk: short quick steps with a head bob",
+      "channels": [
+        {"part": "near_leg", "prop": "angle", "amp": 16, "wave": "sin", "period": 0.5},
+        {"part": "far_leg", "prop": "angle", "amp": -16, "wave": "sin", "period": 0.5},
+        {"part": "body", "prop": "dy", "amp": 5, "wave": "abssin", "period": 0.5},
+        {"part": "head", "prop": "angle", "amp": 6, "wave": "sin", "period": 0.25},
+        {"part": "tail", "prop": "angle", "amp": 7, "wave": "sin", "period": 0.5},
+        {"part": "near_wing", "prop": "angle", "amp": 4, "wave": "sin", "period": 0.5},
+        {"part": "crest", "prop": "angle", "amp": 6, "wave": "sin", "period": 0.25, "phase": 0.15},
+        {"part": "eyes_closed", "prop": "alpha", "base": 0, "amp": 1, "wave": "blink", "period": 4.1, "phase": 0.5}
+      ]
+    },
+    "happy": {
+      "loop": false,
+      "duration": 1.8,
+      "blendIn": 0.12,
+      "comment": "hops with wing flaps",
+      "channels": [
+        {"part": "root", "prop": "dy", "amp": 80, "wave": "hop", "period": 0.6},
+        {"part": "near_wing", "prop": "angle", "base": 8, "amp": 10, "wave": "sin", "period": 0.15},
+        {"part": "far_wing", "prop": "angle", "base": 8, "amp": 10, "wave": "sin", "period": 0.15, "phase": 0.1},
+        {"part": "near_leg", "prop": "angle", "amp": -20, "wave": "hop", "period": 0.6},
+        {"part": "far_leg", "prop": "angle", "amp": -20, "wave": "hop", "period": 0.6},
+        {"part": "tail", "prop": "angle", "amp": 12, "wave": "sin", "period": 0.3},
+        {"part": "head", "prop": "angle", "amp": 5, "wave": "hop", "period": 0.6},
+        {"part": "crest", "prop": "angle", "amp": 12, "wave": "sin", "period": 0.2}
+      ]
+    },
+    "sleep": {
+      "loop": true,
+      "blendIn": 0.8,
+      "effects": [
+        "zzz"
+      ],
+      "comment": "fluffs up and settles: body sinks over its legs, head tucks",
+      "channels": [
+        {"part": "body", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "body", "prop": "sx", "base": 1.04, "amp": 0.01, "wave": "sin", "period": 4},
+        {"part": "body", "prop": "sy", "base": 1.03, "amp": 0.025, "wave": "sin", "period": 4},
+        {"part": "near_leg", "prop": "sy", "base": 0.55, "wave": "const"},
+        {"part": "near_leg", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "far_leg", "prop": "sy", "base": 0.55, "wave": "const"},
+        {"part": "far_leg", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "head", "prop": "angle", "base": -8, "amp": 1, "wave": "sin", "period": 4, "phase": 0.1},
+        {"part": "head", "prop": "dy", "base": -12, "wave": "const"},
+        {"part": "crest", "prop": "angle", "base": -8, "wave": "const"},
+        {"part": "tail", "prop": "angle", "base": -6, "wave": "const"},
+        {"part": "eyes_closed", "prop": "alpha", "base": 1, "wave": "const"}
+      ]
+    }
+  }
+}

@@ -1,14 +1,29 @@
 import Foundation
 
-/// Every body part a rig can have. Raw values match the PNG file names
-/// (e.g. `near_front_leg.png`) and the keys in the JSON files.
-public enum Part: String, CaseIterable, Codable, Hashable {
-    case body, head, ears, tail
-    case eyesClosed = "eyes_closed"
-    case nearFrontLeg = "near_front_leg"
-    case farFrontLeg = "far_front_leg"
-    case nearBackLeg = "near_back_leg"
-    case farBackLeg = "far_back_leg"
+/// A body part name, e.g. "head" or "near_front_leg". Matches the PNG file names and JSON keys.
+/// Each rig (small four-legged, bird, ...) lists its own parts, so this is an open set of names.
+public struct Part: RawRepresentable, Hashable, Codable, CustomStringConvertible {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ name: String) { self.rawValue = name }
+    public init(from decoder: Decoder) throws { rawValue = try decoder.singleValueContainer().decode(String.self) }
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(rawValue)
+    }
+    public var description: String { rawValue }
+
+    // Shared names
+    public static let body = Part("body"), head = Part("head"), tail = Part("tail")
+    public static let eyesClosed = Part("eyes_closed")
+    // small_quad
+    public static let ears = Part("ears")
+    public static let nearFrontLeg = Part("near_front_leg"), farFrontLeg = Part("far_front_leg")
+    public static let nearBackLeg = Part("near_back_leg"), farBackLeg = Part("far_back_leg")
+    // bird
+    public static let crest = Part("crest")
+    public static let nearWing = Part("near_wing"), farWing = Part("far_wing")
+    public static let nearLeg = Part("near_leg"), farLeg = Part("far_leg")
 }
 
 /// The four shared animations every Wanderkin has.
@@ -44,6 +59,8 @@ public struct RigDefinition: Codable, Equatable {
     /// Each part's parent part; `nil` means it hangs off the creature root.
     public var parents: [String: String?]
     public var animations: [String: AnimationClip]
+    /// The parts that touch the ground; used to find where the feet are.
+    public var legs: [Part]
     /// Parts an animal may leave out (e.g. eyes_closed before its art exists).
     public var optionalParts: [Part]?
     /// Parts hidden unless an animation shows them (alpha at rest).
@@ -60,7 +77,7 @@ public struct RigDefinition: Codable, Equatable {
 
     public func parent(of part: Part) -> Part? {
         guard let entry = parents[part.rawValue], let name = entry else { return nil }
-        return Part(rawValue: name)
+        return Part(name)
     }
 
     /// Parts ordered so every parent comes before its children.

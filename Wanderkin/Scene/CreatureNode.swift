@@ -32,8 +32,7 @@ final class CreatureNode: SKNode {
         self.animator = Animator(rig: rig, metrics: spec.metrics)
         let half = spec.canvas / 2
         // Lowest leg pivot + leg length = where the feet are.
-        let legParts: [Part] = [.nearFrontLeg, .farFrontLeg, .nearBackLeg, .farBackLeg]
-        let footCanvasY = legParts.compactMap { spec.pivot($0)?.y }.max().map { $0 + spec.legLength } ?? spec.canvas * 0.9
+        let footCanvasY = rig.legs.compactMap { spec.pivot($0)?.y }.max().map { $0 + spec.legLength } ?? spec.canvas * 0.9
         groundY = CGFloat(half - footCanvasY)
         shadow = SKShapeNode(ellipseOf: CGSize(width: spec.canvas * 0.55, height: 46))
         super.init()

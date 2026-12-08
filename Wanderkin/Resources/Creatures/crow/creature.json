@@ -1,0 +1,41 @@
+{
+ "name": "crow",
+ "displayName": "Crow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 193,
+ "pivots": {
+  "body": [
+   530,
+   745
+  ],
+  "crest": [
+   600,
+   240
+  ],
+  "far_leg": [
+   460,
+   745
+  ],
+  "far_wing": [
+   500,
+   480
+  ],
+  "head": [
+   620,
+   420
+  ],
+  "near_leg": [
+   600,
+   745
+  ],
+  "near_wing": [
+   575,
+   455
+  ],
+  "tail": [
+   380,
+   700
+  ]
+ }
+}

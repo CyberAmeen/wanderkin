@@ -7,8 +7,8 @@ final class RigTests: XCTestCase {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent("Wanderkin/Resources")
 
-    func loadRig() throws -> RigDefinition {
-        let url = Self.resources.appendingPathComponent("Rigs/small_quad.json")
+    func loadRig(_ id: String = "small_quad") throws -> RigDefinition {
+        let url = Self.resources.appendingPathComponent("Rigs/\(id).json")
         return try JSONDecoder().decode(RigDefinition.self, from: Data(contentsOf: url))
     }
 
@@ -38,16 +38,15 @@ final class RigTests: XCTestCase {
     }
 
     func testEveryAnimalHasEveryPivotAndImage() throws {
-        let rig = try loadRig()
         let folder = Self.resources.appendingPathComponent("Creatures")
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") }
         XCTAssertGreaterThanOrEqual(names.count, 3)
         for name in names {
             let spec = try loadSpec(name)
-            XCTAssertEqual(spec.rig, "small_quad")
+            let rig = try loadRig(spec.rig)
             XCTAssertGreaterThan(spec.legLength, 50)
             for part in rig.drawOrder where !rig.isOptional(part) {
-                XCTAssertNotNil(spec.pivot(part), "\(name) missing pivot \(part)")
+                XCTAssertNotNil(spec.pivot(part) ?? rig.parent(of: part).flatMap { spec.pivot($0) }, "\(name) missing pivot \(part)")
                 let png = Self.resources.appendingPathComponent("Creatures/\(name)/\(part.rawValue).png")
                 XCTAssertTrue(FileManager.default.fileExists(atPath: png.path), png.path)
             }
@@ -120,5 +119,26 @@ final class RigTests: XCTestCase {
         // blink period 3.7s, phase 0.5 -> eyes shut just after t = 1.85
         XCTAssertEqual(idle.pose(at: 1.86, metrics: [:])[.eyesClosed].alpha, 1, accuracy: 1e-9)
         XCTAssertEqual(idle.pose(at: 1.0, metrics: [:])[.eyesClosed].alpha, 0, accuracy: 1e-9)
+    }
+
+    func testBirdRigDecodesAndBuildsParentsFirst() throws {
+        let rig = try loadRig("bird")
+        XCTAssertEqual(rig.legs, [.nearLeg, .farLeg])
+        XCTAssertEqual(rig.parent(of: .crest), .head)
+        XCTAssertEqual(rig.parent(of: .nearWing), .body)
+        for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) }
+        let order = rig.buildOrder
+        for part in order {
+            if let parent = rig.parent(of: part) {
+                XCTAssertLessThan(order.firstIndex(of: parent)!, order.firstIndex(of: part)!)
+            }
+        }
+    }
+
+    func testBirdSleepKeepsFeetOnGround() throws {
+        let sleep = try loadRig("bird").clip(.sleep)!
+        let p = sleep.pose(at: 1, metrics: ["legLength": 100])
+        // leg top drops by dy, squashed leg length = sy * 100: the paw stays where it was (-100).
+        XCTAssertEqual(p[.nearLeg].dy - p[.nearLeg].sy * 100, -100, accuracy: 1e-9)
     }
 }

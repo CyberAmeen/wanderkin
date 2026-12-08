@@ -12,6 +12,12 @@
     "eyes_closed",
     "ears"
   ],
+  "legs": [
+    "near_front_leg",
+    "far_front_leg",
+    "near_back_leg",
+    "far_back_leg"
+  ],
   "parents": {
     "body": null,
     "far_back_leg": null,
