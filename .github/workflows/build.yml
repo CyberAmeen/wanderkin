@@ -1,9 +1,15 @@
-# Runs on every push: tests the animation logic and checks the app compiles (no signing).
+# Tests the logic and checks the app compiles (no signing). macOS minutes cost money on a private repo,
+# so this runs once per change: on pushes to main and on pull requests (not on every branch push), and a
+# newer push cancels an older run of the same branch.
 name: Build
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: build-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: xcode-27

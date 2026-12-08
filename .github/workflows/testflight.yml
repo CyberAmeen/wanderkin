@@ -10,6 +10,9 @@ on:
   # Pushing to the "testflight" branch also uploads a build (lets Claude start one without the Actions page).
   push:
     branches: [testflight]
+concurrency:
+  group: testflight
+  cancel-in-progress: true
 jobs:
   upload:
     runs-on: xcode-27
