@@ -16,6 +16,7 @@ final class DenScene: SKScene {
     private var decorNodes: [UUID: SKNode] = [:]
     private let skyNode = SKSpriteNode()
     private let celestial = SKShapeNode(circleOfRadius: 34)
+    private var hasSkyArt = false
     private let starsNode = SKNode()
     private let groundNode = SKNode()
     private var timeOfDay: TimeOfDay = .day
@@ -50,10 +51,23 @@ final class DenScene: SKScene {
 
     /// Sky and ground art share one layout (2048×1024 source, shipped at 1024×512):
     /// the ground sits 110px (bundle scale) below the sky, its grass surface 350px down the ground image.
-    private lazy var groundImage: UIImage? = {
-        guard let url = Bundle.main.url(forResource: "den_ground", withExtension: "png", subdirectory: "Den") else { return nil }
+    private lazy var groundImage: UIImage? = Self.denImage("den_ground")
+    /// Night Atlas version of the ground (indigo), used at night.
+    private lazy var groundNightImage: UIImage? = Self.denImage("den_ground_night")
+
+    private static func denImage(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Den") else { return nil }
         return UIImage(contentsOfFile: url.path)
-    }()
+    }
+
+    /// At night decor is multiplied toward indigo so it sits in the Night Atlas palette (art thread's value).
+    private static let nightDecorTint = UIColor(red: 0.42, green: 0.45, blue: 0.75, alpha: 1)
+
+    private func tintDecor(_ node: SKNode) {
+        guard let sprite = node as? SKSpriteNode else { return }
+        sprite.color = Self.nightDecorTint
+        sprite.colorBlendFactor = timeOfDay == .night ? 1 : 0
+    }
     /// Scale for the sky/ground art: big enough to fill the width and the sky above the grass.
     private var artScale: CGFloat {
         guard size.height > 0 else { return 1 }
@@ -106,6 +120,7 @@ final class DenScene: SKScene {
         for d in decor {
             let node = decorNodes[d.id] ?? makeDecorNode(d.item)
             if decorNodes[d.id] == nil { addChild(node); decorNodes[d.id] = node }
+            tintDecor(node)
             let depth = CGFloat(d.depth)
             node.position = CGPoint(x: (CGFloat(d.x) - 0.5) * size.width * 0.9, y: laneY(depth))
             // Decor art is 256px with the item standing on the bottom edge; ~1/3 screen wide at the front.
@@ -144,6 +159,8 @@ final class DenScene: SKScene {
         let wasSleepy = timeOfDay.isSleepy
         timeOfDay = t
         drawSky()
+        drawGround()
+        decorNodes.values.forEach(tintDecor)
         if t.isSleepy != wasSleepy {
             for r in residents { r.node.play(t.isSleepy ? .sleep : .idle, at: currentTime) }
         }
@@ -167,6 +184,7 @@ final class DenScene: SKScene {
            let art = UIImage(contentsOfFile: url.path) {
             // Painted sky, tinted for dawn, sunset and night unless it has its own art.
             skyNode.texture = SKTexture(image: art)
+            hasSkyArt = true
             let ownArt = url.lastPathComponent == "sky_\(timeOfDay.rawValue).png"
             skyNode.size = CGSize(width: art.size.width * artScale, height: art.size.height * artScale)
             skyNode.position = CGPoint(x: 0, y: skyCenterY)
@@ -178,11 +196,14 @@ final class DenScene: SKScene {
             }
         } else {
             skyNode.texture = SKTexture(image: img)
+            hasSkyArt = false
             skyNode.size = size
             skyNode.position = .zero
         }
 
         let night = timeOfDay == .night
+        // The painted skies already have their sun, moon, clouds and stars.
+        celestial.isHidden = hasSkyArt
         celestial.fillColor = night ? UIColor(white: 0.95, alpha: 1) : UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1)
         celestial.glowWidth = night ? 6 : 14
         let sunY: CGFloat = timeOfDay == .day ? 0.36 : 0.2
@@ -190,19 +211,23 @@ final class DenScene: SKScene {
 
         starsNode.removeAllChildren()
         if night {
-            for _ in 0..<40 {
+            // A few extra twinkles over the painted stars (gold and starlight, like the Atlas).
+            for i in 0..<(celestial.isHidden ? 14 : 40) {
                 let s = SKShapeNode(circleOfRadius: CGFloat.random(in: 0.8...2))
-                s.fillColor = .white
+                s.fillColor = i % 3 == 0 ? UIColor(red: 0.91, green: 0.77, blue: 0.42, alpha: 1)
+                                          : UIColor(red: 1, green: 0.96, blue: 0.85, alpha: 1)
                 s.strokeColor = .clear
-                s.position = CGPoint(x: .random(in: -0.5...0.5) * size.width, y: .random(in: 0...0.5) * size.height)
+                // Keep twinkles in the open sky, above the hills.
+                let low = celestial.isHidden ? skyCenterY + 60 * artScale : 0
+                s.position = CGPoint(x: .random(in: -0.5...0.5) * size.width, y: .random(in: low...max(low + 1, size.height * 0.5)))
                 s.alpha = .random(in: 0.3...1)
                 let p = Double.random(in: 1...3)
                 s.run(.repeatForever(.sequence([.fadeAlpha(to: 0.2, duration: p), .fadeAlpha(to: 1, duration: p)])))
                 starsNode.addChild(s)
             }
         }
-        // Dim the garden at night.
-        groundNode.alpha = night ? 0.7 : 1
+        // Without night ground art, dim the garden instead.
+        groundNode.alpha = night && groundNightImage == nil ? 0.7 : 1
     }
 
     private func drawGround() {
@@ -213,7 +238,9 @@ final class DenScene: SKScene {
                                                  height: size.height + laneY(0) + 10), cornerRadius: 0)
             // With ground art this is the deep soil under it; without, plain grass.
             grass.fillColor = groundImage == nil ? UIColor(red: 0.55, green: 0.75, blue: 0.42, alpha: 1)
-                                                 : UIColor(red: 0.33, green: 0.21, blue: 0.14, alpha: 1)
+                                                 : timeOfDay == .night && groundNightImage != nil
+                                                    ? UIColor(red: 27 / 255, green: 31 / 255, blue: 68 / 255, alpha: 1)
+                                                    : UIColor(red: 102 / 255, green: 63 / 255, blue: 40 / 255, alpha: 1)
             grass.strokeColor = .clear
             let edge = SKShapeNode(rect: CGRect(x: -size.width, y: laneY(0), width: size.width * 2, height: 10))
             edge.fillColor = UIColor(red: 0.66, green: 0.84, blue: 0.5, alpha: groundImage == nil ? 1 : 0)
@@ -221,7 +248,7 @@ final class DenScene: SKScene {
             groundNode.addChild(grass)
             groundNode.addChild(edge)
         }
-        if let img = groundImage {
+        if let img = (timeOfDay == .night ? groundNightImage : nil) ?? groundImage {
             let sprite = SKSpriteNode(texture: SKTexture(image: img))
             sprite.size = CGSize(width: img.size.width * artScale, height: img.size.height * artScale)
             sprite.position = CGPoint(x: 0, y: skyCenterY - 110 * artScale)
