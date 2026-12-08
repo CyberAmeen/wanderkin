@@ -16,6 +16,21 @@ public struct GameBalance: Codable, Equatable {
     /// Ignore step jumps bigger than this in one sync (clock changes, bad data). The server will own this later.
     public var maxStepsPerSync: Int = 100_000
 
+    /// While one of a pairing egg's parents is your walking buddy, its steps count this many times.
+    /// (Design doc: "walking with both parents hatches a hybrid egg faster".)
+    public var parentWalkMultiplier: Int = 2
+
+    /// Steps a pairing egg needs, by the rarity of what it will hatch.
+    public func pairingEggSteps(_ rarity: Rarity) -> Int {
+        switch rarity {
+        case .common: return 5_000
+        case .uncommon: return 8_000
+        case .rare: return 12_000
+        case .superRare: return 20_000
+        case .mythic: return 30_000
+        }
+    }
+
     public init() {}
     public static let standard = GameBalance()
 }

@@ -34,7 +34,14 @@ public struct GameEngine {
         if let last = state.stepsCountedThrough, time > last { state.stepsCountedThrough = time }
         state.totalSteps += n
 
-        for i in state.eggs.indices { state.eggs[i].steps += n }
+        for i in state.eggs.indices {
+            if case let (a, b)? = state.eggs[i].parents, let buddy = state.buddyID, buddy == a || buddy == b {
+                state.eggs[i].steps += n * balance.parentWalkMultiplier
+                state.eggs[i].stepsWithParent?[buddy, default: 0] += n
+            } else {
+                state.eggs[i].steps += n
+            }
+        }
 
         if let id = state.buddyID, let i = state.kin.firstIndex(where: { $0.id == id }) {
             let before = state.kin[i].stage(balance)
@@ -54,8 +61,15 @@ public struct GameEngine {
                                                          rng: inout R) -> [GameEvent] {
         var events: [GameEvent] = []
         for egg in state.eggs where egg.isReady {
-            let species = balance.commonSpecies.randomElement(using: &rng) ?? "fox"
-            let kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
+            var kin: Wanderkin
+            if let species = egg.leadingResult, case let (a, b)? = egg.parents {
+                kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
+                kin.parentIDs = [a, b]
+                kin.parentSpecies = [a, b].compactMap { id in state.kin.first { $0.id == id }?.species }
+            } else {
+                let species = balance.commonSpecies.randomElement(using: &rng) ?? "fox"
+                kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
+            }
             state.kin.append(kin)
             if state.buddyID == nil { state.buddyID = kin.id }
             events.append(.eggHatched(eggID: egg.id, kinID: kin.id))
@@ -75,10 +89,48 @@ public struct GameEngine {
         return [.giftEggArrived(eggID: egg.id)]
     }
 
+    public enum PairingError: Error, Equatable {
+        case notOwned, alreadyPairing, notAllowed(String)
+    }
+
+    /// Animals currently tied up in an unhatched pairing egg.
+    public func busyParents(_ state: GameState) -> Set<UUID> {
+        Set(state.eggs.compactMap(\.parents).flatMap { [$0.0, $0.1] })
+    }
+
+    /// Pair two Wanderkin you own into an egg. Parents are not used up; each can be in one pairing at a time.
+    public func startPairing(_ a: UUID, _ b: UUID, catalog: SpeciesCatalog, state: inout GameState,
+                             now: Date) -> Result<Egg, PairingError> {
+        guard a != b, let ka = state.kin.first(where: { $0.id == a }),
+              let kb = state.kin.first(where: { $0.id == b }) else { return .failure(.notOwned) }
+        let busy = busyParents(state)
+        if busy.contains(a) || busy.contains(b) { return .failure(.alreadyPairing) }
+        let ifA: SpeciesInfo, ifB: SpeciesInfo
+        switch catalog.pairingOutcome(ka.species, kb.species) {
+        case let .hybrid(x, y): (ifA, ifB) = (x, y)
+        case let .mythic(m): (ifA, ifB) = (m, m)
+        case let .notAllowed(reason): return .failure(.notAllowed(reason))
+        }
+        var egg = Egg(kind: .pairing(parentA: a, parentB: b, ifALeads: ifA.id, ifBLeads: ifB.id),
+                      stepsRequired: balance.pairingEggSteps(max(ifA.rarity, ifB.rarity)), receivedAt: now)
+        egg.stepsWithParent = [a: 0, b: 0]
+        state.eggs.append(egg)
+        return .success(egg)
+    }
+
     public func name(_ kinID: UUID, _ name: String, state: inout GameState) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let i = state.kin.firstIndex(where: { $0.id == kinID }) else { return }
         state.kin[i].name = trimmed.isEmpty ? nil : String(trimmed.prefix(20))
+    }
+
+    /// Developer/testing: add any animal straight to the collection.
+    @discardableResult
+    public func devGive(_ species: String, state: inout GameState, now: Date) -> Wanderkin {
+        let kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: .gift)
+        state.kin.append(kin)
+        if state.buddyID == nil { state.buddyID = kin.id }
+        return kin
     }
 
     public func setBuddy(_ kinID: UUID, state: inout GameState) {

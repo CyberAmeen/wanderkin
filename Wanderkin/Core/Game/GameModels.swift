@@ -16,6 +16,12 @@ public struct Egg: Codable, Equatable, Identifiable {
         case starter(pattern: Int)
         /// The day-two gift egg.
         case gift
+        /// Made by pairing two Wanderkin. Which of the two results hatches depends on
+        /// which parent you walk with more (that parent's shape becomes the body).
+        /// For a mythic recipe both results are the same mythic.
+        case pairing(parentA: UUID, parentB: UUID, ifALeads: String, ifBLeads: String)
+
+        public var isPairing: Bool { if case .pairing = self { return true } else { return false } }
     }
 
     public var id: UUID
@@ -23,6 +29,8 @@ public struct Egg: Codable, Equatable, Identifiable {
     public var stepsRequired: Int
     public var steps: Int
     public var receivedAt: Date
+    /// Pairing eggs: steps walked with each parent as your buddy.
+    public var stepsWithParent: [UUID: Int]?
 
     public init(id: UUID = UUID(), kind: Kind, stepsRequired: Int, steps: Int = 0, receivedAt: Date) {
         self.id = id
@@ -35,6 +43,18 @@ public struct Egg: Codable, Equatable, Identifiable {
     public var progress: Double { stepsRequired > 0 ? min(1, Double(steps) / Double(stepsRequired)) : 1 }
     public var isReady: Bool { steps >= stepsRequired }
     public var stepsLeft: Int { max(0, stepsRequired - steps) }
+
+    public var parents: (UUID, UUID)? {
+        if case let .pairing(a, b, _, _) = kind { return (a, b) }
+        return nil
+    }
+
+    /// Which result this egg would hatch right now (ties go to parent A until steps break them).
+    public var leadingResult: String? {
+        guard case let .pairing(a, b, ifA, ifB) = kind else { return nil }
+        let sa = stepsWithParent?[a] ?? 0, sb = stepsWithParent?[b] ?? 0
+        return sb > sa ? ifB : ifA
+    }
 }
 
 /// One animal the player owns. (Locally stored for now; the server becomes the owner later.)
@@ -50,6 +70,10 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     /// Steps walked while this one was the walking buddy.
     public var stepsTogether: Int
     public var fromEgg: Egg.Kind
+    /// The two Wanderkin it was paired from (nil for nest and gift eggs).
+    public var parentIDs: [UUID]?
+    /// Their species, kept so the card can show parents even after a trade.
+    public var parentSpecies: [String]?
 
     public init(id: UUID = UUID(), species: String, name: String? = nil, hatchedAt: Date,
                 isFirstKin: Bool, stepsTogether: Int = 0, fromEgg: Egg.Kind) {

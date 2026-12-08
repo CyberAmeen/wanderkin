@@ -1,0 +1,348 @@
+{
+ "comment": "Wanderkin species catalog. Base animals, hand-named hybrids (features parent -> body parent; the name's last word is the body), and secret mythic recipes. Pairs not listed under hybrids get a generated placeholder name from the prefix/suffix fragments until they are named by hand. onlyVersion: this hybrid hatches whichever parent leads.",
+ "base": [
+  {
+   "id": "fox",
+   "name": "Fox",
+   "rarity": "common",
+   "prefix": "Fox",
+   "suffix": "fox"
+  },
+  {
+   "id": "raccoon",
+   "name": "Raccoon",
+   "rarity": "common",
+   "prefix": "Coon",
+   "suffix": "coon"
+  },
+  {
+   "id": "rabbit",
+   "name": "Rabbit",
+   "rarity": "common",
+   "prefix": "Bun",
+   "suffix": "bun"
+  },
+  {
+   "id": "squirrel",
+   "name": "Squirrel",
+   "rarity": "common",
+   "prefix": "Squir",
+   "suffix": "squirrel"
+  },
+  {
+   "id": "cat",
+   "name": "Cat",
+   "rarity": "common",
+   "prefix": "Cat",
+   "suffix": "cat"
+  },
+  {
+   "id": "crow",
+   "name": "Crow",
+   "rarity": "common",
+   "prefix": "Crow",
+   "suffix": "crow"
+  },
+  {
+   "id": "owl",
+   "name": "Owl",
+   "rarity": "uncommon",
+   "prefix": "Owl",
+   "suffix": "owl"
+  },
+  {
+   "id": "bat",
+   "name": "Bat",
+   "rarity": "uncommon",
+   "prefix": "Bat",
+   "suffix": "bat"
+  },
+  {
+   "id": "otter",
+   "name": "Otter",
+   "rarity": "uncommon",
+   "prefix": "Ott",
+   "suffix": "otter"
+  },
+  {
+   "id": "hedgehog",
+   "name": "Hedgehog",
+   "rarity": "uncommon",
+   "prefix": "Hedge",
+   "suffix": "hog"
+  },
+  {
+   "id": "deer",
+   "name": "Deer",
+   "rarity": "uncommon",
+   "prefix": "Deer",
+   "suffix": "deer"
+  },
+  {
+   "id": "bear",
+   "name": "Bear",
+   "rarity": "uncommon",
+   "prefix": "Bear",
+   "suffix": "bear"
+  },
+  {
+   "id": "redpanda",
+   "name": "Red Panda",
+   "rarity": "rare",
+   "prefix": "Panda",
+   "suffix": "panda"
+  },
+  {
+   "id": "axolotl",
+   "name": "Axolotl",
+   "rarity": "rare",
+   "prefix": "Axo",
+   "suffix": "lotl"
+  },
+  {
+   "id": "seaturtle",
+   "name": "Sea Turtle",
+   "rarity": "rare",
+   "prefix": "Shell",
+   "suffix": "shell"
+  },
+  {
+   "id": "eagle",
+   "name": "Eagle",
+   "rarity": "rare",
+   "prefix": "Eagle",
+   "suffix": "eagle"
+  },
+  {
+   "id": "snowleopard",
+   "name": "Snow Leopard",
+   "rarity": "superRare",
+   "prefix": "Snow",
+   "suffix": "pard"
+  },
+  {
+   "id": "pangolin",
+   "name": "Pangolin",
+   "rarity": "superRare",
+   "prefix": "Scale",
+   "suffix": "golin"
+  }
+ ],
+ "hybrids": [
+  {
+   "id": "emberfox",
+   "name": "Ember Fox",
+   "features": "redpanda",
+   "body": "fox"
+  },
+  {
+   "id": "owlcat",
+   "name": "Owlcat",
+   "features": "owl",
+   "body": "cat"
+  },
+  {
+   "id": "snowfox",
+   "name": "Snowfox",
+   "features": "snowleopard",
+   "body": "fox"
+  },
+  {
+   "id": "eaglepard",
+   "name": "Eaglepard",
+   "features": "eagle",
+   "body": "snowleopard"
+  },
+  {
+   "id": "batlotl",
+   "name": "Batlotl",
+   "features": "bat",
+   "body": "axolotl"
+  },
+  {
+   "id": "scalehog",
+   "name": "Scalehog",
+   "features": "pangolin",
+   "body": "hedgehog"
+  },
+  {
+   "id": "crowcat",
+   "name": "Crowcat",
+   "features": "crow",
+   "body": "cat"
+  },
+  {
+   "id": "bearcoon",
+   "name": "Bearcoon",
+   "features": "bear",
+   "body": "raccoon"
+  },
+  {
+   "id": "racotter",
+   "name": "Racotter",
+   "features": "raccoon",
+   "body": "otter"
+  },
+  {
+   "id": "shellotl",
+   "name": "Shellotl",
+   "features": "seaturtle",
+   "body": "axolotl"
+  },
+  {
+   "id": "squirbit",
+   "name": "Squirbit",
+   "features": "squirrel",
+   "body": "rabbit"
+  },
+  {
+   "id": "deerbun",
+   "name": "Deerbun",
+   "features": "deer",
+   "body": "rabbit",
+   "note": "Secretly a jackalope."
+  },
+  {
+   "id": "hedgebun",
+   "name": "Hedgebun",
+   "features": "hedgehog",
+   "body": "rabbit"
+  },
+  {
+   "id": "flyingsquirrel",
+   "name": "Flying Squirrel",
+   "features": "bat",
+   "body": "squirrel",
+   "note": "A real animal! Bat + squirrel always makes a flying squirrel; there's no reversed version.",
+   "onlyVersion": true
+  },
+  {
+   "id": "shellhog",
+   "name": "Shellhog",
+   "features": "seaturtle",
+   "body": "hedgehog"
+  },
+  {
+   "id": "eaglecrow",
+   "name": "Eaglecrow",
+   "features": "eagle",
+   "body": "crow"
+  },
+  {
+   "id": "batowl",
+   "name": "Batowl",
+   "features": "bat",
+   "body": "owl"
+  },
+  {
+   "id": "foxcoon",
+   "name": "Foxcoon",
+   "features": "fox",
+   "body": "raccoon"
+  },
+  {
+   "id": "coonfox",
+   "name": "Coonfox",
+   "features": "raccoon",
+   "body": "fox"
+  },
+  {
+   "id": "foxcat",
+   "name": "Foxcat",
+   "features": "fox",
+   "body": "cat"
+  },
+  {
+   "id": "catfox",
+   "name": "Catfox",
+   "features": "cat",
+   "body": "fox"
+  },
+  {
+   "id": "cooncat",
+   "name": "Cooncat",
+   "features": "raccoon",
+   "body": "cat"
+  },
+  {
+   "id": "catcoon",
+   "name": "Catcoon",
+   "features": "cat",
+   "body": "raccoon"
+  }
+ ],
+ "mythics": [
+  {
+   "id": "phoenix",
+   "name": "Phoenix",
+   "type": "myth",
+   "recipe": [
+    "emberfox",
+    "owlcat"
+   ]
+  },
+  {
+   "id": "kitsune",
+   "name": "Kitsune",
+   "type": "myth",
+   "recipe": [
+    "emberfox",
+    "snowfox"
+   ]
+  },
+  {
+   "id": "griffin",
+   "name": "Griffin",
+   "type": "myth",
+   "recipe": [
+    "eaglepard",
+    "owlcat"
+   ]
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon",
+   "type": "myth",
+   "recipe": [
+    "batlotl",
+    "scalehog"
+   ]
+  },
+  {
+   "id": "thunderbird",
+   "name": "Thunderbird",
+   "type": "cryptid",
+   "recipe": [
+    "eaglecrow",
+    "batowl"
+   ]
+  },
+  {
+   "id": "mothman",
+   "name": "Mothman",
+   "type": "cryptid",
+   "recipe": [
+    "batowl",
+    "crowcat"
+   ]
+  },
+  {
+   "id": "bigfoot",
+   "name": "Bigfoot",
+   "type": "cryptid",
+   "recipe": [
+    "bearcoon",
+    "racotter"
+   ]
+  },
+  {
+   "id": "nessie",
+   "name": "Nessie",
+   "type": "cryptid",
+   "recipe": [
+    "shellotl",
+    "racotter"
+   ]
+  }
+ ]
+}
