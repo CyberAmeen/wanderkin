@@ -1,0 +1,41 @@
+{
+ "name": "catbun",
+ "displayName": "Catbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 67,
+ "pivots": {
+  "body": [
+   445,
+   800
+  ],
+  "ears": [
+   630,
+   470
+  ],
+  "far_back_leg": [
+   360,
+   800
+  ],
+  "far_front_leg": [
+   690,
+   800
+  ],
+  "head": [
+   580,
+   685
+  ],
+  "near_back_leg": [
+   190,
+   800
+  ],
+  "near_front_leg": [
+   540,
+   800
+  ],
+  "tail": [
+   215,
+   580
+  ]
+ }
+}

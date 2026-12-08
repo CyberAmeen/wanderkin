@@ -370,6 +370,11 @@
   "raccoon>squirrel": "coonsquirrel",
   "squirrel>raccoon": "squirrelcoon",
   "crow>raccoon": "crowcoon",
-  "raccoon>crow": "cooncrow"
+  "raccoon>crow": "cooncrow",
+  "cat>squirrel": "catsquirrel",
+  "squirrel>cat": "squirrelcat",
+  "rabbit>cat": "rabbitcat",
+  "cat>crow": "catcrow",
+  "cat>rabbit": "catbun"
  }
 }

@@ -1,0 +1,41 @@
+{
+ "name": "squirrelcat",
+ "displayName": "Squirrelcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 83,
+ "pivots": {
+  "body": [
+   442,
+   824
+  ],
+  "ears": [
+   760,
+   615
+  ],
+  "far_back_leg": [
+   360,
+   824
+  ],
+  "far_front_leg": [
+   712,
+   824
+  ],
+  "head": [
+   650,
+   740
+  ],
+  "near_back_leg": [
+   165,
+   824
+  ],
+  "near_front_leg": [
+   530,
+   824
+  ],
+  "tail": [
+   300,
+   640
+  ]
+ }
+}

@@ -3,39 +3,39 @@
  "displayName": "Foxsquirrel",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 65,
+ "legLength": 143,
  "pivots": {
   "body": [
-   517,
-   866
+   526,
+   808
   ],
   "ears": [
-   660,
-   510
+   670,
+   480
   ],
   "far_back_leg": [
-   457,
-   866
+   440,
+   808
   ],
   "far_front_leg": [
-   688,
-   866
+   760,
+   808
   ],
   "head": [
-   640,
-   710
+   600,
+   620
   ],
   "near_back_leg": [
-   332,
-   866
+   280,
+   808
   ],
   "near_front_leg": [
-   590,
-   866
+   625,
+   808
   ],
   "tail": [
-   400,
-   680
+   310,
+   640
   ]
  }
 }

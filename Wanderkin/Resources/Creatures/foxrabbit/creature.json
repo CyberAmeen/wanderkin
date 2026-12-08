@@ -3,39 +3,39 @@
  "displayName": "Foxrabbit",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 90,
+ "legLength": 171,
  "pivots": {
   "body": [
-   485,
-   860
+   470,
+   780
   ],
   "ears": [
-   600,
-   470
+   680,
+   402
   ],
   "far_back_leg": [
-   420,
-   860
+   393,
+   780
   ],
   "far_front_leg": [
-   690,
-   860
+   652,
+   780
   ],
   "head": [
-   620,
-   720
+   600,
+   560
   ],
   "near_back_leg": [
-   270,
-   860
+   267,
+   780
   ],
   "near_front_leg": [
-   560,
-   860
+   567,
+   780
   ],
   "tail": [
-   190,
-   700
+   305,
+   620
   ]
  }
 }

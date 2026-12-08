@@ -1,0 +1,41 @@
+{
+ "name": "rabbitcat",
+ "displayName": "Rabbitcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 145,
+ "pivots": {
+  "body": [
+   476,
+   740
+  ],
+  "ears": [
+   790,
+   455
+  ],
+  "far_back_leg": [
+   386,
+   740
+  ],
+  "far_front_leg": [
+   691,
+   740
+  ],
+  "head": [
+   640,
+   540
+  ],
+  "near_back_leg": [
+   255,
+   740
+  ],
+  "near_front_leg": [
+   572,
+   740
+  ],
+  "tail": [
+   268,
+   640
+  ]
+ }
+}

@@ -3,39 +3,39 @@
  "displayName": "Squirrelfox",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 111,
+ "legLength": 136,
  "pivots": {
   "body": [
-   553,
-   727
+   500,
+   805
   ],
   "ears": [
-   700,
-   420
+   690,
+   380
   ],
   "far_back_leg": [
-   492,
-   727
+   400,
+   805
   ],
   "far_front_leg": [
-   712,
-   727
+   722,
+   805
   ],
   "head": [
-   650,
-   590
+   640,
+   520
   ],
   "near_back_leg": [
-   392,
-   727
+   262,
+   805
   ],
   "near_front_leg": [
-   616,
-   727
+   617,
+   805
   ],
   "tail": [
-   380,
-   640
+   290,
+   600
   ]
  }
 }

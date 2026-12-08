@@ -1,0 +1,41 @@
+{
+ "name": "catsquirrel",
+ "displayName": "Catsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 52,
+ "pivots": {
+  "body": [
+   450,
+   846
+  ],
+  "ears": [
+   700,
+   580
+  ],
+  "far_back_leg": [
+   392,
+   846
+  ],
+  "far_front_leg": [
+   656,
+   846
+  ],
+  "head": [
+   560,
+   760
+  ],
+  "near_back_leg": [
+   245,
+   846
+  ],
+  "near_front_leg": [
+   508,
+   846
+  ],
+  "tail": [
+   330,
+   630
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "catcrow",
+ "displayName": "Catcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 103,
+ "pivots": {
+  "body": [
+   425,
+   848
+  ],
+  "crest": [
+   680,
+   322
+  ],
+  "far_leg": [
+   345,
+   848
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   640,
+   525
+  ],
+  "near_leg": [
+   505,
+   848
+  ],
+  "near_wing": [
+   600,
+   580
+  ],
+  "tail": [
+   380,
+   700
+  ]
+ }
+}
