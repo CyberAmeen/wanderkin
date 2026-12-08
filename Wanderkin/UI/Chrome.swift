@@ -416,3 +416,33 @@ struct StarField: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: Celebration rays
+
+/// Flat alternating rays that turn slowly (hatches and big moments). No gradients, like the art.
+struct SunRays: View {
+    var color: Color
+    var count = 18
+    @State private var spin = false
+
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let r = max(size.width, size.height)
+            for i in 0..<count {
+                let a0 = Double(i) / Double(count) * 2 * .pi
+                let a1 = a0 + .pi / Double(count)
+                var p = Path()
+                p.move(to: c)
+                p.addLine(to: CGPoint(x: c.x + cos(a0) * r, y: c.y + sin(a0) * r))
+                p.addLine(to: CGPoint(x: c.x + cos(a1) * r, y: c.y + sin(a1) * r))
+                p.closeSubpath()
+                ctx.fill(p, with: .color(color.opacity(0.35)))
+            }
+        }
+        .mask(RadialGradient(colors: [.white, .white.opacity(0)], center: .center, startRadius: 40, endRadius: 420))
+        .rotationEffect(.degrees(spin ? 360 : 0))
+        .onAppear { withAnimation(.linear(duration: 60).repeatForever(autoreverses: false)) { spin = true } }
+        .accessibilityHidden(true)
+    }
+}

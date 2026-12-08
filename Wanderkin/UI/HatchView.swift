@@ -25,6 +25,13 @@ struct HatchView: View {
     var body: some View {
         ZStack {
             theme.page.ignoresSafeArea()
+            if theme.isAtlas { StarField().ignoresSafeArea() }
+            // Slowly turning rays behind the egg; they brighten when it pops.
+            SunRays(color: theme.isAtlas ? Theme.Palette.gold : Theme.Palette.peach)
+                .frame(width: 900, height: 900)
+                .opacity(phase == .shaking ? 0.35 : 0.9)
+                .offset(y: -120)
+                .allowsHitTesting(false)
             VStack(spacing: 16) {
                 Spacer(minLength: 20)
                 ZStack {
@@ -49,18 +56,26 @@ struct HatchView: View {
 
                 if phase == .revealed {
                     VStack(spacing: 12) {
-                        Text("It's a \(speciesName)!").heading(.largeTitle).multilineTextAlignment(.center)
+                        if theme.isAtlas {
+                            Text("It's a \(speciesName)!").heading(.largeTitle).multilineTextAlignment(.center)
+                        } else {
+                            OutlinedText(text: "It's a \(speciesName)!", font: .custom(Theme.frauncesLogo, size: 36),
+                                         fill: Theme.Palette.starlight, outline: Theme.Palette.ink, width: 2.5, drop: 4)
+                                .multilineTextAlignment(.center).padding(.horizontal)
+                        }
                         if let parents = kin.parentSpecies, parents.count == 2 {
                             Text("\(CreatureLibrary.displayName(for: parents[0])) + \(CreatureLibrary.displayName(for: parents[1]))")
-                                .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
+                                .font(.nunito(.subheadline, .black)).foregroundStyle(theme.muted)
                         }
                         if let note = CreatureLibrary.catalog.info(kin.species)?.note {
-                            Text(note).font(.nunito(.subheadline)).italic().foregroundStyle(.purple)
+                            Text(note).font(.nunito(.subheadline, .bold)).italic().foregroundStyle(theme.accent)
                         }
                         MorphTags(kin: kin)
                         TextField("Name your \(CreatureLibrary.displayName(for: kin.species).lowercased())", text: $name)
-                            .textFieldStyle(.roundedBorder).font(.nunito(.title3))
+                            .font(.nunito(.title3, .extraBold))
                             .multilineTextAlignment(.center)
+                            .padding(.vertical, 12).padding(.horizontal, 16)
+                            .paperCard(radius: 18)
                             .focused($nameFocused)
                             .submitLabel(.done)
                             .onSubmit(finish)
