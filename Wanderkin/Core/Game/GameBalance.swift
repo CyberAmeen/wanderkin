@@ -1,0 +1,21 @@
+import Foundation
+
+/// Every tunable number for the step loop in one place.
+/// PLACEHOLDER VALUES: the design doc doesn't set these yet; they're starting points to tune by feel.
+public struct GameBalance: Codable, Equatable {
+    /// Steps a starter egg needs. Low on purpose so most players hatch on day one
+    /// (today's earlier steps count too).
+    public var starterEggSteps: Int = 1_500
+    /// Steps the day-two gift egg needs.
+    public var giftEggSteps: Int = 3_000
+    /// Steps walked together (as the walking buddy) to reach each stage.
+    public var youngAtSteps: Int = 10_000
+    public var grownAtSteps: Int = 30_000
+    /// Species a starter or gift egg can hatch (the launch commons).
+    public var commonSpecies: [String] = ["fox", "raccoon", "rabbit", "squirrel", "cat", "crow"]
+    /// Ignore step jumps bigger than this in one sync (clock changes, bad data). The server will own this later.
+    public var maxStepsPerSync: Int = 100_000
+
+    public init() {}
+    public static let standard = GameBalance()
+}
