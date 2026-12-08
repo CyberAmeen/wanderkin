@@ -30,7 +30,7 @@ def pose(anim, t, metrics, rig=None):
     touched = {}
     for c in anim['channels']:
         k = metrics.get(c['scale'], 1.0) if c.get('scale') else 1.0
-        v = (c.get('base', 0.0) + c.get('amp', 0.0) * wave(c['wave'], t, c.get('period', 1), c.get('phase', 0))) * k
+        v = (c.get('base', 0.0) + c.get('amp', 0.0) * metrics.get(f"amp:{c['part']}.{c['prop']}", 1.0) * wave(c['wave'], t, c.get('period', 1), c.get('phase', 0))) * k
         key = (c['part'], c['prop'])
         if key in p and key not in touched: del p[key]  # a clip channel replaces the rest value
         touched[key] = True
@@ -88,7 +88,7 @@ def main():
     states = sys.argv[4:] or None
     spec = json.load(open(f'{cdir}/creature.json')); rig = json.load(open(rigpath))
     imgs = {pt: Image.open(f'{cdir}/{pt}.png').convert('RGBA') for pt in rig['drawOrder'] if os.path.exists(f'{cdir}/{pt}.png')}
-    metrics = {'legLength': spec['legLength']}
+    metrics = dict({'amp:' + k: v for k, v in spec.get('tuning', {}).items()}, legLength=spec['legLength'])
     os.makedirs(outdir, exist_ok=True)
     for name, anim in rig['animations'].items():
         if states and name not in states: continue

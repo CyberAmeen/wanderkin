@@ -33,7 +33,7 @@ def main():
             dr = ImageDraw.Draw(sheet)
             dr.text((8, rows * CELL + 8), f'{name}  (t={t:.2f}s)', fill=(90, 70, 50))
             for k, (spec, imgs, r) in enumerate(animals):
-                p = preview.pose(r['animations'][name], t, {'legLength': spec['legLength']}, r)
+                p = preview.pose(r['animations'][name], t, dict({'amp:' + k: v for k, v in spec.get('tuning', {}).items()}, legLength=spec['legLength']), r)
                 im = preview.render(dict(spec, pivots=dict(spec['pivots'])), r, imgs, p).convert('RGB').resize((CELL, CELL), Image.BILINEAR)
                 sheet.paste(im, ((k % cols) * CELL, (k // cols) * CELL))
                 dr.text(((k % cols) * CELL + 8, (k // cols) * CELL + 6), spec['displayName'], fill=(90, 70, 50))

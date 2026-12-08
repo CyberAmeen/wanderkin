@@ -141,4 +141,11 @@ final class RigTests: XCTestCase {
         // leg top drops by dy, squashed leg length = sy * 100: the paw stays where it was (-100).
         XCTAssertEqual(p[.nearLeg].dy - p[.nearLeg].sy * 100, -100, accuracy: 1e-9)
     }
+
+    func testTuningScalesOneChannel() throws {
+        let walk = try loadRig().clip(.walk)!
+        let p = walk.pose(at: 0.175, metrics: ["amp:near_front_leg.angle": 0.5])
+        XCTAssertEqual(p[.nearFrontLeg].angle, 10, accuracy: 1e-6)
+        XCTAssertEqual(p[.nearBackLeg].angle, -20, accuracy: 1e-6)
+    }
 }

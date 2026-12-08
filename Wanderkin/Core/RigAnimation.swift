@@ -87,8 +87,9 @@ extension AnimationClip {
             let k = c.scale.flatMap { metrics[$0] } ?? 1
             let period = c.period ?? 1
             let u = period > 0 ? t / period + (c.phase ?? 0) : 0
-            let v = ((c.base ?? 0) + (c.amp ?? 0) * Waves.value(c.wave, u: u)) * k
             let key = "\(c.part).\(c.prop.rawValue)"
+            let ampScale = metrics["amp:" + key] ?? 1
+            let v = ((c.base ?? 0) + (c.amp ?? 0) * ampScale * Waves.value(c.wave, u: u)) * k
             let part: Part? = c.part == "root" ? nil : Part(c.part)
             var tr = part.map { pose[$0] } ?? pose.root
             let start: Double

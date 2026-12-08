@@ -1,0 +1,47 @@
+{
+ "name": "seaturtle",
+ "displayName": "Sea Turtle",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 210,
+ "pivots": {
+  "body": [
+   481,
+   616
+  ],
+  "ears": [
+   760,
+   340
+  ],
+  "far_back_leg": [
+   350,
+   652
+  ],
+  "far_front_leg": [
+   712,
+   592
+  ],
+  "head": [
+   690,
+   525
+  ],
+  "near_back_leg": [
+   240,
+   632
+  ],
+  "near_front_leg": [
+   622,
+   590
+  ],
+  "tail": [
+   210,
+   606
+  ]
+ },
+ "tuning": {
+  "near_front_leg.angle": 0.5,
+  "far_front_leg.angle": 0.5,
+  "near_back_leg.angle": 0.5,
+  "far_back_leg.angle": 0.5
+ }
+}

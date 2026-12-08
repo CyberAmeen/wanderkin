@@ -46,6 +46,10 @@ def main():
             shutil.copy(f'{src}/{name}_{extra}.png', f'{root}/{extra}.png')
     spec = {'name': name, 'displayName': display, 'rig': rig['id'], 'canvas': 1024,
             'legLength': max(lengths), 'pivots': {k: pv[k] for k in sorted(pv)}}
+    old = f'{root}/creature.json'
+    if os.path.exists(old):  # keep hand-set tuning across re-imports
+        prev = json.load(open(old))
+        if prev.get('tuning'): spec['tuning'] = prev['tuning']
     json.dump(spec, open(f'{root}/creature.json', 'w'), indent=1)
     print(name, rig['id'], 'legLength', spec['legLength'], 'body pivot', pv['body'])
 

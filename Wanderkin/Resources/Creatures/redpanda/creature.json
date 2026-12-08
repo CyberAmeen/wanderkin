@@ -1,0 +1,41 @@
+{
+ "name": "redpanda",
+ "displayName": "Red Panda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 78,
+ "pivots": {
+  "body": [
+   542,
+   725
+  ],
+  "ears": [
+   740,
+   420
+  ],
+  "far_back_leg": [
+   470,
+   725
+  ],
+  "far_front_leg": [
+   703,
+   725
+  ],
+  "head": [
+   650,
+   600
+  ],
+  "near_back_leg": [
+   370,
+   725
+  ],
+  "near_front_leg": [
+   623,
+   725
+  ],
+  "tail": [
+   372,
+   560
+  ]
+ }
+}

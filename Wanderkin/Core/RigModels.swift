@@ -48,7 +48,15 @@ public struct CreatureSpec: Codable, Equatable {
         return (p[0], p[1])
     }
 
-    public var metrics: [String: Double] { ["legLength": legLength] }
+    /// Per-animal motion tweaks: "<part>.<prop>" -> multiplier on that channel's swing (amp),
+    /// e.g. {"near_front_leg.angle": 0.5} for a sea turtle's small flipper strokes.
+    public var tuning: [String: Double]?
+
+    public var metrics: [String: Double] {
+        var m = ["legLength": legLength]
+        for (key, value) in tuning ?? [:] { m["amp:" + key] = value }
+        return m
+    }
 }
 
 /// A shared body-type rig (small four-legged, bird, ...). Loaded from `Rigs/<id>.json`.

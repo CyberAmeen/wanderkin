@@ -1,0 +1,41 @@
+{
+ "name": "eagle",
+ "displayName": "Eagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 135,
+ "pivots": {
+  "body": [
+   560,
+   805
+  ],
+  "crest": [
+   560,
+   320
+  ],
+  "far_leg": [
+   500,
+   805
+  ],
+  "far_wing": [
+   520,
+   520
+  ],
+  "head": [
+   650,
+   520
+  ],
+  "near_leg": [
+   620,
+   805
+  ],
+  "near_wing": [
+   580,
+   500
+  ],
+  "tail": [
+   420,
+   800
+  ]
+ }
+}

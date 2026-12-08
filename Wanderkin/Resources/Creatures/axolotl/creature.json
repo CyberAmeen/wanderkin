@@ -1,0 +1,41 @@
+{
+ "name": "axolotl",
+ "displayName": "Axolotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 49,
+ "pivots": {
+  "body": [
+   543,
+   701
+  ],
+  "ears": [
+   690,
+   540
+  ],
+  "far_back_leg": [
+   473,
+   701
+  ],
+  "far_front_leg": [
+   743,
+   701
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   360,
+   701
+  ],
+  "near_front_leg": [
+   595,
+   701
+  ],
+  "tail": [
+   400,
+   580
+  ]
+ }
+}
