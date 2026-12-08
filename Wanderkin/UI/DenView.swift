@@ -6,6 +6,7 @@ struct DenView: View {
     @Environment(GameStore.self) private var store
     @State private var scene = DenScene(size: CGSize(width: 390, height: 500))
     @State private var showShop = false
+    @State private var arranging = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -15,12 +16,27 @@ struct DenView: View {
                     .font(.nunito(.headline, .bold)).padding(.horizontal, 14).padding(.vertical, 8)
                     .paperCard(radius: 22)
                 Spacer()
+                if !(store.state.decor ?? []).isEmpty {
+                    Button { arranging.toggle(); scene.isArranging = arranging } label: {
+                        Label(arranging ? "Done" : "Arrange", systemImage: arranging ? "checkmark" : "hand.draw")
+                    }
+                    .buttonStyle(OutlineButtonStyle())
+                }
                 Button { showShop = true } label: { Label("Shop", systemImage: "bag.fill") }
                     .buttonStyle(InkButtonStyle(compact: true))
             }
             .padding()
         }
-        .onAppear(perform: refreshScene)
+        .overlay(alignment: .bottom) {
+            if arranging {
+                Text("Drag decor left and right, or up and down between rows.")
+                    .font(.nunito(.subheadline, .bold)).padding(12).paperCard(radius: 14).padding()
+            }
+        }
+        .onAppear {
+            scene.onDecorMoved = { id, x, depth in store.moveDecor(id, x: x, depth: depth) }
+            refreshScene()
+        }
         .onChange(of: store.state.kin) { _, _ in refreshScene() }
         .onChange(of: store.state.decor) { _, _ in refreshScene() }
         .onChange(of: store.state.expeditions) { _, _ in refreshScene() }

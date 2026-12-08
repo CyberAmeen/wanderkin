@@ -231,6 +231,11 @@ final class GameStore {
     }()
 
     /// Buy decor with walked steps; returns a message if it can't.
+    func moveDecor(_ id: UUID, x: Double, depth: Double) {
+        engine.moveDecor(id, x: x, depth: depth, state: &state)
+        save()
+    }
+
     func buyDecor(_ itemID: String) -> String? {
         let result = engine.buy(itemID, catalog: Self.decorCatalog, state: &state,
                                 x: .random(in: 0.1...0.9), depth: [0.0, 0.45, 0.9].randomElement()!)

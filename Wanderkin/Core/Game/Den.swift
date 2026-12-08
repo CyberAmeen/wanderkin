@@ -59,8 +59,9 @@ extension GameEngine {
         return .success(placed)
     }
 
-    public func moveDecor(_ id: UUID, x: Double, state: inout GameState) {
+    public func moveDecor(_ id: UUID, x: Double, depth: Double? = nil, state: inout GameState) {
         guard let i = state.decor?.firstIndex(where: { $0.id == id }) else { return }
         state.decor?[i].x = min(1, max(0, x))
+        if let depth { state.decor?[i].depth = min(1, max(0, depth)) }
     }
 }

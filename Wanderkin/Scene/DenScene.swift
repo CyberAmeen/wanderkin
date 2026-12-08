@@ -293,11 +293,61 @@ final class DenScene: SKScene {
         }
     }
 
+    // MARK: Arranging decor
+
+    /// While true, dragging a decor item moves it (left/right, and between the three rows).
+    var isArranging = false {
+        didSet { decorNodes.values.forEach { $0.alpha = 1 }; dragging = nil }
+    }
+    /// Called when a drag ends: the item's id, new x (0...1) and row depth (0, 0.45 or 0.9).
+    var onDecorMoved: ((UUID, Double, Double) -> Void)?
+    private var dragging: (id: UUID, node: SKNode)?
+    private static let rows: [CGFloat] = [0, 0.45, 0.9]
+
+    private func decorHit(_ p: CGPoint) -> (UUID, SKNode)? {
+        decorNodes.sorted { $0.value.zPosition > $1.value.zPosition }
+            .first { $0.value.calculateAccumulatedFrame().insetBy(dx: -12, dy: -12).contains(p) }
+            .map { ($0.key, $0.value) }
+    }
+
+    private func nearestRow(_ y: CGFloat) -> CGFloat {
+        Self.rows.min { abs(laneY($0) - y) < abs(laneY($1) - y) } ?? 0.45
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = touches.first else { return }
+        if isArranging {
+            if let (id, node) = decorHit(touch.location(in: self)) {
+                dragging = (id, node)
+                node.alpha = 0.8
+                node.run(.scale(by: 1.08, duration: 0.1))
+            }
+            return
+        }
         for r in residents.sorted(by: { $0.depth > $1.depth }) where r.node.hitTest(touch.location(in: r.node)) {
             r.node.play(.happy, at: currentTime)
             return
         }
     }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isArranging, let d = dragging, let touch = touches.first else { return }
+        let p = touch.location(in: self)
+        let half = size.width * 0.45
+        let depth = nearestRow(p.y)
+        d.node.position = CGPoint(x: min(half, max(-half, p.x)), y: laneY(depth))
+        d.node.zPosition = depth * 100 - 1
+        d.node.setScale(depthScale(depth) * size.width * 0.32 / 256 * 1.08)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let d = dragging else { return }
+        dragging = nil
+        d.node.alpha = 1
+        let x = Double(d.node.position.x / (size.width * 0.9) + 0.5)
+        let depth = Double(nearestRow(d.node.position.y))
+        onDecorMoved?(d.id, min(1, max(0, x)), depth)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { touchesEnded(touches, with: event) }
 }
