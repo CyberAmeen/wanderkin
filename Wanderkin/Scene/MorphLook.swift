@@ -48,9 +48,7 @@ struct AlphaMask {
             guard let ctx = CGContext(data: buffer.baseAddress, width: size, height: size, bitsPerComponent: 8,
                                       bytesPerRow: size, space: CGColorSpaceCreateDeviceGray(),
                                       bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
-            // CoreGraphics' origin is bottom-left; flip so row 0 is the top of the image.
-            ctx.translateBy(x: 0, y: CGFloat(size))
-            ctx.scaleBy(x: 1, y: -1)
+            // Drawing into a bitmap leaves row 0 of the buffer at the top of the image.
             ctx.draw(cg, in: CGRect(x: 0, y: 0, width: size, height: size))
             return true
         }
