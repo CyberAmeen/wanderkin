@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The trading-card style profile built to be shared (design doc: "Show-off card").
 struct CardView: View {
@@ -56,7 +57,10 @@ struct WanderkinCard: View {
                 if animated {
                     CreatureView(kin: kin, animation: .idle, widthShare: 0.8, groundShare: 0.28)
                 } else {
-                    CreatureThumbnail(species: kin.species, morph: kin.morph).padding(20)
+                    // Drawn synchronously so the share picture isn't blank.
+                    if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph) {
+                        Image(uiImage: img).resizable().scaledToFit().padding(20)
+                    }
                 }
             }
             .frame(height: 260)

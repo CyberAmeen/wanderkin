@@ -222,11 +222,16 @@ struct CreatureThumbnail: View {
             if let image { Image(uiImage: image).resizable().scaledToFit() } else { Color.clear }
         }
         .task(id: "\(species)-\(morph?.rawValue ?? "")") {
-            image = CreatureLibrary.artSpecies(for: species).flatMap(Self.render).map { MorphLook.recolor($0, morph: morph) }
+            image = Self.image(species: species, morph: morph)
         }
     }
 
     private static var cache: [String: UIImage] = [:]
+
+    /// The still picture, recolored for a morph; nil if there's no art yet.
+    static func image(species: String, morph: Morph?) -> UIImage? {
+        CreatureLibrary.artSpecies(for: species).flatMap(render).map { MorphLook.recolor($0, morph: morph) }
+    }
 
     static func render(_ species: String) -> UIImage? {
         if let hit = cache[species] { return hit }
