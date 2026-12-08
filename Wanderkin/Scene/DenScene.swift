@@ -45,11 +45,27 @@ final class DenScene: SKScene {
 
     // MARK: Layout
 
-    private var groundY: CGFloat { -size.height * 0.12 }
+    private var groundY: CGFloat { -size.height * 0.08 }
+
+    /// The ground art (2048×1024 source): grass top 68% down, grass band about 10% of its height.
+    private lazy var groundImage: UIImage? = {
+        guard let url = Bundle.main.url(forResource: "den_ground", withExtension: "png", subdirectory: "Den") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }()
+    /// Ground sprite drawn 2.4× the screen width so the grass band is thick enough for three rows.
+    private var groundScale: CGFloat {
+        guard let img = groundImage else { return 1 }
+        return size.width * 2.4 / img.size.width
+    }
+    /// How far the rows spread down from the back row.
+    private var laneSpread: CGFloat {
+        guard let img = groundImage else { return size.height * 0.16 }
+        return img.size.height * 0.085 * groundScale
+    }
 
     /// Back row (depth 0) sits higher and smaller; front row (1) lower and bigger.
-    private func laneY(_ depth: CGFloat) -> CGFloat { groundY + (1 - depth) * size.height * 0.12 - depth * size.height * 0.08 }
-    private func depthScale(_ depth: CGFloat) -> CGFloat { 0.7 + 0.3 * depth }
+    private func laneY(_ depth: CGFloat) -> CGFloat { groundY - depth * laneSpread }
+    private func depthScale(_ depth: CGFloat) -> CGFloat { 0.75 + 0.25 * depth }
 
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
@@ -92,7 +108,8 @@ final class DenScene: SKScene {
             if decorNodes[d.id] == nil { addChild(node); decorNodes[d.id] = node }
             let depth = CGFloat(d.depth)
             node.position = CGPoint(x: (CGFloat(d.x) - 0.5) * size.width * 0.9, y: laneY(depth))
-            node.setScale(depthScale(depth) * size.width / 1400)
+            // Decor art is 256px with the item standing on the bottom edge; ~1/3 screen wide at the front.
+            node.setScale(depthScale(depth) * size.width * 0.32 / 256)
             node.zPosition = depth * 100 - 1
         }
     }
@@ -115,7 +132,7 @@ final class DenScene: SKScene {
         let emoji = ["flower_patch": "🌸", "rock": "🪨", "mushroom_ring": "🍄", "bush": "🌿", "food_bowl": "🥣",
                      "bed_cushion": "🛏️", "lantern": "🏮", "bench": "🪑", "small_tree": "🌳", "pond": "💧"][item] ?? "🎁"
         let label = SKLabelNode(text: emoji)
-        label.fontSize = 300
+        label.fontSize = 170
         label.verticalAlignmentMode = .bottom
         return label
     }
@@ -145,8 +162,24 @@ final class DenScene: SKScene {
             let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1])!
             ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 256), options: [])
         }
-        skyNode.texture = SKTexture(image: img)
-        skyNode.size = size
+        if let url = Bundle.main.url(forResource: "sky_\(timeOfDay.rawValue)", withExtension: "png", subdirectory: "Den")
+            ?? Bundle.main.url(forResource: "sky_day", withExtension: "png", subdirectory: "Den"),
+           let art = UIImage(contentsOfFile: url.path) {
+            // Painted sky, tinted for dawn, sunset and night unless it has its own art.
+            skyNode.texture = SKTexture(image: art)
+            let ownArt = url.lastPathComponent == "sky_\(timeOfDay.rawValue).png"
+            let aspect = art.size.width / art.size.height
+            skyNode.size = CGSize(width: max(size.width, size.height * aspect), height: max(size.height, size.width / aspect))
+            switch (timeOfDay, ownArt) {
+            case (_, true), (.day, _): skyNode.colorBlendFactor = 0
+            case (.dawn, _): skyNode.color = UIColor(red: 1, green: 0.75, blue: 0.7, alpha: 1); skyNode.colorBlendFactor = 0.3
+            case (.sunset, _): skyNode.color = UIColor(red: 0.95, green: 0.5, blue: 0.45, alpha: 1); skyNode.colorBlendFactor = 0.5
+            case (.night, _): skyNode.color = UIColor(red: 0.08, green: 0.08, blue: 0.25, alpha: 1); skyNode.colorBlendFactor = 0.82
+            }
+        } else {
+            skyNode.texture = SKTexture(image: img)
+            skyNode.size = size
+        }
 
         let night = timeOfDay == .night
         celestial.fillColor = night ? UIColor(white: 0.95, alpha: 1) : UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1)
@@ -185,13 +218,12 @@ final class DenScene: SKScene {
             groundNode.addChild(grass)
             groundNode.addChild(edge)
         }
-        if let url = Bundle.main.url(forResource: "den_ground", withExtension: "png", subdirectory: "Den"),
-           let img = UIImage(contentsOfFile: url.path) {
+        if let img = groundImage {
             let sprite = SKSpriteNode(texture: SKTexture(image: img))
-            // Art: 2048x1024 with the ground surface 700px from the top (188px below the center).
-            let scale = size.width / 2048 * 1.1
-            sprite.setScale(scale)
-            sprite.position = CGPoint(x: 0, y: laneY(0) + 188 * scale)
+            sprite.setScale(groundScale)
+            // Put the top of the grass (68% down the art) a little above the back row.
+            let grassTopFromCenter = (0.5 - 0.68) * img.size.height * groundScale
+            sprite.position = CGPoint(x: 0, y: laneY(0) + 8 - grassTopFromCenter)
             groundNode.addChild(sprite)
         }
     }
