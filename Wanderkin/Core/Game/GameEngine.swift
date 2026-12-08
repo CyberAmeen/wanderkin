@@ -112,6 +112,7 @@ public struct GameEngine {
             // Base animals roll a real-world coat. (Hybrid coats, blended from the parents, come with hybrid coat art.)
             kin.coat = coats?.roll(species: kin.species, rng: &rng)
             state.kin.append(kin)
+            state.markDiscovered(kin.species)
             if state.buddyID == nil { state.buddyID = kin.id }
             events.append(.eggHatched(eggID: egg.id, kinID: kin.id))
         }
@@ -178,6 +179,7 @@ public struct GameEngine {
         kin.coat = coats?.roll(species: species, rng: &rng)
         if morph == .starlit { kin.starSeed = UInt64.random(in: 1...UInt64.max) }
         state.kin.append(kin)
+        state.markDiscovered(kin.species)
         if state.buddyID == nil { state.buddyID = kin.id }
         return kin
     }

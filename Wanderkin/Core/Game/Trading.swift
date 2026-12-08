@@ -133,6 +133,7 @@ extension GameEngine {
             arrived.append(k)
         }
         state.kin += arrived
+        arrived.forEach { state.markDiscovered($0.species) }
         state.trades = (state.trades ?? 0) + 1
         return .success(arrived)
     }

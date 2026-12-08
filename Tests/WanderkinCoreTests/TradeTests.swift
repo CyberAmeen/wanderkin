@@ -71,3 +71,26 @@ final class TradeTests: XCTestCase {
         XCTAssertEqual(state.kin.count, 2)
     }
 }
+
+final class CollectionTests: XCTestCase {
+    func testBookCoversEverySpeciesOnce() {
+        let c = PairingTests.catalog
+        let all = c.book().flatMap(\.species).map(\.id)
+        XCTAssertEqual(all.count, c.totalSpecies)
+        XCTAssertEqual(Set(all).count, all.count)
+    }
+
+    func testDiscoveryStaysAfterTrading() {
+        let engine = GameEngine()
+        let now = Date()
+        var state = GameState(createdAt: now)
+        _ = engine.devGive("fox", state: &state, now: now)
+        let cat = engine.devGive("cat", state: &state, now: now)
+        var s = TradeSession(partnerName: "Sam")
+        s.setOffer([cat], side: .me)
+        s.setOffer([Wanderkin(species: "owl", hatchedAt: now, isFirstKin: false, fromEgg: .gift)], side: .them)
+        s.confirm(.me, revision: s.revision); s.confirm(.them, revision: s.revision)
+        _ = engine.completeTrade(s, me: "A", state: &state, now: now)
+        XCTAssertEqual(state.discoveredSpecies, ["fox", "cat", "owl"])
+    }
+}

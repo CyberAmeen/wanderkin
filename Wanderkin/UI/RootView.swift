@@ -15,6 +15,7 @@ struct RootView: View {
                     ExpeditionsView().tabItem { Label("Trips", systemImage: "map.fill") }
                         .badge(store.state.expeditions?.filter(\.isBack).count ?? 0)
                     DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
+                    CollectionView().tabItem { Label("Book", systemImage: "book.fill") }
                 }
                 .id(theme.skin) // rebuild bars so UIKit picks up the new look
             } else {

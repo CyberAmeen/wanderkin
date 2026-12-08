@@ -1,0 +1,89 @@
+import SwiftUI
+
+/// The collection book: every species, with silhouettes for the ones you haven't found yet.
+struct CollectionView: View {
+    @Environment(\.theme) private var theme
+    @Environment(GameStore.self) private var store
+    @State private var showOnly: Filter = .all
+
+    enum Filter: String, CaseIterable { case all = "All", found = "Found", missing = "Missing" }
+
+    private var catalog: SpeciesCatalog { CreatureLibrary.catalog }
+
+    var body: some View {
+        let found = store.state.discoveredSpecies
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 18, pinnedViews: []) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(found.count) of \(catalog.totalSpecies) found").heading(.title2)
+                        ThemedBar(value: Double(found.count) / Double(max(1, catalog.totalSpecies)))
+                        Picker("Show", selection: $showOnly) {
+                            ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    .padding().paperCard()
+
+                    ForEach(catalog.book(), id: \.title) { page in
+                        let list = page.species.filter { info in
+                            switch showOnly {
+                            case .all: return true
+                            case .found: return found.contains(info.id)
+                            case .missing: return !found.contains(info.id)
+                            }
+                        }
+                        if !list.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack {
+                                    Text(page.title).heading(.title3)
+                                    Spacer()
+                                    Text("\(page.species.filter { found.contains($0.id) }.count)/\(page.species.count)")
+                                        .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
+                                }
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 10)], spacing: 10) {
+                                    ForEach(list, id: \.id) { info in BookTile(info: info, found: found.contains(info.id)) }
+                                }
+                            }
+                            .padding().paperCard()
+                        }
+                    }
+                }
+                .padding()
+            }
+            .themedPage()
+            .navigationTitle("Book")
+        }
+    }
+}
+
+private struct BookTile: View {
+    @Environment(\.theme) private var theme
+    let info: SpeciesInfo
+    let found: Bool
+
+    private var isMythic: Bool { info.rarity == .mythic }
+
+    var body: some View {
+        VStack(spacing: 3) {
+            ZStack {
+                if found {
+                    CreatureThumbnail(species: info.id)
+                } else if isMythic {
+                    Image(systemName: "sparkles").font(.title).foregroundStyle(theme.accent.opacity(0.6))
+                } else if let img = CreatureThumbnail.image(species: info.id, morph: nil) {
+                    // Undiscovered: just the shape.
+                    Image(uiImage: img).renderingMode(.template).resizable().scaledToFit()
+                        .foregroundStyle(theme.text.opacity(0.18))
+                } else {
+                    Image(systemName: "questionmark").font(.title2).foregroundStyle(theme.muted)
+                }
+            }
+            .frame(height: 56)
+            Text(found ? info.name : (isMythic ? "Secret" : "???"))
+                .font(.nunito(.caption2, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(6).frame(maxWidth: .infinity)
+        .background(found ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
