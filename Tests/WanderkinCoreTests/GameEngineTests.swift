@@ -19,20 +19,20 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(engine.starterChoices().count, 3)
     }
 
-    func testPickingStarterCountsFromStartOfToday() {
+    func testPickingStarterCountsFromNowNotMidnight() {
         var state = GameState(createdAt: date(8, 15))
         let egg = engine.pickStarter(pattern: 1, state: &state, now: date(8, 15))
         XCTAssertEqual(egg?.kind, .starter(pattern: 1))
-        XCTAssertEqual(state.stepsCountedThrough, date(8, 0))
+        XCTAssertEqual(state.stepsCountedThrough, date(8, 15), "new players start at 0 steps")
         XCTAssertNil(engine.pickStarter(pattern: 2, state: &state, now: date(8, 16)), "only one starter")
         XCTAssertEqual(state.eggs.count, 1)
     }
 
-    func testTodaysEarlierStepsCanHatchRightAway() {
+    func testStarterHatchesFromStepsWalkedAfterPicking() {
         var state = GameState(createdAt: date(8, 15))
         engine.pickStarter(pattern: 0, state: &state, now: date(8, 15))
-        // The app asks the phone for steps since midnight: 4,000 walked this morning.
-        let events = engine.addSteps(4_000, through: date(8, 15), state: &state, rng: &rng)
+        // Steps walked after picking the egg (the app asks the phone for steps since the pick).
+        let events = engine.addSteps(4_000, through: date(8, 17), state: &state, rng: &rng)
         XCTAssertEqual(state.eggs.count, 0)
         XCTAssertEqual(state.kin.count, 1)
         let kin = state.kin[0]

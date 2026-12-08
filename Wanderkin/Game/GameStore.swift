@@ -271,7 +271,9 @@ final class GameStore {
             return
         }
         do {
-            stepsToday = try await source.steps(from: Calendar.current.startOfDay(for: now), to: now)
+            // Today's counter starts at 0 on the day you install (Amin): count from install time on day one.
+            let midnight = Calendar.current.startOfDay(for: now)
+            stepsToday = try await source.steps(from: max(midnight, state.createdAt), to: now)
             stepProblem = nil
             guard let from = state.stepsCountedThrough else { return }
             let steps = try await source.steps(from: from, to: now)

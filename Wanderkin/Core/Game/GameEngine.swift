@@ -24,14 +24,15 @@ public struct GameEngine {
     /// The three starter-nest eggs to choose from (shown before the player has any egg).
     public func starterChoices() -> [Egg.Kind] { (0..<3).map { .starter(pattern: $0) } }
 
-    /// The player picks one starter egg. Steps already walked today will count toward it.
+    /// The player picks one starter egg. Steps count from this moment on: a new player starts at 0
+    /// (Amin, Dec 8 2026; replaces the old "steps already walked today count" rule).
     @discardableResult
     public func pickStarter(pattern: Int, state: inout GameState, now: Date) -> Egg? {
         guard !state.hasPickedStarter else { return nil }
         let egg = Egg(kind: .starter(pattern: pattern), stepsRequired: balance.starterEggSteps, receivedAt: now)
         state.eggs.append(egg)
         state.hasPickedStarter = true
-        state.stepsCountedThrough = calendar.startOfDay(for: now)
+        state.stepsCountedThrough = now
         return egg
     }
 
