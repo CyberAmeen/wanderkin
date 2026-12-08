@@ -1,0 +1,41 @@
+{
+ "name": "cat",
+ "displayName": "Cat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 123,
+ "pivots": {
+  "tail": [
+   350,
+   600
+  ],
+  "ears": [
+   720,
+   420
+  ],
+  "head": [
+   660,
+   560
+  ],
+  "near_back_leg": [
+   345,
+   778
+  ],
+  "far_back_leg": [
+   450,
+   778
+  ],
+  "near_front_leg": [
+   640,
+   778
+  ],
+  "far_front_leg": [
+   715,
+   778
+  ],
+  "body": [
+   538,
+   778
+  ]
+ }
+}

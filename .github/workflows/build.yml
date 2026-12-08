@@ -1,0 +1,22 @@
+# Runs on every push: tests the animation logic and checks the app compiles (no signing).
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test animation logic
+        run: swift test
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen
+      - name: Build app for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Wanderkin.xcodeproj -scheme Wanderkin \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60

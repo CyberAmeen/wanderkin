@@ -1,0 +1,41 @@
+{
+ "name": "fox",
+ "displayName": "Fox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 121,
+ "pivots": {
+  "tail": [
+   315,
+   620
+  ],
+  "ears": [
+   720,
+   400
+  ],
+  "head": [
+   620,
+   560
+  ],
+  "near_back_leg": [
+   300,
+   752
+  ],
+  "far_back_leg": [
+   410,
+   752
+  ],
+  "near_front_leg": [
+   585,
+   752
+  ],
+  "far_front_leg": [
+   685,
+   752
+  ],
+  "body": [
+   495,
+   752
+  ]
+ }
+}

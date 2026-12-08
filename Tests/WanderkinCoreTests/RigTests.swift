@@ -1,0 +1,103 @@
+import Foundation
+import XCTest
+@testable import WanderkinCore
+
+final class RigTests: XCTestCase {
+    static let resources = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Wanderkin/Resources")
+
+    func loadRig() throws -> RigDefinition {
+        let url = Self.resources.appendingPathComponent("Rigs/small_quad.json")
+        return try JSONDecoder().decode(RigDefinition.self, from: Data(contentsOf: url))
+    }
+
+    func loadSpec(_ name: String) throws -> CreatureSpec {
+        let url = Self.resources.appendingPathComponent("Creatures/\(name)/creature.json")
+        return try JSONDecoder().decode(CreatureSpec.self, from: Data(contentsOf: url))
+    }
+
+    func testRigDecodesWithAllFourAnimations() throws {
+        let rig = try loadRig()
+        XCTAssertEqual(rig.drawOrder.count, 8)
+        for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) }
+        XCTAssertNil(rig.parent(of: .body))
+        XCTAssertEqual(rig.parent(of: .ears), .head)
+    }
+
+    func testBuildOrderPutsParentsFirst() throws {
+        let rig = try loadRig()
+        let order = rig.buildOrder
+        XCTAssertEqual(Set(order), Set(rig.drawOrder))
+        for part in order {
+            if let parent = rig.parent(of: part) {
+                XCTAssertLessThan(order.firstIndex(of: parent)!, order.firstIndex(of: part)!)
+            }
+        }
+    }
+
+    func testEveryStarterHasEveryPivotAndImage() throws {
+        let rig = try loadRig()
+        for name in ["fox", "raccoon", "cat"] {
+            let spec = try loadSpec(name)
+            XCTAssertEqual(spec.rig, "small_quad")
+            XCTAssertGreaterThan(spec.legLength, 50)
+            for part in rig.drawOrder {
+                XCTAssertNotNil(spec.pivot(part), "\(name) missing pivot \(part)")
+                let png = Self.resources.appendingPathComponent("Creatures/\(name)/\(part.rawValue).png")
+                XCTAssertTrue(FileManager.default.fileExists(atPath: png.path), png.path)
+            }
+        }
+    }
+
+    func testIdleStartsAtRest() throws {
+        let pose = try loadRig().clip(.idle)!.pose(at: 0, metrics: [:])
+        XCTAssertEqual(pose[.body].sy, 1, accuracy: 1e-9)
+        XCTAssertEqual(pose[.nearFrontLeg], .rest)
+    }
+
+    func testHappyHopPeaksMidHop() throws {
+        let happy = try loadRig().clip(.happy)!
+        XCTAssertEqual(happy.pose(at: 0, metrics: [:]).root.dy, 0, accuracy: 1e-9)
+        XCTAssertEqual(happy.pose(at: 0.3, metrics: [:]).root.dy, 70, accuracy: 1e-6)
+    }
+
+    func testSleepLiesDownByLegLength() throws {
+        let sleep = try loadRig().clip(.sleep)!
+        let pose = sleep.pose(at: 1, metrics: ["legLength": 100])
+        XCTAssertEqual(pose[.body].dy, -65, accuracy: 1e-9)
+        XCTAssertEqual(pose[.nearFrontLeg].dy, -65, accuracy: 1e-9)
+        XCTAssertEqual(pose[.nearFrontLeg].angle, 80, accuracy: 1e-9)
+    }
+
+    func testWalkLegsMoveOpposite() throws {
+        let p = try loadRig().clip(.walk)!.pose(at: 0.175, metrics: [:])
+        XCTAssertEqual(p[.nearFrontLeg].angle, 20, accuracy: 1e-6)
+        XCTAssertEqual(p[.nearBackLeg].angle, -20, accuracy: 1e-6)
+    }
+
+    func testHappyReturnsToPreviousLoop() throws {
+        let animator = Animator(rig: try loadRig(), metrics: [:])
+        var changedTo: AnimationName?
+        animator.onAutoChange = { changedTo = $0 }
+        animator.play(.walk, at: 0)
+        _ = animator.pose(at: 1)
+        animator.play(.happy, at: 1)
+        _ = animator.pose(at: 2)
+        XCTAssertEqual(animator.current, .happy)
+        _ = animator.pose(at: 3)
+        XCTAssertEqual(animator.current, .walk)
+        XCTAssertEqual(changedTo, .walk)
+    }
+
+    func testBlendStartsFromPreviousPose() throws {
+        let animator = Animator(rig: try loadRig(), metrics: ["legLength": 100])
+        animator.play(.walk, at: 0)
+        let before = animator.pose(at: 0.175)
+        animator.play(.sleep, at: 0.175)
+        let start = animator.pose(at: 0.175)
+        XCTAssertEqual(start[.nearFrontLeg].angle, before[.nearFrontLeg].angle, accuracy: 1e-9)
+        let settled = animator.pose(at: 5)
+        XCTAssertEqual(settled[.nearFrontLeg].angle, 80, accuracy: 1e-9)
+    }
+}

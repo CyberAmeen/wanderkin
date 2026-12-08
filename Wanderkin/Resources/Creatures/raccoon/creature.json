@@ -1,0 +1,41 @@
+{
+ "name": "raccoon",
+ "displayName": "Raccoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "tail": [
+   335,
+   600
+  ],
+  "ears": [
+   700,
+   390
+  ],
+  "head": [
+   600,
+   550
+  ],
+  "near_back_leg": [
+   350,
+   740
+  ],
+  "far_back_leg": [
+   445,
+   740
+  ],
+  "near_front_leg": [
+   590,
+   740
+  ],
+  "far_front_leg": [
+   690,
+   740
+  ],
+  "body": [
+   519,
+   740
+  ]
+ }
+}
