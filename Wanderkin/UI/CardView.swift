@@ -79,12 +79,7 @@ struct WanderkinCard: View {
                     Image(uiImage: img).resizable().scaledToFit().padding(.horizontal, 26).padding(.top, 30)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
-                Text(rarity.title.uppercased())
-                    .font(.custom(Theme.atlasHeavy, size: 11)).tracking(2.2)
-                    .foregroundStyle(Theme.Palette.indigoDeep)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Capsule().fill(foil.gradient))
-                    .padding(14)
+                RarityChip(rarity: rarity).padding(14)
             }
             .frame(height: 290)
             .clipped()
@@ -126,9 +121,21 @@ struct WanderkinCard: View {
         .background(Color(hex: 0x10122E))
         .overlay { if animated { HoloSheen().allowsHitTesting(false) } }
         .clipShape(shape)
-        .overlay(shape.strokeBorder(foil.gradient, lineWidth: 3))
+        .overlay {
+            if rarity == .mythic && animated {
+                // Mythic frames shift through the rainbow.
+                TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+                    shape.strokeBorder(foil.gradient, lineWidth: 4)
+                        .hueRotation(.degrees(t.date.timeIntervalSinceReferenceDate * 60))
+                }
+            } else {
+                shape.strokeBorder(foil.gradient, lineWidth: 3)
+            }
+        }
         .overlay(shape.inset(by: 6).strokeBorder(foil.accent.opacity(0.35), lineWidth: 0.75))
-        .shadow(color: foil.glow.opacity(0.45), radius: 20)
+        // Morphs and mythics glow like neon; the rest get a soft foil glow.
+        .modifier(NeonPulse(color: foil.glow, active: kin.morph != nil || rarity == .mythic))
+        .shadow(color: foil.glow.opacity(0.35), radius: 16)
         .environment(\.theme, .atlas)
     }
 

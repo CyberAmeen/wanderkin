@@ -90,11 +90,14 @@ private struct BookTile: View {
                 .font(.nunito(.caption2, .black)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(6).frame(maxWidth: .infinity)
-        .background(found ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(found ? info.rarity.color.opacity(0.16) : theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             if found {
+                // Found tiles wear their rarity colour.
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(theme.line.opacity(theme.isAtlas ? 0.6 : 1), lineWidth: theme.isAtlas ? 1 : 2)
+                    .strokeBorder(info.rarity.color, lineWidth: 3)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(theme.line.opacity(theme.isAtlas ? 0 : 1), lineWidth: 1.5).padding(-1)
             }
         }
     }

@@ -23,7 +23,7 @@ struct Theme: Equatable {
     enum Palette {
         static let cream = Color(hex: 0xF6EEDD)
         static let ink = Color(hex: 0x3B2A20)
-        static let sunset = Color(hex: 0xE0663A)
+        static let sunset = Color(hex: 0xFF6E3F)
         static let peach = Color(hex: 0xF2B28A)
         static let sage = Color(hex: 0x7E9A6B)
         static let indigoDeep = Color(hex: 0x0B0D24)
@@ -36,9 +36,9 @@ struct Theme: Equatable {
     }
 
     /// Behind everything on a screen.
-    var page: Color { isAtlas ? Palette.indigoDeep : Palette.cream }
+    var page: Color { isAtlas ? Palette.indigoDeep : Color(hex: 0xFFF4E0) }
     /// Card fill.
-    var card: Color { isAtlas ? Color(hex: 0x1A1D4A) : Color(hex: 0xFFF9EC) }
+    var card: Color { isAtlas ? Color(hex: 0x1A1D4A) : Color(hex: 0xFFFDF7) }
     /// Top of the sky, shown when Home is pulled down past the den picture.
     var skyTop: Color { isAtlas ? Color(hex: 0x14163C) : Color(hex: 0xF2A27E) }
     /// Main text.
@@ -189,13 +189,18 @@ struct InkButtonStyle: ButtonStyle {
                     shape.strokeBorder(theme.accent, lineWidth: 1)
                 } else {
                     shape.fill(theme.accent)
+                    // Candy bevel: a light band across the top of the slab.
+                    shape.fill(.white.opacity(0.32)).frame(height: compact ? 7 : 9)
+                        .padding(.horizontal, 12).padding(.top, 4)
+                        .frame(maxHeight: .infinity, alignment: .top)
                     shape.strokeBorder(theme.line, lineWidth: 2.5)
                 }
             }
+            .scaleEffect(pressed ? 0.96 : 1)
             .offset(y: theme.isAtlas ? 0 : (pressed ? 4 : 0))
             .background { if !theme.isAtlas { shape.fill(theme.line).offset(y: 4) } }
             .opacity(isEnabled ? 1 : 0.45)
-            .animation(.spring(response: 0.18, dampingFraction: 0.55), value: pressed)
+            .animation(.spring(response: 0.22, dampingFraction: 0.45), value: pressed)
     }
 }
 

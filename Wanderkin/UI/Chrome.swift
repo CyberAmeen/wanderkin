@@ -20,6 +20,16 @@ enum AppTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Each tab's own candy colour (selected tile, by day).
+    var candy: Color {
+        switch self {
+        case .home: Color(hex: 0xFFC93C)
+        case .trips: Color(hex: 0x5BD16E)
+        case .den: Color(hex: 0xFF7EB6)
+        case .book: Color(hex: 0x8F7CFF)
+        }
+    }
+
     var symbol: String {
         switch self {
         case .home: "house.fill"
@@ -79,13 +89,16 @@ struct WKTabBar: View {
                                 .overlay(Capsule().strokeBorder(theme.accent.opacity(0.8), lineWidth: 1))
                         } else {
                             RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.line).offset(y: 2.5)
-                            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.accent)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tab.candy)
+                            Capsule().fill(.white.opacity(0.35)).frame(height: 5).padding(.horizontal, 9)
+                                .frame(maxHeight: .infinity, alignment: .top).padding(.top, 4)
                             RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(theme.line, lineWidth: 2.5)
                         }
                     }
                     Image(systemName: tab.symbol)
                         .font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(on ? (theme.isAtlas ? theme.accent : theme.onAccent) : theme.muted)
+                        .foregroundStyle(on ? (theme.isAtlas ? theme.accent : theme.line) : theme.muted)
+                        .scaleEffect(on ? 1.1 : 1)
                         .shadow(color: on && theme.isAtlas ? theme.accent : .clear, radius: 6)
                 }
                 .frame(width: 50, height: 36)
@@ -456,5 +469,56 @@ struct SunRays: View {
         .rotationEffect(.degrees(spin ? 360 : 0))
         .onAppear { withAnimation(.linear(duration: 60).repeatForever(autoreverses: false)) { spin = true } }
         .accessibilityHidden(true)
+    }
+}
+
+
+// MARK: Rarity colours
+
+extension Rarity {
+    /// Bright, saturated rarity colours, the same everywhere (chips, book tiles, card badges).
+    var color: Color {
+        switch self {
+        case .common: Color(hex: 0x8E9AAF)
+        case .uncommon: Color(hex: 0x4CC46A)
+        case .rare: Color(hex: 0x3DA5FF)
+        case .superRare: Color(hex: 0xB45CFF)
+        case .mythic: Color(hex: 0xFFB938)
+        }
+    }
+}
+
+/// A rarity badge: a candy pill with an ink outline by day, a glowing pill by night.
+struct RarityChip: View {
+    @Environment(\.theme) private var theme
+    let rarity: Rarity
+    var body: some View {
+        Text(rarity.title.uppercased())
+            .font(.nunito(.caption, .black)).tracking(1)
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.25), radius: 0, y: 1)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background {
+                Capsule().fill(rarity.color)
+                Capsule().fill(.white.opacity(0.3)).frame(height: 4).padding(.horizontal, 6)
+                    .frame(maxHeight: .infinity, alignment: .top).padding(.top, 3)
+                Capsule().strokeBorder(theme.isAtlas ? rarity.color.opacity(0.9) : theme.line, lineWidth: theme.isAtlas ? 1 : 2)
+            }
+            .shadow(color: rarity >= .rare ? rarity.color.opacity(0.7) : .clear, radius: 8)
+    }
+}
+
+/// A soft pulsing glow, for neon-feeling rare things (morph cards, mythics).
+struct NeonPulse: ViewModifier {
+    var color: Color
+    var active = true
+    @State private var on = false
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: active ? color.opacity(on ? 0.85 : 0.35) : .clear, radius: on ? 22 : 12)
+            .onAppear {
+                guard active else { return }
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
+            }
     }
 }
