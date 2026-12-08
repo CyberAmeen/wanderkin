@@ -61,7 +61,7 @@ final class CreatureScene: SKScene {
     }
 
     override func update(_ time: TimeInterval) {
-        let dt = lastTime == 0 ? 0 : min(time - lastTime, 1.0 / 20)
+        let dt = CGFloat(lastTime == 0 ? 0 : min(time - lastTime, 1.0 / 20))
         lastTime = time
         currentTime = time
         guard let creature else { return }

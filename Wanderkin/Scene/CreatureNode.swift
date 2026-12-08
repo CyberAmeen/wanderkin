@@ -100,14 +100,14 @@ final class CreatureNode: SKNode {
         for (part, node) in pivotNodes {
             let t = pose[part]
             let rest = restPositions[part] ?? .zero
-            node.position = CGPoint(x: rest.x + t.dx, y: rest.y + t.dy)
+            node.position = CGPoint(x: rest.x + CGFloat(t.dx), y: rest.y + CGFloat(t.dy))
             node.zRotation = CGFloat(t.angle * .pi / 180)
-            node.xScale = t.sx
-            node.yScale = t.sy
+            node.xScale = CGFloat(t.sx)
+            node.yScale = CGFloat(t.sy)
         }
-        rigRoot.position = CGPoint(x: pose.root.dx, y: pose.root.dy)
+        rigRoot.position = CGPoint(x: CGFloat(pose.root.dx), y: CGFloat(pose.root.dy))
         // Shadow shrinks and fades while the creature is in the air.
-        let lift = max(0, pose.root.dy) / 200
+        let lift = CGFloat(max(0, pose.root.dy) / 200)
         shadow.setScale(1 - 0.35 * lift)
         shadow.alpha = 1 - 0.5 * lift
     }
@@ -115,11 +115,12 @@ final class CreatureNode: SKNode {
     private func spawnZ() {
         guard let head = spec.pivot(.head) else { return }
         let half = spec.canvas / 2
+        let headX = CGFloat(head.x - half + 140), headY = CGFloat(half - head.y + 120)
         let z = SKLabelNode(text: "z")
         z.fontName = "AvenirNext-Heavy"
         z.fontSize = 70
         z.fontColor = UIColor(red: 0.45, green: 0.5, blue: 0.75, alpha: 1)
-        z.position = CGPoint(x: (head.x - half + 140) * facing, y: half - head.y + 120)
+        z.position = CGPoint(x: headX * facing, y: headY)
         z.zPosition = 50
         z.alpha = 0
         addChild(z)
@@ -133,7 +134,7 @@ final class CreatureNode: SKNode {
 
     /// True if a point (in this node's coordinates) lands on the creature's body area.
     func hitTest(_ point: CGPoint) -> Bool {
-        let size = spec.canvas * 0.7
+        let size = CGFloat(spec.canvas * 0.7)
         return CGRect(x: -size / 2, y: groundY, width: size, height: size).contains(point)
     }
 }
