@@ -23,10 +23,19 @@ struct ContentView: View {
                 if let errorText {
                     Text(errorText).font(.footnote).foregroundStyle(.red)
                 }
-                Picker("Animal", selection: $selected) {
-                    ForEach(creatures, id: \.self) { Text($0.capitalized).tag($0) }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(creatures, id: \.self) { name in
+                            Button(name.capitalized) { selected = name }
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(selected == name ? Color.orange.opacity(0.2) : Color(.secondarySystemBackground))
+                                .foregroundStyle(Color.primary)
+                                .clipShape(Capsule())
+                        }
+                    }
                 }
-                .pickerStyle(.segmented)
 
                 HStack(spacing: 8) {
                     ForEach(AnimationName.allCases, id: \.self) { name in
