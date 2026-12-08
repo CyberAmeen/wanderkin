@@ -61,8 +61,18 @@ enum CreatureLibrary {
     /// "Calico Cat", "Shadow Fox", "Starlit Owlcat · Orion". A morph replaces the coat.
     static func title(for kin: Wanderkin) -> String {
         var name = displayName(for: kin.species)
-        if kin.morph == nil, let coat = coatCatalog?.coat(kin.coat, species: kin.species) { name = "\(coat.name) \(name)" }
+        // Hybrid coats are only named once their art exists (otherwise the picture wouldn't match).
+        if kin.morph == nil, let coat = coatCatalog?.coat(kin.coat, species: kin.species),
+           catalog.info(kin.species)?.kind == .base
+            || artSpecies(for: kin.species).map({ partsFolder($0, coat: kin.coat, morph: nil) != "Creatures/\($0)" }) == true {
+            name = "\(coat.name) \(name)"
+        }
         return kin.title(speciesName: name)
+    }
+
+    /// A coat applies unless a hybrid is borrowing its body parent's art (that art has no hybrid coats).
+    static func usableCoat(_ coat: String?, species: String, art: String) -> String? {
+        art != species && catalog.isBase(art) ? nil : coat
     }
 
     /// Which folder to load parts from: a coat's own folder when it has art (and no morph hides it).

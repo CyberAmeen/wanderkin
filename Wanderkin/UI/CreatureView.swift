@@ -41,7 +41,7 @@ struct CreatureView: View {
         scene.groundShare = groundShare
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
         // A coat only applies to the species' own art (not when a hybrid borrows it).
-        scene.showCreature(named: art, playing: animation, morph: morph, coat: art == species ? coat : nil, carried: carried,
+        scene.showCreature(named: art, playing: animation, morph: morph, coat: CreatureLibrary.usableCoat(coat, species: species, art: art), carried: carried,
                            starSeed: starSeed, constellation: constellation)
     }
 }

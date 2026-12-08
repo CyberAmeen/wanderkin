@@ -262,7 +262,7 @@ struct CreatureThumbnail: View {
     /// The still picture, recolored for a morph (or in its coat); nil if there's no art yet.
     static func image(species: String, morph: Morph?, coat: String? = nil) -> UIImage? {
         guard let art = CreatureLibrary.artSpecies(for: species) else { return nil }
-        let folder = CreatureLibrary.partsFolder(art, coat: art == species ? coat : nil, morph: morph)
+        let folder = CreatureLibrary.partsFolder(art, coat: CreatureLibrary.usableCoat(coat, species: species, art: art), morph: morph)
         return render(art, folder: folder).map { MorphLook.recolor($0, morph: morph) }
     }
 

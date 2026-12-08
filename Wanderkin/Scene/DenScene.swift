@@ -102,7 +102,7 @@ final class DenScene: SKScene {
                   let spec = try? CreatureLibrary.loadSpec(art),
                   let rig = try? CreatureLibrary.loadRig(spec.rig),
                   let textures = try? CreatureLibrary.textures(for: spec, rig: rig, morph: k.morph,
-                                                                coat: art == k.species ? k.coat : nil, maxPixels: 512) else { continue }
+                                                                coat: CreatureLibrary.usableCoat(k.coat, species: k.species, art: art), maxPixels: 512) else { continue }
             let node = CreatureNode(spec: spec, rig: rig, textures: textures)
             if k.morph == .starlit { node.addStarFreckles(seed: k.starSeed ?? 1, constellation: k.constellation) }
             node.tintEyes(morph: k.morph, carried: k.carried)

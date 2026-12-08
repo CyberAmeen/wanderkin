@@ -25,7 +25,20 @@ public struct CoatCatalog: Codable, Equatable {
     }
 
     public func coats(for species: String) -> [Coat] { self.species[species] ?? [] }
-    public func coat(_ id: String?, species: String) -> Coat? { id.flatMap { id in coats(for: species).first { $0.id == id } } }
+    public func coat(_ id: String?, species: String) -> Coat? {
+        guard let id else { return nil }
+        if let c = coats(for: species).first(where: { $0.id == id }) { return c }
+        // Hybrid coats are named "<body parent>_<that parent's coat>", e.g. "rabbit_dutch".
+        for (parent, list) in self.species where id.hasPrefix(parent + "_") {
+            if let c = list.first(where: { $0.id == String(id.dropFirst(parent.count + 1)) }) { return c }
+        }
+        return nil
+    }
+
+    /// A hybrid takes its coat from the parent that gave it its body (that parent's actual coat).
+    public static func hybridCoat(bodySpecies: String, bodyParentCoat: String?) -> String? {
+        bodyParentCoat.map { "\(bodySpecies)_\($0)" }
+    }
     /// The first coat is the original art.
     public func isOriginal(_ id: String?, species: String) -> Bool { coats(for: species).first?.id == id }
 

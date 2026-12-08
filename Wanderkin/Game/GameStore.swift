@@ -13,7 +13,8 @@ final class GameStore {
     /// A short message when step counting isn't working.
     private(set) var stepProblem: String?
 
-    private(set) var engine = GameEngine(live: GameStore.loadLiveConfig(), coats: CreatureLibrary.coatCatalog)
+    private(set) var engine = GameEngine(live: GameStore.loadLiveConfig(), coats: CreatureLibrary.coatCatalog,
+                                           catalog: CreatureLibrary.catalog)
 
     /// Events running right now (for the Home banner).
     var activeEvents: [LiveConfig.Event] { engine.live?.activeEvents(at: Date()) ?? [] }

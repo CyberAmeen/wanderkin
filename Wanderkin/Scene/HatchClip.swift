@@ -24,7 +24,7 @@ enum HatchClip {
         let spec = try CreatureLibrary.loadSpec(art)
         let rig = try CreatureLibrary.loadRig(spec.rig)
         let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: kin.morph,
-                                                     coat: art == kin.species ? kin.coat : nil, maxPixels: 768)
+                                                     coat: CreatureLibrary.usableCoat(kin.coat, species: kin.species, art: art), maxPixels: 768)
         let creature = CreatureNode(spec: spec, rig: rig, textures: textures)
         if kin.morph == .starlit { creature.addStarFreckles(seed: kin.starSeed ?? 1, constellation: kin.constellation) }
         creature.tintEyes(morph: kin.morph, carried: kin.carried)

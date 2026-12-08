@@ -41,3 +41,26 @@ final class CoatTests: XCTestCase {
         XCTAssertNil(engine.devGive("owlcat", state: &state, now: now).coat)
     }
 }
+
+final class HybridCoatTests: XCTestCase {
+    func testHybridTakesBodyParentsCoat() {
+        let engine = GameEngine(calendar: Calendar(identifier: .gregorian), coats: CoatTests.coats, catalog: PairingTests.catalog)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var state = GameState(createdAt: now)
+        var rng = SeededRandom(seed: 1)
+        var cat = engine.devGive("cat", state: &state, now: now)
+        var rabbit = engine.devGive("rabbit", state: &state, now: now)
+        cat.coat = "calico"; rabbit.coat = "dutch"
+        state.kin = [cat, rabbit]
+        guard case .success(var egg) = engine.startPairing(cat.id, rabbit.id, catalog: PairingTests.catalog, state: &state, now: now)
+        else { return XCTFail() }
+        // Walk more with the rabbit: the baby gets the rabbit's body, and so the rabbit's coat.
+        egg.stepsWithParent = [cat.id: 0, rabbit.id: 10]
+        egg.steps = egg.stepsRequired
+        state.eggs = [egg]
+        _ = engine.hatchReadyEggs(state: &state, now: now, rng: &rng)
+        let baby = state.kin.last!
+        XCTAssertEqual(baby.coat, "rabbit_dutch")
+        XCTAssertEqual(CoatTests.coats.coat(baby.coat, species: baby.species)?.name, "Dutch")
+    }
+}

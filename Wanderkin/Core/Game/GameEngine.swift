@@ -9,13 +9,16 @@ public struct GameEngine {
     public var live: LiveConfig?
     /// Real-world coats rolled at hatch. nil = no coats.
     public var coats: CoatCatalog?
+    /// Species catalog, for rules that need to know a hybrid's parents (hybrid coats).
+    public var catalog: SpeciesCatalog?
 
     public init(balance: GameBalance = .standard, calendar: Calendar = .current, live: LiveConfig? = nil,
-                coats: CoatCatalog? = nil) {
+                coats: CoatCatalog? = nil, catalog: SpeciesCatalog? = nil) {
         self.balance = balance
         self.calendar = calendar
         self.live = live
         self.coats = coats
+        self.catalog = catalog
     }
 
     /// The three starter-nest eggs to choose from (shown before the player has any egg).
@@ -83,6 +86,12 @@ public struct GameEngine {
         return Int((Double(eligible) * (m - 1)).rounded())
     }
 
+    /// Which base animal gives a hybrid its body (nil for non-hybrids). 
+    public func hybridBody(_ id: String) -> String? {
+        if case let .hybrid(_, body)? = catalog?.info(id)?.kind { return body }
+        return nil
+    }
+
     /// Hatch every egg that has enough steps. The first ever hatch gets the First Kin badge
     /// and becomes the walking buddy.
     public func hatchReadyEggs<R: RandomNumberGenerator>(state: inout GameState, now: Date,
@@ -109,8 +118,16 @@ public struct GameEngine {
                 kin.apply(MorphRules.roll(stepsWithSpecies: state.stepsWithSpecies?[species] ?? 0,
                                           odds: balance.morphOdds, rng: &rng))
             }
-            // Base animals roll a real-world coat. (Hybrid coats, blended from the parents, come with hybrid coat art.)
-            kin.coat = coats?.roll(species: kin.species, rng: &rng)
+            if kin.parentIDs == nil {
+                // Base animals roll a real-world coat.
+                kin.coat = coats?.roll(species: kin.species, rng: &rng)
+            } else if let body = kin.parentSpecies?.first(where: { p in
+                         // The body parent: the hybrid's name ends in its shape (catalog knows which).
+                         hybridBody(kin.species) == p }),
+                      let parent = kin.parentIDs?.compactMap({ id in state.kin.first { $0.id == id } }).first(where: { $0.species == body }) {
+                // Hybrids inherit the body parent's actual coat (art: Creatures/<hybrid>/coats/<body>_<coat>).
+                kin.coat = CoatCatalog.hybridCoat(bodySpecies: body, bodyParentCoat: parent.coat)
+            }
             state.kin.append(kin)
             state.markDiscovered(kin.species)
             if state.buddyID == nil { state.buddyID = kin.id }
