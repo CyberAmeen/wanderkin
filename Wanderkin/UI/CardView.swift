@@ -66,7 +66,7 @@ struct WanderkinCard: View {
             ZStack(alignment: .topLeading) {
                 Group {
                     if kin.morph == nil {
-                        DenBackdrop(time: .night)
+                        DenBackdrop(time: .night, groundRow: 1000, layers: ["sky", "clouds"])
                     } else {
                         CardBackground(morph: kin.morph, starSeed: kin.starSeed, animated: animated)
                     }

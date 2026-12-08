@@ -286,30 +286,42 @@ struct StepRing: View {
 
 // MARK: Den backdrop
 
-/// The den's sky and hills for the current time of day (Resources/Den/sky_<time>.png),
-/// pinned to the bottom so the hills line up with whatever stands on them.
+/// A window onto the den (the same layered art as the Den tab) for the current time of day:
+/// sky, clouds and the hollow-tree glade, cropped so the meadow just in front of the door sits at
+/// the bottom edge, where whatever stands on it (your buddy) belongs.
 struct DenBackdrop: View {
     var time: TimeOfDay = TimeOfDay.at(Date())
+    /// Den canvas row (of 2340) that lands on the bottom edge.
+    var groundRow: CGFloat = 1330
+    var layers = ["sky", "clouds", "back"]
 
     var body: some View {
         GeometryReader { geo in
-            if let img = Self.image(time) {
-                Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
-                    .clipped()
+            // Show the middle ~1080 columns of the 2160-wide canvas, more if the view is wide.
+            let s = max(geo.size.width / 1080, geo.size.height / groundRow)
+            let w = 2160 * s, h = 2340 * s
+            ZStack(alignment: .topLeading) {
+                ForEach(layers, id: \.self) { layer in
+                    if let img = Self.image(layer, time) {
+                        Image(uiImage: img).resizable().frame(width: w, height: h)
+                    }
+                }
             }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .offset(x: (geo.size.width - w) / 2, y: geo.size.height - groundRow * s)
         }
+        .clipped()
         .accessibilityHidden(true)
     }
 
-    private static var cache: [TimeOfDay: UIImage] = [:]
+    private static var cache: [String: UIImage] = [:]
 
-    static func image(_ time: TimeOfDay) -> UIImage? {
-        if let hit = cache[time] { return hit }
-        guard let url = Bundle.main.url(forResource: "sky_\(time.rawValue)", withExtension: "png", subdirectory: "Den")
-                ?? Bundle.main.url(forResource: "sky_day", withExtension: "png", subdirectory: "Den"),
+    static func image(_ layer: String, _ time: TimeOfDay) -> UIImage? {
+        let name = "den_\(layer)_\(time.rawValue)"
+        if let hit = cache[name] { return hit }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Den"),
               let img = UIImage(contentsOfFile: url.path) else { return nil }
-        cache[time] = img
+        cache[name] = img
         return img
     }
 }
