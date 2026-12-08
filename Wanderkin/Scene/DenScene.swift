@@ -45,7 +45,7 @@ final class DenScene: SKScene {
 
     // MARK: Layout
 
-    private var groundY: CGFloat { -size.height * 0.08 }
+    private var groundY: CGFloat { -size.height * 0.1 }
 
     /// The ground art (2048×1024 source): grass top 68% down, grass band about 10% of its height.
     private lazy var groundImage: UIImage? = {
@@ -60,7 +60,7 @@ final class DenScene: SKScene {
     /// How far the rows spread down from the back row.
     private var laneSpread: CGFloat {
         guard let img = groundImage else { return size.height * 0.16 }
-        return img.size.height * 0.085 * groundScale
+        return img.size.height * 0.05 * groundScale
     }
 
     /// Back row (depth 0) sits higher and smaller; front row (1) lower and bigger.
@@ -210,10 +210,12 @@ final class DenScene: SKScene {
         do {
             let grass = SKShapeNode(rect: CGRect(x: -size.width, y: -size.height, width: size.width * 2,
                                                  height: size.height + laneY(0) + 10), cornerRadius: 0)
-            grass.fillColor = UIColor(red: 0.55, green: 0.75, blue: 0.42, alpha: 1)
+            // With ground art this is the deep soil under it; without, plain grass.
+            grass.fillColor = groundImage == nil ? UIColor(red: 0.55, green: 0.75, blue: 0.42, alpha: 1)
+                                                 : UIColor(red: 0.33, green: 0.21, blue: 0.14, alpha: 1)
             grass.strokeColor = .clear
             let edge = SKShapeNode(rect: CGRect(x: -size.width, y: laneY(0), width: size.width * 2, height: 10))
-            edge.fillColor = UIColor(red: 0.66, green: 0.84, blue: 0.5, alpha: 1)
+            edge.fillColor = UIColor(red: 0.66, green: 0.84, blue: 0.5, alpha: groundImage == nil ? 1 : 0)
             edge.strokeColor = .clear
             groundNode.addChild(grass)
             groundNode.addChild(edge)
