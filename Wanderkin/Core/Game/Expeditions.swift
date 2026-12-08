@@ -36,7 +36,7 @@ public struct ExpeditionFind: Equatable {
 }
 
 /// PLACEHOLDER numbers, to tune by feel. Rewards = bonus spendable steps + a chance of decor,
-/// with longer trips finding pricier decor. (What trips bring back is awaiting Amin's pick.)
+/// with longer trips finding pricier decor. (Rewards decided by Amin, Dec 8 2026; numbers still placeholders.)
 public struct ExpeditionBalance: Codable, Equatable {
     public var maxTrips = 3
     public func steps(_ l: TripLength) -> Int { [.short: 2_000, .medium: 6_000, .long: 15_000][l]! }
