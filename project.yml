@@ -9,6 +9,11 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ${APPLE_TEAM_ID}
+packages:
+  # Backend (Amin, Dec 8 2026). Only used when GoogleService-Info.plist is in the app; otherwise the game runs offline.
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 13.2.0
 targets:
   Wanderkin:
     type: application
@@ -38,6 +43,11 @@ targets:
         buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
+    dependencies:
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseRemoteConfig
     info:
       path: Wanderkin/Info.plist
       properties:

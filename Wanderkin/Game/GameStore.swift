@@ -18,6 +18,17 @@ final class GameStore {
     /// Events running right now (for the Home banner).
     var activeEvents: [LiveConfig.Event] { engine.live?.activeEvents(at: Date()) ?? [] }
 
+    /// Ask the server for newer live events; keep and cache them if they're newer than what we have.
+    func refreshLiveConfig() async {
+        guard let fresh = await Backend.fetchLiveConfig(), fresh.version > (engine.live?.version ?? 0) else { return }
+        engine.live = fresh
+        let cache = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("live.json")
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try? encoder.encode(fresh).write(to: cache, options: .atomic)
+    }
+
     /// The newest live config we have: a cached server copy if newer than the bundled one.
     /// (Fetching from the server comes with the backend.)
     static func loadLiveConfig() -> LiveConfig? {
