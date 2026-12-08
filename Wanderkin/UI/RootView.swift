@@ -6,18 +6,30 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Storybook by day, Night Atlas at night: re-checked every minute.
     @State private var theme = Theme.at(Date())
+    @State private var tab: AppTab = .home
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         Group {
             if store.state.hasPickedStarter {
-                TabView {
-                    HomeView().tabItem { Label("Home", systemImage: "house.fill") }
-                    ExpeditionsView().tabItem { Label("Trips", systemImage: "map.fill") }
-                        .badge(store.state.expeditions?.filter(\.isBack).count ?? 0)
-                    DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
-                    CollectionView().tabItem { Label("Book", systemImage: "book.fill") }
+                GeometryReader { geo in
+                    // Wide space (iPhone Duo inner display): the bar becomes a rail on the leading edge,
+                    // away from the status-bar area on the right. Otherwise a floating pill at the bottom.
+                    if sizeClass == .regular || geo.size.width > 700 {
+                        HStack(spacing: 0) {
+                            WKTabBar(selection: $tab, vertical: true, badges: badges)
+                                .padding(.leading, 12).padding(.vertical, 12)
+                            tabs
+                        }
+                    } else {
+                        tabs.safeAreaInset(edge: .bottom, spacing: 0) {
+                            WKTabBar(selection: $tab, badges: badges)
+                                .padding(.horizontal, 16).padding(.bottom, 4)
+                        }
+                    }
                 }
-                .id(theme.skin) // rebuild bars so UIKit picks up the new look
+                .background(theme.page.ignoresSafeArea())
+                .id(theme.skin) // rebuild navigation bars so UIKit picks up the new look
             } else {
                 NestView()
             }
@@ -51,6 +63,20 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }
         }
+    }
+
+    /// The four tabs, with the system tab bar hidden (WKTabBar replaces it).
+    private var tabs: some View {
+        TabView(selection: $tab) {
+            HomeView().tag(AppTab.home).toolbar(.hidden, for: .tabBar)
+            ExpeditionsView().tag(AppTab.trips).toolbar(.hidden, for: .tabBar)
+            DenView().tag(AppTab.den).toolbar(.hidden, for: .tabBar)
+            CollectionView().tag(AppTab.book).toolbar(.hidden, for: .tabBar)
+        }
+    }
+
+    private var badges: [AppTab: Int] {
+        [.trips: store.state.expeditions?.filter(\.isBack).count ?? 0]
     }
 
     /// The Wanderkin to reveal, if the next pending event is a hatch.

@@ -41,10 +41,15 @@ struct CardView: View {
             .themedPage()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
+        // The show-off card always sits in the Starlit Luxe look, day or night.
+        .environment(\.theme, .atlas)
+        .preferredColorScheme(.dark)
     }
 }
 
-/// The card itself. `animated: false` draws a still picture (used for sharing).
+/// The card itself, always in the "Starlit Luxe" style (Amin, Dec 2026): a foil frame whose metal
+/// gets richer with rarity, a deep night panel, carved capitals, and a slow holo shimmer.
+/// `animated: false` draws a still picture (used for sharing).
 struct WanderkinCard: View {
     let kin: Wanderkin
     let balance: GameBalance
@@ -53,99 +58,167 @@ struct WanderkinCard: View {
     private var info: SpeciesInfo? { CreatureLibrary.catalog.info(kin.species) }
     private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
     private var rarity: Rarity { info?.rarity ?? .common }
-    /// Starlit and mythic cards always wear the Night Atlas look (design doc); the rest are Storybook.
-    private var atlas: Bool { kin.morph == .starlit || (kin.morph == nil && rarity == .mythic) }
+    private var foil: Foil { Foil.for(rarity: rarity, morph: kin.morph) }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
         VStack(spacing: 0) {
-            ZStack {
-                CardBackground(morph: kin.morph, starSeed: kin.starSeed, animated: animated)
-                if animated {
-                    CreatureView(kin: kin, animation: .idle, widthShare: 0.8, groundShare: 0.28)
-                } else {
-                    // Drawn synchronously so the share picture isn't blank.
-                    if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph, coat: kin.coat) {
-                        Image(uiImage: img).resizable().scaledToFit().padding(20)
+            ZStack(alignment: .topLeading) {
+                Group {
+                    if kin.morph == nil {
+                        DenBackdrop(time: .night)
+                    } else {
+                        CardBackground(morph: kin.morph, starSeed: kin.starSeed, animated: animated)
                     }
                 }
+                if animated {
+                    CreatureView(kin: kin, animation: .idle, widthShare: 0.78, groundShare: 0.12)
+                        .shadow(color: Theme.Palette.gold.opacity(0.35), radius: 16)
+                } else if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph, coat: kin.coat) {
+                    // Drawn synchronously so the share picture isn't blank.
+                    Image(uiImage: img).resizable().scaledToFit().padding(.horizontal, 26).padding(.top, 30)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                }
+                Text(rarity.title.uppercased())
+                    .font(.custom(Theme.atlasHeavy, size: 11)).tracking(2.2)
+                    .foregroundStyle(Theme.Palette.indigoDeep)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill(foil.gradient))
+                    .padding(14)
             }
-            .frame(height: 260)
+            .frame(height: 290)
             .clipped()
+            .overlay(alignment: .bottom) { Rectangle().fill(foil.gradient).frame(height: 1.5) }
 
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(kin.name ?? speciesName).heading(.title)
-                    Spacer()
-                    Text(rarity.title.uppercased()).font(.nunito(.caption, .extraBold)).foregroundStyle(rarityColor)
-                }
-                Text("\(kin.stage(balance).title) \(CreatureLibrary.title(for: kin))")
-                    .font(.nunito(.subheadline)).foregroundStyle(textSecondary)
+            VStack(spacing: 10) {
+                Text((kin.name ?? speciesName).uppercased())
+                    .font(.custom(Theme.atlasHeavy, size: 30)).tracking(2.5)
+                    .foregroundStyle(Theme.Palette.goldLight)
+                    .shadow(color: Theme.Palette.gold.opacity(0.4), radius: 12)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text("\(kin.stage(balance).title) \(CreatureLibrary.title(for: kin))".uppercased())
+                    .font(.custom(Theme.atlasFont, size: 11)).tracking(2.6)
+                    .foregroundStyle(foil.accent)
+                    .multilineTextAlignment(.center)
                 MorphTags(kin: kin)
-                Divider().overlay(textSecondary.opacity(0.4))
-                if let parents = kin.parentSpecies, parents.count == 2 {
-                    stat("Parents", "\(CreatureLibrary.displayName(for: parents[0])) + \(CreatureLibrary.displayName(for: parents[1]))")
+                OrnamentRule(color: foil.accent)
+                HStack(spacing: 0) {
+                    meta(kin.stepsTogether.formatted(), "Steps")
+                    meta("\(daysTogether)", daysTogether == 1 ? "Day" : "Days")
+                    meta(kin.hatchedAt.formatted(.dateTime.month(.abbreviated).day()), "Hatched")
                 }
-                stat("Steps together", kin.stepsTogether.formatted())
-                stat("Days together", "\(daysTogether)")
-                stat("Hatched", kin.hatchedAt.formatted(date: .long, time: .omitted))
-                if let note = info?.note { Text(note).font(.nunito(.footnote)).italic().foregroundStyle(textSecondary) }
+                if let parents = kin.parentSpecies, parents.count == 2 {
+                    HStack(spacing: 14) {
+                        parent(parents[0])
+                        Image(systemName: "sparkle").font(.system(size: 12, weight: .bold)).foregroundStyle(foil.accent)
+                        parent(parents[1])
+                    }
+                    .padding(.top, 2)
+                }
+                if let note = info?.note {
+                    Text(note).font(.nunito(.footnote, .bold)).italic()
+                        .foregroundStyle(Theme.Palette.mist).multilineTextAlignment(.center)
+                }
             }
-            .padding(18)
-            .foregroundStyle(textPrimary)
+            .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 20)
+            .frame(maxWidth: .infinity)
         }
-        .background(panelColor)
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(frameColor, lineWidth: atlas ? 2 : 6))
-        .overlay {
-            if atlas { RoundedRectangle(cornerRadius: 21).strokeBorder(frameColor.opacity(0.4), lineWidth: 0.75).padding(5) }
-        }
-        .shadow(color: glowColor.opacity(0.5), radius: kin.morph == nil && !atlas ? 0 : 18)
-        .environment(\.theme, atlas ? .atlas : .storybook)
+        .background(Color(hex: 0x10122E))
+        .overlay { if animated { HoloSheen().allowsHitTesting(false) } }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(foil.gradient, lineWidth: 3))
+        .overlay(shape.inset(by: 6).strokeBorder(foil.accent.opacity(0.35), lineWidth: 0.75))
+        .shadow(color: foil.glow.opacity(0.45), radius: 20)
+        .environment(\.theme, .atlas)
     }
 
     private var daysTogether: Int {
         max(1, (Calendar.current.dateComponents([.day], from: kin.hatchedAt, to: Date()).day ?? 0) + 1)
     }
 
-    private func stat(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label).foregroundStyle(textSecondary)
-            Spacer()
-            Text(value).bold()
+    private func meta(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 3) {
+            Text(value).font(.nunito(.headline, .black)).foregroundStyle(Theme.Palette.starlight)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label.uppercased()).font(.custom(Theme.atlasFont, size: 9)).tracking(2)
+                .foregroundStyle(Theme.Palette.mist)
         }
-        .font(.nunito(.subheadline))
+        .frame(maxWidth: .infinity)
     }
 
-    // Rarer = bolder frame; morphs restyle the whole card.
-    private var rarityColor: Color {
+    private func parent(_ species: String) -> some View {
+        VStack(spacing: 2) {
+            CreatureThumbnail(species: species).frame(width: 64, height: 50)
+            Text(CreatureLibrary.displayName(for: species).uppercased())
+                .font(.custom(Theme.atlasFont, size: 9)).tracking(1.6).foregroundStyle(Theme.Palette.mist)
+        }
+    }
+}
+
+/// The card's foil: the metal of its frame. Rarer means richer (bronze, silver, gold, rose gold,
+/// prismatic), and morphs get their own metal.
+struct Foil {
+    let colors: [Color]
+    let accent: Color
+    let glow: Color
+
+    var gradient: AngularGradient { AngularGradient(colors: colors + [colors[0]], center: .center) }
+
+    static func `for`(rarity: Rarity, morph: Morph?) -> Foil {
+        switch morph {
+        case .shadow: return Foil(colors: [Color(hex: 0x6B5A9A), Color(hex: 0x2A2240), Color(hex: 0xB9A6FF), Color(hex: 0x3B2F5C)],
+                                  accent: Color(hex: 0xB9A6FF), glow: Color(hex: 0x7B5CFF))
+        case .cloud: return Foil(colors: [.white, Color(hex: 0xC9D6F0), Color(hex: 0xFFF4FA), Color(hex: 0xAFC0E0)],
+                                 accent: Color(hex: 0xDDE6F8), glow: .white)
+        case .starlit: return gold
+        case nil: break
+        }
         switch rarity {
-        case .common: return Color(red: 0.55, green: 0.5, blue: 0.42)
-        case .uncommon: return Color(red: 0.2, green: 0.6, blue: 0.45)
-        case .rare: return Color(red: 0.2, green: 0.45, blue: 0.85)
-        case .superRare: return Color(red: 0.85, green: 0.5, blue: 0.1)
-        case .mythic: return Color(red: 0.6, green: 0.25, blue: 0.85)
+        case .common: return Foil(colors: [Color(hex: 0xE3A673), Color(hex: 0x8A5532), Color(hex: 0xF5C9A0), Color(hex: 0x9C6238)],
+                                  accent: Color(hex: 0xE8B48A), glow: .black)
+        case .uncommon: return Foil(colors: [Color(hex: 0xF2F4F8), Color(hex: 0x8D96A8), Color(hex: 0xFFFFFF), Color(hex: 0x9AA3B5)],
+                                    accent: Color(hex: 0xD4DAE6), glow: Color(hex: 0x9AA3B5))
+        case .rare: return gold
+        case .superRare: return Foil(colors: [Color(hex: 0xFFC9B8), Color(hex: 0xB76E79), Color(hex: 0xFFE3D6), Color(hex: 0xC0807A)],
+                                     accent: Color(hex: 0xFFC9B8), glow: Color(hex: 0xFF9E8A))
+        case .mythic: return Foil(colors: [Color(hex: 0xFFE6A3), Color(hex: 0xFF9ED2), Color(hex: 0x9EC5FF), Color(hex: 0xA6FFE0)],
+                                  accent: Color(hex: 0xFFE6A3), glow: Color(hex: 0xC99AFF))
         }
     }
-    private var frameColor: Color {
-        switch kin.morph {
-        case .shadow: return Color(red: 0.35, green: 0.3, blue: 0.5)
-        case .cloud: return Color(red: 0.85, green: 0.88, blue: 0.95)
-        case .starlit: return Theme.Palette.gold
-        case nil: return atlas ? Theme.Palette.gold : Theme.Palette.ink
+
+    static let gold = Foil(colors: [Color(hex: 0xFFE6A3), Color(hex: 0x9B6D24), Color(hex: 0xFFF4CF), Color(hex: 0xB5832F)],
+                           accent: Theme.Palette.gold, glow: Theme.Palette.gold)
+}
+
+/// A slow diagonal shine that drifts across the card, like a holographic trading card.
+struct HoloSheen: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+            let p = (t.date.timeIntervalSinceReferenceDate / 5).truncatingRemainder(dividingBy: 1)
+            GeometryReader { geo in
+                LinearGradient(colors: [.clear, Color(hex: 0xFFE6A3).opacity(0.18), Color(hex: 0xAAC8FF).opacity(0.14), .clear],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: geo.size.width * 0.6)
+                    .rotationEffect(.degrees(20))
+                    .offset(x: (p * 2.2 - 0.8) * geo.size.width)
+                    .blendMode(.screen)
+            }
         }
     }
-    private var glowColor: Color { kin.morph == nil ? .black.opacity(0.4) : frameColor }
-    private var panelColor: Color {
-        switch kin.morph {
-        case .shadow: return Color(red: 0.12, green: 0.11, blue: 0.18)
-        case .starlit: return Theme.Palette.indigo
-        case .cloud: return Color(red: 0.98, green: 0.98, blue: 1.0)
-        case nil: return atlas ? Theme.Palette.indigo : Theme.Palette.cream
+}
+
+/// A gold hairline with a small star in the middle.
+struct OrnamentRule: View {
+    var color: Color = Theme.Palette.gold
+    var body: some View {
+        HStack(spacing: 10) {
+            LinearGradient(colors: [.clear, color], startPoint: .leading, endPoint: .trailing).frame(height: 1)
+            Image(systemName: "sparkle").font(.system(size: 10, weight: .bold)).foregroundStyle(color)
+            LinearGradient(colors: [color, .clear], startPoint: .leading, endPoint: .trailing).frame(height: 1)
         }
+        .frame(maxWidth: 260)
+        .accessibilityHidden(true)
     }
-    private var dark: Bool { kin.morph == .shadow || atlas }
-    private var textPrimary: Color { dark ? Theme.Palette.starlight : Theme.Palette.ink }
-    private var textSecondary: Color { dark ? Theme.Palette.mist : Theme.Palette.ink.opacity(0.62) }
 }
 
 /// The picture area behind the animal: plain, dusky (Shadow), pearly (Cloud) or a night sky (Starlit).
@@ -209,7 +282,7 @@ struct CardSnapshot: Transferable {
                 let renderer = ImageRenderer(content:
                     WanderkinCard(kin: snapshot.kin, balance: snapshot.balance, animated: false)
                         .frame(width: 360).padding(20)
-                        .background(Color(hex: 0xEADFC8)))
+                        .background(Color(hex: 0x0B0D24)))
                 renderer.scale = 3
                 guard let data = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
                 return data

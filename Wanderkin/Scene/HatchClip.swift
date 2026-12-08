@@ -259,7 +259,7 @@ enum HatchClip {
     }
 
     private static func headingFont(_ look: Look, _ size: CGFloat) -> UIFont {
-        UIFont(name: look.atlas ? "Marcellus-Regular" : "Fraunces-SemiBold", size: size) ?? .boldSystemFont(ofSize: size)
+        UIFont(name: look.atlas ? Theme.atlasFont : Theme.frauncesBlack, size: size) ?? .boldSystemFont(ofSize: size)
     }
 
     private static func drawText(_ s: String, font: UIFont, color: UIColor, y: CGFloat, kern: CGFloat = 0) {

@@ -4,6 +4,8 @@ import UIKit
 /// The game's two looks (design doc, "Visual direction"): a warm picture book by day
 /// ("Storybook Dusk") that becomes a star atlas at night ("Night Atlas"), following the real clock.
 /// Body text is Nunito in both; only headings, colours and framing change.
+/// Dec 2026 "Storybook Deluxe" pass: soft chunky Fraunces (SuperSoft, 72pt optical size) for titles
+/// and big numbers, warm-brown secondary text, cream-white cards, and the den sky behind Home.
 struct Theme: Equatable {
     enum Skin { case storybook, atlas }
     var skin: Skin
@@ -24,21 +26,25 @@ struct Theme: Equatable {
         static let sunset = Color(hex: 0xE0663A)
         static let peach = Color(hex: 0xF2B28A)
         static let sage = Color(hex: 0x7E9A6B)
-        static let indigoDeep = Color(hex: 0x0E1030)
+        static let indigoDeep = Color(hex: 0x0B0D24)
         static let indigo = Color(hex: 0x22265A)
         static let gold = Color(hex: 0xE9C46A)
         static let starlight = Color(hex: 0xFFF6DA)
+        /// Pale gold for night titles and numbers.
+        static let goldLight = Color(hex: 0xFFF1C9)
         static let mist = Color(hex: 0xB9B3C9)
     }
 
     /// Behind everything on a screen.
-    var page: Color { isAtlas ? Palette.indigoDeep : Color(hex: 0xEADFC8) }
+    var page: Color { isAtlas ? Palette.indigoDeep : Palette.cream }
     /// Card fill.
-    var card: Color { isAtlas ? Palette.indigo : Palette.cream }
+    var card: Color { isAtlas ? Color(hex: 0x1A1D4A) : Color(hex: 0xFFF9EC) }
+    /// Top of the sky, shown when Home is pulled down past the den picture.
+    var skyTop: Color { isAtlas ? Color(hex: 0x14163C) : Color(hex: 0xF2A27E) }
     /// Main text.
     var text: Color { isAtlas ? Palette.starlight : Palette.ink }
     /// Secondary text.
-    var muted: Color { isAtlas ? Palette.mist : Palette.ink.opacity(0.62) }
+    var muted: Color { isAtlas ? Palette.mist : Color(hex: 0x86664F) }
     /// The one bold accent: sunset orange by day, gold by night.
     var accent: Color { isAtlas ? Palette.gold : Palette.sunset }
     /// Text drawn on top of the accent.
@@ -47,19 +53,35 @@ struct Theme: Equatable {
     var line: Color { isAtlas ? Palette.gold.opacity(0.75) : Palette.ink }
     var lineWidth: CGFloat { isAtlas ? 1 : 2.5 }
     /// Growth and "good" bars.
-    var good: Color { isAtlas ? Palette.mist : Palette.sage }
+    var good: Color { isAtlas ? Palette.gold : Palette.sage }
     /// A softly highlighted tile (selected, or your buddy).
     var highlight: Color { accent.opacity(isAtlas ? 0.18 : 0.16) }
     /// A plain tile inside a card.
-    var tile: Color { isAtlas ? Palette.indigoDeep.opacity(0.55) : Color(hex: 0xEFE4CE) }
+    var tile: Color { isAtlas ? Palette.indigoDeep.opacity(0.55) : Color(hex: 0xF3E8D2) }
 
     // MARK: Type
 
     func heading(_ style: Font.TextStyle) -> Font {
-        let size = Font.baseSize(style) * (isAtlas ? 1.0 : 1.05)
-        return isAtlas ? .custom("Marcellus-Regular", size: size, relativeTo: style)
-                       : .custom("Fraunces-SemiBold", size: size, relativeTo: style)
+        let size = Font.baseSize(style) * (isAtlas ? 1.0 : 1.08)
+        let heavy: Bool = switch style { case .largeTitle, .title, .title2: true; default: false }
+        if isAtlas { return .custom(heavy ? Theme.atlasHeavy : Theme.atlasFont, size: size * 0.92, relativeTo: style) }
+        return .custom(heavy ? Theme.frauncesBlack : Theme.frauncesBold, size: size, relativeTo: style)
     }
+
+    /// Big numbers (today's steps, counts): chunky and soft by day, carved by night.
+    func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        isAtlas ? .custom(Theme.atlasHeavy, size: size * 0.95, relativeTo: style)
+                : .custom(Theme.frauncesBlack, size: size, relativeTo: style)
+    }
+
+    /// PostScript names of the bundled fonts (Resources/Fonts, SIL Open Font License).
+    static let frauncesBlack = "Fraunces72ptSuperSoft-Black"
+    static let frauncesBold = "Fraunces72ptSuperSoft-Bold"
+    /// Night ("Starlit Luxe") capitals.
+    static let atlasFont = "Cinzel-Bold"
+    static let atlasHeavy = "Cinzel-ExtraBold"
+    /// Only for the Wanderkin wordmark: the "wonky" display cut.
+    static let frauncesLogo = "Fraunces144ptSuperSoftWonky-Black"
 
     /// Night headings are carved capitals with wide spacing, like map labels.
     var headingTracking: CGFloat { isAtlas ? 1.6 : 0 }
@@ -73,7 +95,9 @@ extension Color {
 }
 
 extension Font {
-    enum NunitoWeight: String { case regular = "Nunito-Regular", bold = "Nunito-Bold", extraBold = "Nunito-ExtraBold" }
+    enum NunitoWeight: String {
+        case regular = "Nunito-Regular", bold = "Nunito-Bold", extraBold = "Nunito-ExtraBold", black = "Nunito-Black"
+    }
 
     /// Nunito, sized like the matching system text style and scaling with Dynamic Type.
     static func nunito(_ style: TextStyle, _ weight: NunitoWeight = .regular) -> Font {
@@ -114,7 +138,9 @@ struct HeadingText: ViewModifier {
     let style: Font.TextStyle
     func body(content: Content) -> some View {
         content.font(theme.heading(style)).tracking(theme.headingTracking)
-            .textCase(theme.isAtlas && style != .largeTitle ? .uppercase : nil)
+            .textCase(theme.isAtlas ? .uppercase : nil)
+            .foregroundStyle(theme.isAtlas ? AnyShapeStyle(Theme.Palette.goldLight) : AnyShapeStyle(HierarchicalShapeStyle.primary))
+            .shadow(color: theme.isAtlas ? Theme.Palette.gold.opacity(0.35) : .clear, radius: 10)
     }
 }
 
@@ -134,6 +160,7 @@ struct PaperCard: ViewModifier {
                     shape.strokeBorder(theme.line, lineWidth: theme.lineWidth)
                     if theme.isAtlas { shape.inset(by: 4).strokeBorder(theme.line.opacity(0.35), lineWidth: 0.5) }
                 }
+                .shadow(color: theme.isAtlas ? Theme.Palette.gold.opacity(0.12) : .clear, radius: 14)
             }
             .padding(.bottom, theme.isAtlas ? 0 : 4)
     }
@@ -150,7 +177,7 @@ struct InkButtonStyle: ButtonStyle {
         let shape = Capsule()
         let pressed = configuration.isPressed
         return configuration.label
-            .font(theme.isAtlas ? .custom("Marcellus-Regular", size: compact ? 14 : 16, relativeTo: .headline)
+            .font(theme.isAtlas ? .custom(Theme.atlasFont, size: compact ? 14 : 16, relativeTo: .headline)
                                 : .nunito(compact ? .subheadline : .headline, .extraBold))
             .tracking(theme.isAtlas ? 1.4 : 0)
             .textCase(theme.isAtlas ? .uppercase : nil)
@@ -190,16 +217,25 @@ struct ThemedBar: View {
     @Environment(\.theme) private var theme
     var value: Double
     var color: Color? = nil
+    var height: CGFloat = 12
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(theme.tile)
-                Capsule().fill(color ?? theme.accent)
-                    .frame(width: max(0, min(1, value)) * geo.size.width)
-                Capsule().strokeBorder(theme.line.opacity(theme.isAtlas ? 0.6 : 0.85), lineWidth: theme.isAtlas ? 0.75 : 1.5)
+                Capsule().fill(theme.isAtlas
+                               ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xC99A3E), Color(hex: 0xFFE6A3)], startPoint: .leading, endPoint: .trailing))
+                               : AnyShapeStyle(color ?? theme.accent))
+                    .overlay(alignment: .top) {
+                        // A thin light edge along the top, like the rim highlight on the creatures.
+                        if !theme.isAtlas { Capsule().fill(.white.opacity(0.35)).frame(height: 3).padding(.horizontal, 4).padding(.top, 2) }
+                    }
+                    .frame(width: max(height, max(0, min(1, value)) * geo.size.width))
+                    .opacity(value <= 0 ? 0 : 1)
+                    .shadow(color: theme.isAtlas ? (color ?? theme.accent).opacity(0.8) : .clear, radius: 4)
+                Capsule().strokeBorder(theme.line.opacity(theme.isAtlas ? 0.6 : 1), lineWidth: theme.isAtlas ? 0.75 : 2)
             }
         }
-        .frame(height: 10)
+        .frame(height: height)
     }
 }
 
@@ -226,7 +262,7 @@ struct ThemedPage: ViewModifier {
 enum ThemeChrome {
     static func apply(_ theme: Theme) {
         let titleFont = { (size: CGFloat) -> UIFont in
-            UIFont(name: theme.isAtlas ? "Marcellus-Regular" : "Fraunces-SemiBold", size: size) ?? .boldSystemFont(ofSize: size)
+            UIFont(name: theme.isAtlas ? Theme.atlasFont : Theme.frauncesBlack, size: size) ?? .boldSystemFont(ofSize: size)
         }
         let text = UIColor(theme.text)
         let nav = UINavigationBarAppearance()

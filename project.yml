@@ -62,13 +62,19 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.cyberameen.wanderkin
             CFBundleURLSchemes: [wanderkin]
-        # Fraunces (day headings), Marcellus (night headings), Nunito (body). All SIL Open Font License.
+        # Fraunces SuperSoft (day headings and big numbers), Cinzel (night headings; Marcellus kept for old builds), Nunito (body). All SIL Open Font License.
         UIAppFonts:
           - Fonts/Fraunces-SemiBold.ttf
+          - Fonts/Fraunces-SoftBlack.ttf
+          - Fonts/Fraunces-SoftBold.ttf
+          - Fonts/Fraunces-SoftBlackWonky.ttf
           - Fonts/Marcellus-Regular.ttf
+          - Fonts/Cinzel-Bold.ttf
+          - Fonts/Cinzel-ExtraBold.ttf
           - Fonts/Nunito-Regular.ttf
           - Fonts/Nunito-Bold.ttf
           - Fonts/Nunito-ExtraBold.ttf
+          - Fonts/Nunito-Black.ttf
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSMotionUsageDescription: Wanderkin counts your steps to hatch eggs and grow your Wanderkin.

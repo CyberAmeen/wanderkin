@@ -15,31 +15,23 @@ struct HomeView: View {
 
     private var balance: GameBalance { store.engine.balance }
 
+    /// A display-only daily goal for the step ring (not a game rule).
+    private let dailyGoal = 10_000
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    ForEach(store.activeEvents) { event in eventCard(event) }
-                    buddyCard
-                    stepsCard
-                    if !store.state.eggs.isEmpty { eggsCard }
-                    if store.state.kin.count > 0 { collectionCard }
-                    if showDev { devCard }
-                }
-                .padding()
-            }
-            .themedPage()
-            .navigationTitle("Wanderkin")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Friends", systemImage: "person.2.fill") { showFriends = true }
-                        Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
-                        Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
-                        Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                VStack(spacing: 0) {
+                    header
+                    sheet
                 }
             }
+            .scrollIndicators(.hidden)
+            .background(alignment: .top) {
+                VStack(spacing: 0) { theme.skyTop.frame(height: 360); theme.page }.ignoresSafeArea()
+            }
+            .foregroundStyle(theme.text)
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showRigLab) { RigLabView() }
             .sheet(isPresented: $showPair) { PairView() }
             .sheet(isPresented: $showElder) { ElderView() }
@@ -49,37 +41,123 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Cards
+    // MARK: Header (the den, with your buddy standing in it)
 
-    @ViewBuilder private var buddyCard: some View {
-        if let buddy = store.state.buddy {
-            VStack(spacing: 6) {
-                CreatureView(kin: buddy, animation: .walk, strolls: true, widthShare: 0.62, groundShare: 0.3)
-                    .id(buddy.id)
-                    .frame(height: 230)
-                HStack(spacing: 8) {
-                    Text(buddy.name ?? CreatureLibrary.displayName(for: buddy.species)).heading(.title2)
-                    if buddy.isFirstKin {
-                        Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.tint)
-                    }
+    private var header: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Wordmark(size: 32)
+                Spacer(minLength: 4)
+                StickerChip(text: (store.state.wallet ?? 0).formatted(), systemImage: "shoeprints.fill")
+                    .accessibilityLabel("\((store.state.wallet ?? 0).formatted()) steps to spend")
+                Menu {
+                    Button("Friends", systemImage: "person.2.fill") { showFriends = true }
+                    Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
+                    Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
+                    Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
+                } label: {
+                    RoundIcon(systemName: "ellipsis")
                 }
-                Text("\(buddy.stage(balance).title) \(CreatureLibrary.title(for: buddy)) · walking buddy")
-                    .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
-                MorphTags(kin: buddy)
-                growthBar(buddy)
+                .accessibilityLabel("More")
             }
-            .padding().paperCard()
-        } else if let egg = store.state.eggs.first {
-            VStack(spacing: 10) {
-                EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75)
-                    .frame(height: 220)
-                Text(egg.progress >= 0.75 ? "It's moving!" : "Your egg is waiting for steps")
-                    .heading(.title3)
-                Text("\(egg.stepsLeft.formatted()) steps to hatch").foregroundStyle(theme.muted)
-            }
-            .frame(maxWidth: .infinity)
-            .padding().paperCard()
+            .padding(.horizontal, 18)
+            .padding(.top, 6)
+
+            Spacer(minLength: 0)
+            stage
         }
+        .frame(height: 380)
+        .frame(maxWidth: .infinity)
+        .background { DenBackdrop().ignoresSafeArea(edges: .top) }
+    }
+
+    /// Who stands on the hill: your buddy, or your first egg before anything has hatched.
+    @ViewBuilder private var stage: some View {
+        if let buddy = store.state.buddy {
+            VStack(spacing: 0) {
+                Nameplate(text: buddy.name ?? CreatureLibrary.displayName(for: buddy.species),
+                          detail: "\(buddy.stage(balance).title) \(CreatureLibrary.title(for: buddy))",
+                          star: buddy.isFirstKin)
+                Button { cardKin = buddy } label: {
+                    CreatureView(kin: buddy, animation: .walk, strolls: true, widthShare: 0.5, groundShare: 0.16)
+                        .id(buddy.id)
+                        .frame(height: 230)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open \(buddy.name ?? CreatureLibrary.displayName(for: buddy.species))'s card")
+            }
+            .padding(.bottom, 14)
+        } else if let egg = store.state.eggs.first {
+            VStack(spacing: 8) {
+                Nameplate(text: egg.progress >= 0.75 ? "It's moving!" : "Your egg",
+                          detail: "\(egg.stepsLeft.formatted()) steps to hatch", star: false)
+                EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75)
+                    .frame(height: 190)
+            }
+            .padding(.bottom, 40)
+        }
+    }
+
+    // MARK: The page under the den
+
+    private var sheet: some View {
+        VStack(spacing: 16) {
+            stepsRow
+            if let buddy = store.state.buddy { buddyCard(buddy) }
+            ForEach(store.activeEvents) { event in eventCard(event) }
+            if !store.state.eggs.isEmpty { eggsCard }
+            if store.state.kin.count > 0 { collectionCard }
+            if showDev { devCard }
+        }
+        .frame(maxWidth: 640)
+        .padding(.horizontal, 18)
+        .padding(.top, 22)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity)
+        .background {
+            ZStack {
+                SheetTop().fill(theme.page)
+                if theme.isAtlas {
+                    SheetTop().stroke(theme.line.opacity(0.6), lineWidth: 1)
+                } else {
+                    SheetTop().stroke(theme.line, lineWidth: 3)
+                }
+            }
+        }
+        .padding(.top, -30)
+    }
+
+    private var stepsRow: some View {
+        HStack(spacing: 16) {
+            StepRing(value: Double(store.stepsToday) / Double(dailyGoal))
+            VStack(alignment: .leading, spacing: 0) {
+                SectionLabel(text: "Today")
+                Text(store.stepsToday.formatted())
+                    .font(theme.number(46))
+                    .foregroundStyle(theme.isAtlas ? Theme.Palette.goldLight : theme.text)
+                    .shadow(color: theme.isAtlas ? Theme.Palette.gold.opacity(0.4) : .clear, radius: 14)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .contentTransition(.numericText())
+                Text("steps of \(dailyGoal.formatted())").font(.nunito(.subheadline, .extraBold)).foregroundStyle(theme.muted)
+                if let problem = store.stepProblem {
+                    Text(problem).font(.nunito(.footnote, .bold)).foregroundStyle(Color(hex: 0xD2453A))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .animation(.spring(response: 0.4), value: store.stepsToday)
+    }
+
+    private func buddyCard(_ buddy: Wanderkin) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                SectionLabel(text: "Walking buddy")
+                Spacer()
+                MorphTags(kin: buddy)
+            }
+            growthBar(buddy)
+        }
+        .padding().paperCard()
     }
 
     private func eventCard(_ event: LiveConfig.Event) -> some View {
@@ -96,26 +174,14 @@ struct HomeView: View {
         .padding().paperCard()
     }
 
-    private var stepsCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Today").font(.nunito(.subheadline)).foregroundStyle(theme.muted)
-            Text("\(store.stepsToday.formatted()) steps").font(.nunito(.largeTitle, .extraBold))
-            if let problem = store.stepProblem {
-                Text(problem).font(.nunito(.footnote)).foregroundStyle(.red)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding().paperCard()
-    }
-
     private var eggsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Eggs").font(.nunito(.headline, .bold))
+            Text("Eggs").heading(.title3)
             ForEach(store.state.eggs) { egg in
                 HStack(spacing: 14) {
                     EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75).frame(width: 64)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(eggTitle(egg)).font(.nunito(.subheadline, .bold))
+                        Text(eggTitle(egg)).font(.nunito(.headline, .black))
                         ThemedBar(value: egg.progress)
                         Text("\(egg.steps.formatted()) / \(egg.stepsRequired.formatted()) steps")
                             .font(.nunito(.caption)).foregroundStyle(theme.muted)
@@ -132,7 +198,7 @@ struct HomeView: View {
     private var collectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your Wanderkin").font(.nunito(.headline, .bold))
+                Text("Your Wanderkin").heading(.title3)
                 Spacer()
                 if !store.engine.elderCandidates(store.state).isEmpty {
                     Button("Elder", systemImage: "crown") { showElder = true }
@@ -237,7 +303,6 @@ struct HomeView: View {
                 Text("Fully grown").font(.nunito(.caption)).foregroundStyle(theme.muted)
             }
         }
-        .padding(.horizontal)
     }
 }
 
