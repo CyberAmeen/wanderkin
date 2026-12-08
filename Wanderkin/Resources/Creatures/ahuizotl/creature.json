@@ -1,0 +1,44 @@
+{
+ "name": "ahuizotl",
+ "displayName": "Ahuizotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 97,
+ "pivots": {
+  "body": [
+   499,
+   751
+  ],
+  "ears": [
+   720,
+   410
+  ],
+  "far_back_leg": [
+   410,
+   751
+  ],
+  "far_front_leg": [
+   735,
+   751
+  ],
+  "head": [
+   670,
+   670
+  ],
+  "near_back_leg": [
+   255,
+   751
+  ],
+  "near_front_leg": [
+   595,
+   751
+  ],
+  "tail": [
+   285,
+   615
+  ]
+ },
+ "tuning": {
+  "happy:tail.angle": 1.5
+ }
+}

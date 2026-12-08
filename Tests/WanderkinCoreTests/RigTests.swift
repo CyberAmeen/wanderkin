@@ -148,4 +148,10 @@ final class RigTests: XCTestCase {
         XCTAssertEqual(p[.nearFrontLeg].angle, 10, accuracy: 1e-6)
         XCTAssertEqual(p[.nearBackLeg].angle, -20, accuracy: 1e-6)
     }
+
+    func testPerAnimationTuning() throws {
+        let animator = Animator(rig: try loadRig(), metrics: ["amp:tail.angle": 0.5, "amp:happy:tail.angle": 1.5])
+        XCTAssertEqual(animator.metrics(for: .happy)["amp:tail.angle"], 1.5)
+        XCTAssertEqual(animator.metrics(for: .walk)["amp:tail.angle"], 0.5)
+    }
 }

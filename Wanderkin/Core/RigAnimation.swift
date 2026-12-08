@@ -152,7 +152,7 @@ public final class Animator {
             onAutoChange?(next)
             return pose(at: time)
         }
-        var p = withRest(clip.pose(at: t, metrics: metrics))
+        var p = withRest(clip.pose(at: t, metrics: metrics(for: current)))
         if clip.blendIn > 0, t < clip.blendIn {
             let f = t / clip.blendIn
             p = Pose.lerp(fromPose, p, f * f * (3 - 2 * f)) // smoothstep
@@ -162,4 +162,12 @@ public final class Animator {
     }
 
     public var activeEffects: [String] { rig.clip(current)?.effects ?? [] }
+
+    /// Per-animal tuning can target one animation: "happy:tail.angle" overrides "tail.angle" during happy.
+    public func metrics(for clip: AnimationName) -> [String: Double] {
+        let prefix = "amp:\(clip.rawValue):"
+        var m = metrics
+        for (k, v) in metrics where k.hasPrefix(prefix) { m["amp:" + k.dropFirst(prefix.count)] = v }
+        return m
+    }
 }

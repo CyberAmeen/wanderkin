@@ -327,6 +327,15 @@
    ]
   },
   {
+   "id": "ahuizotl",
+   "name": "Ahuizotl",
+   "type": "cryptid",
+   "recipe": [
+    "bearcoon",
+    "racotter"
+   ]
+  },
+  {
    "id": "nessie",
    "name": "Nessie",
    "type": "cryptid",
