@@ -46,7 +46,7 @@ final class GameEngineTests: XCTestCase {
     func testEggNeedsAllItsSteps() {
         var state = GameState(createdAt: date(8, 9))
         engine.pickStarter(pattern: 0, state: &state, now: date(8, 9))
-        _ = engine.addSteps(1_499, through: date(8, 10), state: &state, rng: &rng)
+        _ = engine.addSteps(engine.balance.starterEggSteps - 1, through: date(8, 10), state: &state, rng: &rng)
         XCTAssertEqual(state.eggs.first?.stepsLeft, 1)
         XCTAssertTrue(state.kin.isEmpty)
         _ = engine.addSteps(1, through: date(8, 11), state: &state, rng: &rng)

@@ -15,7 +15,7 @@ struct CardView: View {
             ScrollView {
                 if let kin {
                     VStack(spacing: 18) {
-                        WanderkinCard(kin: kin, balance: store.engine.balance, animated: true)
+                        WanderkinCard(kin: kin, balance: store.engine.balance, animated: true, stamps: store.state.stamps ?? [])
                         HStack(spacing: 12) {
                             if store.awayKin.contains(kin.id) {
                                 Label("Out exploring", systemImage: "map").foregroundStyle(theme.muted)
@@ -49,6 +49,7 @@ struct WanderkinCard: View {
     let kin: Wanderkin
     let balance: GameBalance
     var animated = true
+    var stamps: [String] = []
 
     private var info: SpeciesInfo? { CreatureLibrary.catalog.info(kin.species) }
     private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
@@ -80,7 +81,7 @@ struct WanderkinCard: View {
                 }
                 Text("\(kin.stage(balance).title) \(CreatureLibrary.title(for: kin))")
                     .font(.nunito(.subheadline)).foregroundStyle(textSecondary)
-                MorphTags(kin: kin)
+                MorphTags(kin: kin, stamps: stamps)
                 Divider().overlay(textSecondary.opacity(0.4))
                 if let parents = kin.parentSpecies, parents.count == 2 {
                     stat("Parents", "\(CreatureLibrary.displayName(for: parents[0])) + \(CreatureLibrary.displayName(for: parents[1]))")
