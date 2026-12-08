@@ -44,9 +44,17 @@ struct AlphaMask {
         guard let cg = image.cgImage else { return nil }
         width = size; height = size
         var data = [UInt8](repeating: 0, count: size * size)
-        guard let ctx = CGContext(data: &data, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size,
-                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return nil }
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: size, height: size))
+        let drawn: Bool = data.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: size, height: size, bitsPerComponent: 8,
+                                      bytesPerRow: size, space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            // CoreGraphics' origin is bottom-left; flip so row 0 is the top of the image.
+            ctx.translateBy(x: 0, y: CGFloat(size))
+            ctx.scaleBy(x: 1, y: -1)
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: size, height: size))
+            return true
+        }
+        guard drawn else { return nil }
         alpha = data
         var minX = size, minY = size, maxX = 0, maxY = 0
         for y in 0..<size { for x in 0..<size where data[y * size + x] > 200 {
