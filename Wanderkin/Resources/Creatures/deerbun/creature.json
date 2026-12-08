@@ -1,0 +1,41 @@
+{
+ "name": "deerbun",
+ "displayName": "Deerbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 124,
+ "pivots": {
+  "body": [
+   398,
+   800
+  ],
+  "ears": [
+   680,
+   425
+  ],
+  "far_back_leg": [
+   330,
+   800
+  ],
+  "far_front_leg": [
+   590,
+   800
+  ],
+  "head": [
+   650,
+   600
+  ],
+  "near_back_leg": [
+   215,
+   800
+  ],
+  "near_front_leg": [
+   455,
+   800
+  ],
+  "tail": [
+   215,
+   630
+  ]
+ }
+}
