@@ -1,0 +1,41 @@
+{
+ "name": "squirbit",
+ "displayName": "Squirbit",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 86,
+ "pivots": {
+  "body": [
+   519,
+   760
+  ],
+  "ears": [
+   720,
+   450
+  ],
+  "far_back_leg": [
+   448,
+   760
+  ],
+  "far_front_leg": [
+   697,
+   760
+  ],
+  "head": [
+   660,
+   630
+  ],
+  "near_back_leg": [
+   315,
+   760
+  ],
+  "near_front_leg": [
+   617,
+   760
+  ],
+  "tail": [
+   330,
+   580
+  ]
+ }
+}

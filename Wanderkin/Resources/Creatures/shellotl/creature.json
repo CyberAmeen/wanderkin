@@ -1,0 +1,41 @@
+{
+ "name": "shellotl",
+ "displayName": "Shellotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 39,
+ "pivots": {
+  "body": [
+   531,
+   679
+  ],
+  "ears": [
+   700,
+   560
+  ],
+  "far_back_leg": [
+   459,
+   679
+  ],
+  "far_front_leg": [
+   739,
+   679
+  ],
+  "head": [
+   700,
+   630
+  ],
+  "near_back_leg": [
+   335,
+   679
+  ],
+  "near_front_leg": [
+   591,
+   679
+  ],
+  "tail": [
+   350,
+   580
+  ]
+ }
+}

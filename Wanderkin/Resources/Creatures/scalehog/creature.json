@@ -1,0 +1,41 @@
+{
+ "name": "scalehog",
+ "displayName": "Scalehog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 93,
+ "pivots": {
+  "body": [
+   481,
+   742
+  ],
+  "ears": [
+   630,
+   560
+  ],
+  "far_back_leg": [
+   392,
+   742
+  ],
+  "far_front_leg": [
+   712,
+   742
+  ],
+  "head": [
+   660,
+   690
+  ],
+  "near_back_leg": [
+   267,
+   742
+  ],
+  "near_front_leg": [
+   552,
+   742
+  ],
+  "tail": [
+   200,
+   650
+  ]
+ }
+}

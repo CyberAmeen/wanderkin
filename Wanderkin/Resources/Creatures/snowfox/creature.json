@@ -1,0 +1,41 @@
+{
+ "name": "snowfox",
+ "displayName": "Snowfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 124,
+ "pivots": {
+  "body": [
+   520,
+   691
+  ],
+  "ears": [
+   750,
+   400
+  ],
+  "far_back_leg": [
+   432,
+   691
+  ],
+  "far_front_leg": [
+   685,
+   691
+  ],
+  "head": [
+   690,
+   555
+  ],
+  "near_back_leg": [
+   351,
+   691
+  ],
+  "near_front_leg": [
+   613,
+   691
+  ],
+  "tail": [
+   355,
+   560
+  ]
+ }
+}

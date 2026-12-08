@@ -1,0 +1,41 @@
+{
+ "name": "bearcoon",
+ "displayName": "Bearcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   519,
+   674
+  ],
+  "ears": [
+   750,
+   450
+  ],
+  "far_back_leg": [
+   452,
+   674
+  ],
+  "far_front_leg": [
+   704,
+   674
+  ],
+  "head": [
+   660,
+   600
+  ],
+  "near_back_leg": [
+   343,
+   674
+  ],
+  "near_front_leg": [
+   577,
+   674
+  ],
+  "tail": [
+   335,
+   560
+  ]
+ }
+}

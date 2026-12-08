@@ -1,0 +1,41 @@
+{
+ "name": "eaglepard",
+ "displayName": "Eaglepard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 126,
+ "pivots": {
+  "body": [
+   527,
+   689
+  ],
+  "ears": [
+   660,
+   395
+  ],
+  "far_back_leg": [
+   440,
+   689
+  ],
+  "far_front_leg": [
+   721,
+   689
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   322,
+   689
+  ],
+  "near_front_leg": [
+   624,
+   689
+  ],
+  "tail": [
+   330,
+   580
+  ]
+ }
+}

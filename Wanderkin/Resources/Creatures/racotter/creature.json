@@ -1,0 +1,41 @@
+{
+ "name": "racotter",
+ "displayName": "Racotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 51,
+ "pivots": {
+  "body": [
+   519,
+   682
+  ],
+  "ears": [
+   760,
+   462
+  ],
+  "far_back_leg": [
+   439,
+   682
+  ],
+  "far_front_leg": [
+   731,
+   682
+  ],
+  "head": [
+   680,
+   600
+  ],
+  "near_back_leg": [
+   296,
+   682
+  ],
+  "near_front_leg": [
+   610,
+   682
+  ],
+  "tail": [
+   310,
+   600
+  ]
+ }
+}

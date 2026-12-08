@@ -1,0 +1,41 @@
+{
+ "name": "pangolin",
+ "displayName": "Pangolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   523,
+   690
+  ],
+  "ears": [
+   692,
+   525
+  ],
+  "far_back_leg": [
+   462,
+   690
+  ],
+  "far_front_leg": [
+   705,
+   690
+  ],
+  "head": [
+   660,
+   585
+  ],
+  "near_back_leg": [
+   346,
+   690
+  ],
+  "near_front_leg": [
+   578,
+   690
+  ],
+  "tail": [
+   345,
+   580
+  ]
+ }
+}

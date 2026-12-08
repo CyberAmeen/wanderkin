@@ -1,0 +1,41 @@
+{
+ "name": "hedgebun",
+ "displayName": "Hedgebun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 112,
+ "pivots": {
+  "body": [
+   441,
+   800
+  ],
+  "ears": [
+   650,
+   410
+  ],
+  "far_back_leg": [
+   350,
+   800
+  ],
+  "far_front_leg": [
+   655,
+   800
+  ],
+  "head": [
+   650,
+   600
+  ],
+  "near_back_leg": [
+   230,
+   800
+  ],
+  "near_front_leg": [
+   530,
+   800
+  ],
+  "tail": [
+   215,
+   650
+  ]
+ }
+}

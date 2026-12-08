@@ -1,0 +1,41 @@
+{
+ "name": "batlotl",
+ "displayName": "Batlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 61,
+ "pivots": {
+  "body": [
+   544,
+   686
+  ],
+  "ears": [
+   760,
+   550
+  ],
+  "far_back_leg": [
+   486,
+   686
+  ],
+  "far_front_leg": [
+   727,
+   686
+  ],
+  "head": [
+   690,
+   630
+  ],
+  "near_back_leg": [
+   368,
+   686
+  ],
+  "near_front_leg": [
+   595,
+   686
+  ],
+  "tail": [
+   385,
+   600
+  ]
+ }
+}

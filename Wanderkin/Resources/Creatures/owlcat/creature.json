@@ -1,0 +1,41 @@
+{
+ "name": "owlcat",
+ "displayName": "Owlcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 143,
+ "pivots": {
+  "body": [
+   513,
+   708
+  ],
+  "ears": [
+   760,
+   380
+  ],
+  "far_back_leg": [
+   427,
+   708
+  ],
+  "far_front_leg": [
+   709,
+   708
+  ],
+  "head": [
+   690,
+   585
+  ],
+  "near_back_leg": [
+   299,
+   708
+  ],
+  "near_front_leg": [
+   617,
+   708
+  ],
+  "tail": [
+   318,
+   560
+  ]
+ }
+}

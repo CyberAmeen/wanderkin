@@ -1,0 +1,41 @@
+{
+ "name": "flyingsquirrel",
+ "displayName": "Flying Squirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 54,
+ "pivots": {
+  "body": [
+   552,
+   662
+  ],
+  "ears": [
+   740,
+   475
+  ],
+  "far_back_leg": [
+   478,
+   662
+  ],
+  "far_front_leg": [
+   733,
+   662
+  ],
+  "head": [
+   680,
+   590
+  ],
+  "near_back_leg": [
+   371,
+   662
+  ],
+  "near_front_leg": [
+   627,
+   662
+  ],
+  "tail": [
+   315,
+   540
+  ]
+ }
+}

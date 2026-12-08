@@ -50,6 +50,7 @@ def main():
     if os.path.exists(old):  # keep hand-set tuning across re-imports
         prev = json.load(open(old))
         if prev.get('tuning'): spec['tuning'] = prev['tuning']
+        if len(sys.argv) <= 2 and prev.get('displayName'): spec['displayName'] = prev['displayName']
     json.dump(spec, open(f'{root}/creature.json', 'w'), indent=1)
     print(name, rig['id'], 'legLength', spec['legLength'], 'body pivot', pv['body'])
 

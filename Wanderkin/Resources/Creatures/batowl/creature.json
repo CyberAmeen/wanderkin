@@ -1,0 +1,41 @@
+{
+ "name": "batowl",
+ "displayName": "Batowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 105,
+ "pivots": {
+  "body": [
+   522,
+   845
+  ],
+  "crest": [
+   640,
+   400
+  ],
+  "far_leg": [
+   455,
+   845
+  ],
+  "far_wing": [
+   560,
+   560
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_leg": [
+   590,
+   845
+  ],
+  "near_wing": [
+   580,
+   540
+  ],
+  "tail": [
+   400,
+   800
+  ]
+ }
+}

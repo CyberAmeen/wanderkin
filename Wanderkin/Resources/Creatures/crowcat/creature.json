@@ -1,0 +1,41 @@
+{
+ "name": "crowcat",
+ "displayName": "Crowcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 127,
+ "pivots": {
+  "body": [
+   498,
+   714
+  ],
+  "ears": [
+   740,
+   445
+  ],
+  "far_back_leg": [
+   403,
+   714
+  ],
+  "far_front_leg": [
+   697,
+   714
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   286,
+   714
+  ],
+  "near_front_leg": [
+   605,
+   714
+  ],
+  "tail": [
+   400,
+   560
+  ]
+ }
+}

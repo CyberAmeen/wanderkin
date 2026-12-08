@@ -22,6 +22,11 @@ enum CreatureLibrary {
         return names.filter { !$0.hasPrefix(".") }.sorted()
     }
 
+    /// The name shown in the UI ("Ember Fox"), falling back to the folder name.
+    static func displayName(for name: String) -> String {
+        (try? loadSpec(name).displayName) ?? name.capitalized
+    }
+
     static func loadRig(_ id: String) throws -> RigDefinition {
         try decode(RigDefinition.self, resource: id, subdirectory: "Rigs")
     }

@@ -1,0 +1,41 @@
+{
+ "name": "snowleopard",
+ "displayName": "Snowleopard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 95,
+ "pivots": {
+  "body": [
+   518,
+   706
+  ],
+  "ears": [
+   670,
+   385
+  ],
+  "far_back_leg": [
+   427,
+   706
+  ],
+  "far_front_leg": [
+   700,
+   706
+  ],
+  "head": [
+   680,
+   540
+  ],
+  "near_back_leg": [
+   325,
+   706
+  ],
+  "near_front_leg": [
+   620,
+   706
+  ],
+  "tail": [
+   318,
+   590
+  ]
+ }
+}

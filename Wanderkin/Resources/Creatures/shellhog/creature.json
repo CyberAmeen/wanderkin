@@ -1,0 +1,41 @@
+{
+ "name": "shellhog",
+ "displayName": "Shellhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 91,
+ "pivots": {
+  "body": [
+   468,
+   700
+  ],
+  "ears": [
+   650,
+   540
+  ],
+  "far_back_leg": [
+   380,
+   700
+  ],
+  "far_front_leg": [
+   680,
+   700
+  ],
+  "head": [
+   660,
+   650
+  ],
+  "near_back_leg": [
+   260,
+   700
+  ],
+  "near_front_leg": [
+   550,
+   700
+  ],
+  "tail": [
+   150,
+   600
+  ]
+ }
+}

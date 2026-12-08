@@ -1,0 +1,41 @@
+{
+ "name": "eaglecrow",
+ "displayName": "Eaglecrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 145,
+ "pivots": {
+  "body": [
+   555,
+   805
+  ],
+  "crest": [
+   580,
+   320
+  ],
+  "far_leg": [
+   480,
+   805
+  ],
+  "far_wing": [
+   560,
+   520
+  ],
+  "head": [
+   660,
+   520
+  ],
+  "near_leg": [
+   630,
+   805
+  ],
+  "near_wing": [
+   600,
+   490
+  ],
+  "tail": [
+   400,
+   800
+  ]
+ }
+}

@@ -26,7 +26,7 @@ struct ContentView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(creatures, id: \.self) { name in
-                            Button(name.capitalized) { selected = name }
+                            Button(CreatureLibrary.displayName(for: name)) { selected = name }
                                 .font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
