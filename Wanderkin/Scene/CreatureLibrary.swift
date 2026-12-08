@@ -62,7 +62,20 @@ enum CreatureLibrary {
         return UIImage(contentsOfFile: url.path)
     }
 
-    static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil) throws -> [Part: SKTexture] {
+    /// Shrink an image so its longest side is at most `maxPixels` (saves memory when many animals share a scene).
+    static func downscaled(_ image: UIImage, maxPixels: CGFloat?) -> UIImage {
+        guard let maxPixels, let cg = image.cgImage, CGFloat(max(cg.width, cg.height)) > maxPixels else { return image }
+        let scale = maxPixels / CGFloat(max(cg.width, cg.height))
+        let size = CGSize(width: CGFloat(cg.width) * scale, height: CGFloat(cg.height) * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
+    static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil,
+                         maxPixels: CGFloat? = nil) throws -> [Part: SKTexture] {
         var result: [Part: SKTexture] = [:]
         for part in rig.drawOrder {
             guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
@@ -71,7 +84,7 @@ enum CreatureLibrary {
                 if rig.isOptional(part) { continue }
                 throw CreatureLoadError.missingPart("\(spec.name)/\(part.rawValue).png")
             }
-            let texture = SKTexture(image: MorphLook.recolor(image, morph: morph))
+            let texture = SKTexture(image: MorphLook.recolor(downscaled(image, maxPixels: maxPixels), morph: morph))
             texture.filteringMode = .linear
             result[part] = texture
         }

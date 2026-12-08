@@ -8,7 +8,11 @@ struct RootView: View {
     var body: some View {
         Group {
             if store.state.hasPickedStarter {
-                HomeView()
+                TabView {
+                    HomeView().tabItem { Label("Home", systemImage: "house.fill") }
+                    DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
+                }
+                .tint(.orange)
             } else {
                 NestView()
             }

@@ -124,6 +124,10 @@ public struct GameState: Codable, Equatable {
     public var hasPickedStarter = false
     /// Steps walked with each species as your buddy (raises that species' morph odds).
     public var stepsWithSpecies: [String: Int]?
+    /// Steps available to spend in the den shop (every walked step lands here once).
+    public var wallet: Int?
+    /// Decor standing in the den.
+    public var decor: [PlacedDecor]?
     public var giftEggGranted = false
 
     public init(createdAt: Date) { self.createdAt = createdAt }

@@ -33,6 +33,7 @@ public struct GameEngine {
         let n = min(max(0, steps), balance.maxStepsPerSync)
         if let last = state.stepsCountedThrough, time > last { state.stepsCountedThrough = time }
         state.totalSteps += n
+        state.wallet = (state.wallet ?? 0) + n
 
         for i in state.eggs.indices {
             if case let (a, b)? = state.eggs[i].parents, let buddy = state.buddyID, buddy == a || buddy == b {

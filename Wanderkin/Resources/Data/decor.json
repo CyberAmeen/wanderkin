@@ -1,0 +1,15 @@
+{
+ "comment": "Den decor sold for steps. PLACEHOLDER prices; art goes in Den/decor_<id>.png.",
+ "items": [
+  {"id": "flower_patch", "name": "Flower patch", "price": 500},
+  {"id": "rock", "name": "Mossy rock", "price": 500},
+  {"id": "mushroom_ring", "name": "Mushroom ring", "price": 1000},
+  {"id": "bush", "name": "Berry bush", "price": 1000},
+  {"id": "food_bowl", "name": "Food bowl", "price": 1500},
+  {"id": "bed_cushion", "name": "Nap cushion", "price": 2000},
+  {"id": "lantern", "name": "Lantern", "price": 2500},
+  {"id": "bench", "name": "Bench", "price": 3000},
+  {"id": "small_tree", "name": "Little tree", "price": 4000},
+  {"id": "pond", "name": "Pond", "price": 6000}
+ ]
+}

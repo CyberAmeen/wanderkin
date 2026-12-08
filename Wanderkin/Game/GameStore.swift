@@ -64,6 +64,25 @@ final class GameStore {
 
     var busyParents: Set<UUID> { engine.busyParents(state) }
 
+    static let decorCatalog: DecorCatalog = {
+        guard let url = Bundle.main.url(forResource: "decor", withExtension: "json", subdirectory: "Data"),
+              let c = try? DecorCatalog.load(from: url) else { return DecorCatalog(items: []) }
+        return c
+    }()
+
+    /// Buy decor with walked steps; returns a message if it can't.
+    func buyDecor(_ itemID: String) -> String? {
+        let result = engine.buy(itemID, catalog: Self.decorCatalog, state: &state,
+                                x: .random(in: 0.1...0.9), depth: [0.0, 0.45, 0.9].randomElement()!)
+        switch result {
+        case .success:
+            save()
+            return nil
+        case .failure(.notEnoughSteps(let missing)): return "Walk \(missing.formatted()) more steps first."
+        case .failure(.unknownItem): return "That item isn't in the shop."
+        }
+    }
+
     func devGive(_ species: String, morph: Morph? = nil) {
         engine.devGive(species, morph: morph, state: &state, now: Date())
         save()

@@ -1,0 +1,241 @@
+import SpriteKit
+import UIKit
+
+/// The den: a little garden where all your Wanderkin wander, play and nap.
+/// The sky follows the real time of day, and everyone sleeps at night.
+final class DenScene: SKScene {
+    private struct Resident {
+        let kinID: UUID
+        let node: CreatureNode
+        var depth: CGFloat
+        var targetX: CGFloat?
+        var nextDecision: TimeInterval = 0
+    }
+
+    private var residents: [Resident] = []
+    private var decorNodes: [UUID: SKNode] = [:]
+    private let skyNode = SKSpriteNode()
+    private let celestial = SKShapeNode(circleOfRadius: 34)
+    private let starsNode = SKNode()
+    private let groundNode = SKNode()
+    private var timeOfDay: TimeOfDay = .day
+    private var lastTime: TimeInterval = 0
+    private var currentTime: TimeInterval = 0
+    /// Most animals shown at once (each one is 9 textures).
+    static let maxResidents = 8
+
+    override init(size: CGSize) {
+        super.init(size: size)
+        scaleMode = .resizeFill
+        anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        skyNode.zPosition = -100
+        celestial.zPosition = -90
+        celestial.strokeColor = .clear
+        starsNode.zPosition = -95
+        groundNode.zPosition = -50
+        [skyNode, starsNode, celestial, groundNode].forEach(addChild)
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func didMove(to view: SKView) {
+        setTime(TimeOfDay.at(Date()))
+        drawGround()
+    }
+
+    // MARK: Layout
+
+    private var groundY: CGFloat { -size.height * 0.12 }
+
+    /// Back row (depth 0) sits higher and smaller; front row (1) lower and bigger.
+    private func laneY(_ depth: CGFloat) -> CGFloat { groundY + (1 - depth) * size.height * 0.12 - depth * size.height * 0.08 }
+    private func depthScale(_ depth: CGFloat) -> CGFloat { 0.7 + 0.3 * depth }
+
+    override func didChangeSize(_ oldSize: CGSize) {
+        super.didChangeSize(oldSize)
+        guard size.width > 0 else { return }
+        drawSky()
+        drawGround()
+        for r in residents { place(r) }
+    }
+
+    // MARK: Contents
+
+    /// Show these Wanderkin (first `maxResidents`) and decor. Keeps animals that are already here.
+    func update(kin: [Wanderkin], decor: [PlacedDecor]) {
+        let wanted = Array(kin.prefix(Self.maxResidents))
+        let wantedIDs = Set(wanted.map(\.id))
+        residents.filter { !wantedIDs.contains($0.kinID) }.forEach { $0.node.removeFromParent() }
+        residents.removeAll { !wantedIDs.contains($0.kinID) }
+        for (i, k) in wanted.enumerated() where !residents.contains(where: { $0.kinID == k.id }) {
+            guard let art = CreatureLibrary.artSpecies(for: k.species),
+                  let spec = try? CreatureLibrary.loadSpec(art),
+                  let rig = try? CreatureLibrary.loadRig(spec.rig),
+                  let textures = try? CreatureLibrary.textures(for: spec, rig: rig, morph: k.morph, maxPixels: 512) else { continue }
+            let node = CreatureNode(spec: spec, rig: rig, textures: textures)
+            if k.morph == .starlit { node.addStarFreckles(seed: k.starSeed ?? 1, constellation: k.constellation) }
+            let depth = CGFloat(i % 3) / 2 * 0.8 + 0.1
+            node.position.x = CGFloat.random(in: -0.35...0.35) * size.width
+            node.facing = Bool.random() ? 1 : -1
+            addChild(node)
+            let r = Resident(kinID: k.id, node: node, depth: depth)
+            residents.append(r)
+            place(r)
+            node.play(timeOfDay.isSleepy ? .sleep : .idle, at: currentTime)
+        }
+
+        let wantedDecor = Set(decor.map(\.id))
+        for (id, node) in decorNodes where !wantedDecor.contains(id) { node.removeFromParent(); decorNodes[id] = nil }
+        for d in decor {
+            let node = decorNodes[d.id] ?? makeDecorNode(d.item)
+            if decorNodes[d.id] == nil { addChild(node); decorNodes[d.id] = node }
+            let depth = CGFloat(d.depth)
+            node.position = CGPoint(x: (CGFloat(d.x) - 0.5) * size.width * 0.9, y: laneY(depth))
+            node.setScale(depthScale(depth) * size.width / 1400)
+            node.zPosition = depth * 100 - 1
+        }
+    }
+
+    private func place(_ r: Resident) {
+        let scale = size.width * 0.3 / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
+        r.node.setScale(scale)
+        r.node.position.y = laneY(r.depth) - r.node.groundY * scale
+        r.node.zPosition = r.depth * 100
+    }
+
+    private func makeDecorNode(_ item: String) -> SKNode {
+        if let url = Bundle.main.url(forResource: "decor_\(item)", withExtension: "png", subdirectory: "Den"),
+           let img = UIImage(contentsOfFile: url.path) {
+            let sprite = SKSpriteNode(texture: SKTexture(image: img))
+            sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+            return sprite
+        }
+        // Placeholder until the decor art arrives.
+        let emoji = ["flower_patch": "🌸", "rock": "🪨", "mushroom_ring": "🍄", "bush": "🌿", "food_bowl": "🥣",
+                     "bed_cushion": "🛏️", "lantern": "🏮", "bench": "🪑", "small_tree": "🌳", "pond": "💧"][item] ?? "🎁"
+        let label = SKLabelNode(text: emoji)
+        label.fontSize = 300
+        label.verticalAlignmentMode = .bottom
+        return label
+    }
+
+    // MARK: Sky and ground
+
+    func setTime(_ t: TimeOfDay) {
+        guard t != timeOfDay || skyNode.texture == nil else { return }
+        let wasSleepy = timeOfDay.isSleepy
+        timeOfDay = t
+        drawSky()
+        if t.isSleepy != wasSleepy {
+            for r in residents { r.node.play(t.isSleepy ? .sleep : .idle, at: currentTime) }
+        }
+    }
+
+    private func drawSky() {
+        guard size.width > 0 else { return }
+        let (top, bottom): (UIColor, UIColor) = switch timeOfDay {
+        case .dawn: (UIColor(red: 0.55, green: 0.62, blue: 0.85, alpha: 1), UIColor(red: 1.0, green: 0.8, blue: 0.68, alpha: 1))
+        case .day: (UIColor(red: 0.53, green: 0.78, blue: 0.96, alpha: 1), UIColor(red: 0.86, green: 0.94, blue: 0.98, alpha: 1))
+        case .sunset: (UIColor(red: 0.42, green: 0.32, blue: 0.6, alpha: 1), UIColor(red: 1.0, green: 0.6, blue: 0.4, alpha: 1))
+        case .night: (UIColor(red: 0.05, green: 0.06, blue: 0.18, alpha: 1), UIColor(red: 0.16, green: 0.16, blue: 0.34, alpha: 1))
+        }
+        let img = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 256)).image { ctx in
+            let colors = [top.cgColor, bottom.cgColor] as CFArray
+            let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1])!
+            ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 256), options: [])
+        }
+        skyNode.texture = SKTexture(image: img)
+        skyNode.size = size
+
+        let night = timeOfDay == .night
+        celestial.fillColor = night ? UIColor(white: 0.95, alpha: 1) : UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1)
+        celestial.glowWidth = night ? 6 : 14
+        let sunY: CGFloat = timeOfDay == .day ? 0.36 : 0.2
+        celestial.position = CGPoint(x: size.width * (timeOfDay == .sunset ? -0.3 : 0.28), y: size.height * sunY)
+
+        starsNode.removeAllChildren()
+        if night {
+            for _ in 0..<40 {
+                let s = SKShapeNode(circleOfRadius: CGFloat.random(in: 0.8...2))
+                s.fillColor = .white
+                s.strokeColor = .clear
+                s.position = CGPoint(x: .random(in: -0.5...0.5) * size.width, y: .random(in: 0...0.5) * size.height)
+                s.alpha = .random(in: 0.3...1)
+                let p = Double.random(in: 1...3)
+                s.run(.repeatForever(.sequence([.fadeAlpha(to: 0.2, duration: p), .fadeAlpha(to: 1, duration: p)])))
+                starsNode.addChild(s)
+            }
+        }
+        // Dim the garden at night.
+        groundNode.alpha = night ? 0.7 : 1
+    }
+
+    private func drawGround() {
+        guard size.width > 0 else { return }
+        groundNode.removeAllChildren()
+        do {
+            let grass = SKShapeNode(rect: CGRect(x: -size.width, y: -size.height, width: size.width * 2,
+                                                 height: size.height + laneY(0) + 10), cornerRadius: 0)
+            grass.fillColor = UIColor(red: 0.55, green: 0.75, blue: 0.42, alpha: 1)
+            grass.strokeColor = .clear
+            let edge = SKShapeNode(rect: CGRect(x: -size.width, y: laneY(0), width: size.width * 2, height: 10))
+            edge.fillColor = UIColor(red: 0.66, green: 0.84, blue: 0.5, alpha: 1)
+            edge.strokeColor = .clear
+            groundNode.addChild(grass)
+            groundNode.addChild(edge)
+        }
+        if let url = Bundle.main.url(forResource: "den_ground", withExtension: "png", subdirectory: "Den"),
+           let img = UIImage(contentsOfFile: url.path) {
+            let sprite = SKSpriteNode(texture: SKTexture(image: img))
+            // Art: 2048x1024 with the ground surface 700px from the top (188px below the center).
+            let scale = size.width / 2048 * 1.1
+            sprite.setScale(scale)
+            sprite.position = CGPoint(x: 0, y: laneY(0) + 188 * scale)
+            groundNode.addChild(sprite)
+        }
+    }
+
+    // MARK: Life
+
+    override func update(_ time: TimeInterval) {
+        let dt = CGFloat(lastTime == 0 ? 0 : min(time - lastTime, 1.0 / 20))
+        lastTime = time
+        currentTime = time
+        if Int(time) % 30 == 0 { setTime(TimeOfDay.at(Date())) }
+
+        for i in residents.indices {
+            var r = residents[i]
+            r.node.update(at: time)
+            defer { residents[i] = r }
+            if timeOfDay.isSleepy { continue }
+            if let target = r.targetX {
+                let speed = size.width * 0.12 * depthScale(r.depth)
+                let dir: CGFloat = target > r.node.position.x ? 1 : -1
+                r.node.facing = dir
+                r.node.position.x += dir * speed * dt
+                if abs(target - r.node.position.x) < 4 {
+                    r.targetX = nil
+                    r.node.play(.idle, at: time)
+                    r.nextDecision = time + Double.random(in: 2...6)
+                }
+            } else if time >= r.nextDecision, r.node.animator.current != .happy {
+                // Wander somewhere, or now and then do a happy hop.
+                if Double.random(in: 0...1) < 0.2 {
+                    r.node.play(.happy, at: time)
+                    r.nextDecision = time + 3
+                } else {
+                    r.targetX = CGFloat.random(in: -0.4...0.4) * size.width
+                    r.node.play(.walk, at: time)
+                }
+            }
+        }
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
+        for r in residents.sorted(by: { $0.depth > $1.depth }) where r.node.hitTest(touch.location(in: r.node)) {
+            r.node.play(.happy, at: currentTime)
+            return
+        }
+    }
+}
