@@ -42,7 +42,7 @@ def main():
         im = Image.open(f'{src}/{name}_{p}.png')
         assert im.size == (1024, 1024), f'{p} is {im.size}, expected 1024x1024'
         shutil.copy(f'{src}/{name}_{p}.png', f'{root}/{p}.png')
-    for extra in OPTIONAL + ['eyes_mask']:  # optional parts and extras
+    for extra in OPTIONAL:  # optional parts (eye masks wait until the art thread approves them)
         if os.path.exists(f'{src}/{name}_{extra}.png'):
             shutil.copy(f'{src}/{name}_{extra}.png', f'{root}/{extra}.png')
     spec = {'name': name, 'displayName': display, 'rig': rig['id'], 'canvas': 1024,
