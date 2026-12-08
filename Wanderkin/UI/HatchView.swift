@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The hatch reveal: the egg shakes, cracks, pops, and the new Wanderkin hops out. Then you name it.
 struct HatchView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     let kin: Wanderkin
     let onDone: () -> Void
@@ -41,32 +42,31 @@ struct HatchView: View {
 
                 if phase == .revealed {
                     VStack(spacing: 12) {
-                        Text("It's a \(speciesName)!").font(.largeTitle.bold()).multilineTextAlignment(.center)
+                        Text("It's a \(speciesName)!").heading(.largeTitle).multilineTextAlignment(.center)
                         if let parents = kin.parentSpecies, parents.count == 2 {
                             Text("\(CreatureLibrary.displayName(for: parents[0])) + \(CreatureLibrary.displayName(for: parents[1]))")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
                         }
                         if let note = CreatureLibrary.catalog.info(kin.species)?.note {
-                            Text(note).font(.subheadline.italic()).foregroundStyle(.purple)
+                            Text(note).font(.nunito(.subheadline)).italic().foregroundStyle(.purple)
                         }
                         MorphTags(kin: kin)
                         TextField("Name your \(CreatureLibrary.displayName(for: kin.species).lowercased())", text: $name)
-                            .textFieldStyle(.roundedBorder).font(.title3)
+                            .textFieldStyle(.roundedBorder).font(.nunito(.title3))
                             .multilineTextAlignment(.center)
                             .focused($nameFocused)
                             .submitLabel(.done)
                             .onSubmit(finish)
                             .padding(.horizontal, 40)
                         Button(action: finish) {
-                            Text("Welcome home").font(.headline).frame(maxWidth: .infinity).padding()
-                                .background(Color.orange).foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                            Text("Welcome home").frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(InkButtonStyle())
                         .padding(.horizontal, 40)
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
-                    Text("Something's hatching...").font(.title2.bold()).foregroundStyle(.secondary)
+                    Text("Something's hatching...").heading(.title2).foregroundStyle(theme.muted)
                 }
                 Spacer()
             }

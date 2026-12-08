@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 /// The trading-card style profile built to be shared (design doc: "Show-off card").
 struct CardView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let kinID: UUID
@@ -17,26 +18,26 @@ struct CardView: View {
                         WanderkinCard(kin: kin, balance: store.engine.balance, animated: true)
                         HStack(spacing: 12) {
                             if store.awayKin.contains(kin.id) {
-                                Label("Out exploring", systemImage: "map").foregroundStyle(.secondary)
+                                Label("Out exploring", systemImage: "map").foregroundStyle(theme.muted)
                             } else if store.state.buddyID != kin.id {
                                 Button("Walk with \(kin.name ?? "this one")", systemImage: "figure.walk") {
                                     store.setBuddy(kin.id)
                                 }
-                                .buttonStyle(.borderedProminent).tint(.orange)
+                                .buttonStyle(InkButtonStyle(compact: true))
                             } else {
-                                Label("Walking buddy", systemImage: "figure.walk").foregroundStyle(.orange)
+                                Label("Walking buddy", systemImage: "figure.walk").foregroundStyle(.tint)
                             }
                             ShareLink(item: CardSnapshot(kin: kin, balance: store.engine.balance),
                                       preview: SharePreview(kin.name ?? "Wanderkin", image: Image(systemName: "pawprint"))) {
                                 Label("Share", systemImage: "square.and.arrow.up")
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(OutlineButtonStyle())
                         }
                     }
                     .padding()
                 }
             }
-            .background(Color(red: 250 / 255, green: 246 / 255, blue: 238 / 255).ignoresSafeArea())
+            .themedPage()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
     }
@@ -51,6 +52,8 @@ struct WanderkinCard: View {
     private var info: SpeciesInfo? { CreatureLibrary.catalog.info(kin.species) }
     private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
     private var rarity: Rarity { info?.rarity ?? .common }
+    /// Starlit and mythic cards always wear the Night Atlas look (design doc); the rest are Storybook.
+    private var atlas: Bool { kin.morph == .starlit || (kin.morph == nil && rarity == .mythic) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,12 +73,12 @@ struct WanderkinCard: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(kin.name ?? speciesName).font(.title.bold())
+                    Text(kin.name ?? speciesName).heading(.title)
                     Spacer()
-                    Text(rarity.title.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(rarityColor)
+                    Text(rarity.title.uppercased()).font(.nunito(.caption, .extraBold)).foregroundStyle(rarityColor)
                 }
                 Text("\(kin.stage(balance).title) \(kin.title(speciesName: speciesName))")
-                    .font(.subheadline).foregroundStyle(textSecondary)
+                    .font(.nunito(.subheadline)).foregroundStyle(textSecondary)
                 MorphTags(kin: kin)
                 Divider().overlay(textSecondary.opacity(0.4))
                 if let parents = kin.parentSpecies, parents.count == 2 {
@@ -84,15 +87,19 @@ struct WanderkinCard: View {
                 stat("Steps together", kin.stepsTogether.formatted())
                 stat("Days together", "\(daysTogether)")
                 stat("Hatched", kin.hatchedAt.formatted(date: .long, time: .omitted))
-                if let note = info?.note { Text(note).font(.footnote.italic()).foregroundStyle(textSecondary) }
+                if let note = info?.note { Text(note).font(.nunito(.footnote)).italic().foregroundStyle(textSecondary) }
             }
             .padding(18)
             .foregroundStyle(textPrimary)
         }
         .background(panelColor)
         .clipShape(RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).stroke(frameColor, lineWidth: 6))
-        .shadow(color: glowColor.opacity(0.5), radius: kin.morph == nil ? 6 : 18)
+        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(frameColor, lineWidth: atlas ? 2 : 6))
+        .overlay {
+            if atlas { RoundedRectangle(cornerRadius: 21).strokeBorder(frameColor.opacity(0.4), lineWidth: 0.75).padding(5) }
+        }
+        .shadow(color: glowColor.opacity(0.5), radius: kin.morph == nil && !atlas ? 0 : 18)
+        .environment(\.theme, atlas ? .atlas : .storybook)
     }
 
     private var daysTogether: Int {
@@ -105,7 +112,7 @@ struct WanderkinCard: View {
             Spacer()
             Text(value).bold()
         }
-        .font(.subheadline)
+        .font(.nunito(.subheadline))
     }
 
     // Rarer = bolder frame; morphs restyle the whole card.
@@ -122,20 +129,22 @@ struct WanderkinCard: View {
         switch kin.morph {
         case .shadow: return Color(red: 0.35, green: 0.3, blue: 0.5)
         case .cloud: return Color(red: 0.85, green: 0.88, blue: 0.95)
-        case .starlit: return Color(red: 0.75, green: 0.7, blue: 1.0)
-        case nil: return rarityColor
+        case .starlit: return Theme.Palette.gold
+        case nil: return atlas ? Theme.Palette.gold : Theme.Palette.ink
         }
     }
     private var glowColor: Color { kin.morph == nil ? .black.opacity(0.4) : frameColor }
     private var panelColor: Color {
         switch kin.morph {
-        case .shadow, .starlit: return Color(red: 0.12, green: 0.11, blue: 0.18)
+        case .shadow: return Color(red: 0.12, green: 0.11, blue: 0.18)
+        case .starlit: return Theme.Palette.indigo
         case .cloud: return Color(red: 0.98, green: 0.98, blue: 1.0)
-        case nil: return .white
+        case nil: return atlas ? Theme.Palette.indigo : Theme.Palette.cream
         }
     }
-    private var textPrimary: Color { kin.morph == .shadow || kin.morph == .starlit ? .white : .primary }
-    private var textSecondary: Color { kin.morph == .shadow || kin.morph == .starlit ? .white.opacity(0.65) : .secondary }
+    private var dark: Bool { kin.morph == .shadow || atlas }
+    private var textPrimary: Color { dark ? Theme.Palette.starlight : Theme.Palette.ink }
+    private var textSecondary: Color { dark ? Theme.Palette.mist : Theme.Palette.ink.opacity(0.62) }
 }
 
 /// The picture area behind the animal: plain, dusky (Shadow), pearly (Cloud) or a night sky (Starlit).
@@ -148,8 +157,7 @@ struct CardBackground: View {
         switch morph {
         case .starlit:
             ZStack {
-                LinearGradient(colors: [Color(red: 0.05, green: 0.05, blue: 0.16), Color(red: 0.18, green: 0.12, blue: 0.32)],
-                               startPoint: .top, endPoint: .bottom)
+                FlatBands(colors: [Theme.Palette.indigoDeep, Color(hex: 0x171A44), Theme.Palette.indigo])
                 if animated {
                     TimelineView(.animation) { t in sky(time: t.date.timeIntervalSinceReferenceDate) }
                 } else {
@@ -157,14 +165,12 @@ struct CardBackground: View {
                 }
             }
         case .shadow:
-            RadialGradient(colors: [Color(red: 0.3, green: 0.26, blue: 0.42), Color(red: 0.1, green: 0.09, blue: 0.16)],
-                           center: .center, startRadius: 10, endRadius: 260)
+            FlatBands(colors: [Color(red: 0.1, green: 0.09, blue: 0.16), Color(red: 0.2, green: 0.17, blue: 0.29),
+                               Color(red: 0.3, green: 0.26, blue: 0.42)])
         case .cloud:
-            LinearGradient(colors: [.white, Color(red: 0.9, green: 0.93, blue: 1.0), Color(red: 1.0, green: 0.94, blue: 0.97)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            FlatBands(colors: [.white, Color(red: 0.93, green: 0.95, blue: 1.0), Color(red: 1.0, green: 0.94, blue: 0.97)])
         case nil:
-            LinearGradient(colors: [Color(red: 1.0, green: 0.96, blue: 0.9), Color(red: 0.96, green: 0.9, blue: 0.82)],
-                           startPoint: .top, endPoint: .bottom)
+            FlatBands(colors: [Color(hex: 0xFBEFD9), Color(hex: 0xF7DDBE), Theme.Palette.peach])
         }
     }
 
@@ -177,9 +183,17 @@ struct CardBackground: View {
                 let r = Double.random(in: 0.6...2.0, using: &rng)
                 let phase = Double.random(in: 0...6.28, using: &rng)
                 let a = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * 1.6 + phase))
-                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(.white.opacity(a)))
+                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(Theme.Palette.starlight.opacity(a)))
             }
         }
+    }
+}
+
+/// Sky in flat colour bands (the art style has no gradients): equal bands, top to bottom.
+struct FlatBands: View {
+    let colors: [Color]
+    var body: some View {
+        VStack(spacing: 0) { ForEach(colors.indices, id: \.self) { colors[$0] } }
     }
 }
 
@@ -194,7 +208,7 @@ struct CardSnapshot: Transferable {
                 let renderer = ImageRenderer(content:
                     WanderkinCard(kin: snapshot.kin, balance: snapshot.balance, animated: false)
                         .frame(width: 360).padding(20)
-                        .background(Color(red: 250 / 255, green: 246 / 255, blue: 238 / 255)))
+                        .background(Color(hex: 0xEADFC8)))
                 renderer.scale = 3
                 guard let data = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
                 return data

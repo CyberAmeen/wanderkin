@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The main screen: your walking buddy, today's steps, eggs on the way, and your collection.
 struct HomeView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @State private var showRigLab = false
     @State private var showDev = false
@@ -23,7 +24,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
-            .background(Color(red: 250 / 255, green: 246 / 255, blue: 238 / 255).ignoresSafeArea())
+            .themedPage()
             .navigationTitle("Wanderkin")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -48,98 +49,98 @@ struct HomeView: View {
                     .id(buddy.id)
                     .frame(height: 230)
                 HStack(spacing: 8) {
-                    Text(buddy.name ?? CreatureLibrary.displayName(for: buddy.species)).font(.title2.bold())
+                    Text(buddy.name ?? CreatureLibrary.displayName(for: buddy.species)).heading(.title2)
                     if buddy.isFirstKin {
-                        Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.orange)
+                        Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.tint)
                     }
                 }
                 Text("\(buddy.stage(balance).title) \(buddy.title(speciesName: CreatureLibrary.displayName(for: buddy.species))) · walking buddy")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
                 MorphTags(kin: buddy)
                 growthBar(buddy)
             }
-            .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+            .padding().paperCard()
         } else if let egg = store.state.eggs.first {
             VStack(spacing: 10) {
                 EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75)
                     .frame(height: 220)
                 Text(egg.progress >= 0.75 ? "It's moving!" : "Your egg is waiting for steps")
-                    .font(.title3.bold())
-                Text("\(egg.stepsLeft.formatted()) steps to hatch").foregroundStyle(.secondary)
+                    .heading(.title3)
+                Text("\(egg.stepsLeft.formatted()) steps to hatch").foregroundStyle(theme.muted)
             }
             .frame(maxWidth: .infinity)
-            .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+            .padding().paperCard()
         }
     }
 
     private var stepsCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Today").font(.subheadline).foregroundStyle(.secondary)
-            Text("\(store.stepsToday.formatted()) steps").font(.system(size: 34, weight: .heavy, design: .rounded))
+            Text("Today").font(.nunito(.subheadline)).foregroundStyle(theme.muted)
+            Text("\(store.stepsToday.formatted()) steps").font(.nunito(.largeTitle, .extraBold))
             if let problem = store.stepProblem {
-                Text(problem).font(.footnote).foregroundStyle(.red)
+                Text(problem).font(.nunito(.footnote)).foregroundStyle(.red)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .padding().paperCard()
     }
 
     private var eggsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Eggs").font(.headline)
+            Text("Eggs").font(.nunito(.headline, .bold))
             ForEach(store.state.eggs) { egg in
                 HStack(spacing: 14) {
                     EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75).frame(width: 64)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(eggTitle(egg)).font(.subheadline.bold())
-                        ProgressView(value: egg.progress).tint(.orange)
+                        Text(eggTitle(egg)).font(.nunito(.subheadline, .bold))
+                        ThemedBar(value: egg.progress)
                         Text("\(egg.steps.formatted()) / \(egg.stepsRequired.formatted()) steps")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.nunito(.caption)).foregroundStyle(theme.muted)
                         if let lean = pairingLean(egg) {
-                            Text(lean).font(.caption).foregroundStyle(.orange)
+                            Text(lean).font(.nunito(.caption)).foregroundStyle(.tint)
                         }
                     }
                 }
             }
         }
-        .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .padding().paperCard()
     }
 
     private var collectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your Wanderkin").font(.headline)
+                Text("Your Wanderkin").font(.nunito(.headline, .bold))
                 Spacer()
                 if store.state.kin.count >= 2 {
                     Button("Pair", systemImage: "heart.circle") { showPair = true }
-                        .buttonStyle(.borderedProminent).tint(.orange)
+                        .buttonStyle(InkButtonStyle(compact: true))
                 }
             }
-            Text("Tap one to see its card.").font(.caption).foregroundStyle(.secondary)
+            Text("Tap one to see its card.").font(.nunito(.caption)).foregroundStyle(theme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
                 ForEach(store.state.kin) { kin in
                     Button { cardKin = kin } label: {
                         VStack(spacing: 4) {
                             CreatureThumbnail(species: kin.species, morph: kin.morph).frame(height: 80)
                             Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
-                                .font(.caption.bold()).lineLimit(1)
-                            Text(kin.stage(balance).title).font(.caption2).foregroundStyle(.secondary)
+                                .font(.nunito(.caption, .bold)).lineLimit(1)
+                            Text(kin.stage(balance).title).font(.nunito(.caption2)).foregroundStyle(theme.muted)
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity)
-                        .background(kin.id == store.state.buddyID ? Color.orange.opacity(0.15) : Color(.secondarySystemBackground),
+                        .background(kin.id == store.state.buddyID ? theme.highlight : theme.tile,
                                     in: RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
-        .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .padding().paperCard()
     }
 
     private var devCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Dev tools (prototype only)").font(.headline)
+            Text("Dev tools (prototype only)").font(.nunito(.headline, .bold))
             HStack {
                 Button("+500 steps") { store.addDevSteps(500) }
                 Button("+5,000") { store.addDevSteps(5_000) }
@@ -159,9 +160,9 @@ struct HomeView: View {
             }
             Button("Reset game", role: .destructive) { store.resetGame() }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(OutlineButtonStyle())
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .padding().paperCard()
     }
 
     private var devSpeciesChoices: [String] {
@@ -200,12 +201,12 @@ struct HomeView: View {
         return Group {
             if let to {
                 VStack(spacing: 4) {
-                    ProgressView(value: Double(kin.stepsTogether - from), total: Double(to - from)).tint(.green)
+                    ThemedBar(value: Double(kin.stepsTogether - from) / Double(to - from), color: theme.good)
                     Text("\((to - kin.stepsTogether).formatted()) steps together until it grows")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.nunito(.caption)).foregroundStyle(theme.muted)
                 }
             } else {
-                Text("Fully grown").font(.caption).foregroundStyle(.secondary)
+                Text("Fully grown").font(.nunito(.caption)).foregroundStyle(theme.muted)
             }
         }
         .padding(.horizontal)
@@ -258,7 +259,7 @@ struct MorphTags: View {
     let kin: Wanderkin
     var body: some View {
         HStack(spacing: 6) {
-            if kin.isFirstKin { tag("First Kin", .orange) }
+            if kin.isFirstKin { tag("First Kin", Theme.Palette.sunset) }
             if let m = kin.morph {
                 tag(m == .starlit ? "Starlit Eclipse" + (kin.constellation.map { " · \($0)" } ?? "") : m.title,
                     m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)
@@ -268,7 +269,7 @@ struct MorphTags: View {
     }
 
     private func tag(_ text: String, _ color: Color) -> some View {
-        Text(text).font(.caption.bold()).padding(.horizontal, 10).padding(.vertical, 4)
+        Text(text).font(.nunito(.caption, .bold)).padding(.horizontal, 10).padding(.vertical, 4)
             .background(color.opacity(0.15), in: Capsule()).foregroundStyle(color)
     }
 }

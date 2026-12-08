@@ -2,15 +2,16 @@ import SwiftUI
 
 /// First launch: the starter nest. Pick one of three plain mystery eggs.
 struct NestView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @State private var selected: Int?
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Text("Your starter nest").font(.largeTitle.bold())
+            Text("Your starter nest").heading(.largeTitle)
             Text("Pick one egg. Steps you already walked today count toward hatching it.")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary).padding(.horizontal)
+                .multilineTextAlignment(.center).foregroundStyle(theme.muted).padding(.horizontal)
 
             HStack(alignment: .bottom, spacing: -10) {
                 ForEach(store.engine.starterChoices().indices, id: \.self) { i in
@@ -37,15 +38,13 @@ struct NestView: View {
             Button {
                 if let selected { store.pickStarter(pattern: selected) }
             } label: {
-                Text(selected == nil ? "Tap an egg" : "Take this egg")
-                    .font(.headline).frame(maxWidth: .infinity).padding()
-                    .background(selected == nil ? Color.gray.opacity(0.3) : Color.orange)
-                    .foregroundStyle(.white).clipShape(RoundedRectangle(cornerRadius: 14))
+                Text(selected == nil ? "Tap an egg" : "Take this egg").frame(maxWidth: .infinity)
             }
+            .buttonStyle(InkButtonStyle())
             .disabled(selected == nil)
             .padding(.horizontal, 32)
             Spacer()
         }
-        .background(Color(red: 250 / 255, green: 246 / 255, blue: 238 / 255).ignoresSafeArea())
+        .themedPage()
     }
 }

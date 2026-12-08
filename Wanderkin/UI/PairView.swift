@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Choose two Wanderkin to pair. Shows both possible results and how to steer between them.
 struct PairView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var first: UUID?
@@ -16,7 +17,7 @@ struct PairView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Pick two Wanderkin. Walk with them while the egg incubates: whichever one you walk with more gives the baby its body shape.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                         ForEach(available) { kin in
@@ -24,12 +25,12 @@ struct PairView: View {
                                 VStack(spacing: 4) {
                                     CreatureThumbnail(species: kin.species).frame(height: 70)
                                     Text(kin.name ?? CreatureLibrary.displayName(for: kin.species))
-                                        .font(.caption.bold()).lineLimit(1)
+                                        .font(.nunito(.caption, .bold)).lineLimit(1)
                                 }
                                 .padding(8).frame(maxWidth: .infinity)
-                                .background(isSelected(kin.id) ? Color.orange.opacity(0.2) : Color(.secondarySystemBackground),
+                                .background(isSelected(kin.id) ? theme.highlight : theme.tile,
                                             in: RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected(kin.id) ? .orange : .clear, lineWidth: 2))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected(kin.id) ? theme.accent : .clear, lineWidth: 2))
                             }
                             .buttonStyle(.plain)
                         }
@@ -38,7 +39,7 @@ struct PairView: View {
                     if let a = kin(first), let b = kin(second) {
                         outcome(a, b)
                     }
-                    if let error { Text(error).foregroundStyle(.red).font(.footnote) }
+                    if let error { Text(error).foregroundStyle(.red).font(.nunito(.footnote)) }
                 }
                 .padding()
             }
@@ -55,43 +56,41 @@ struct PairView: View {
         VStack(alignment: .leading, spacing: 12) {
             switch catalog.pairingOutcome(a.species, b.species) {
             case let .hybrid(ifA, ifB):
-                Text("This egg will hatch one of:").font(.headline)
+                Text("This egg will hatch one of:").font(.nunito(.headline, .bold))
                 HStack(spacing: 12) {
                     resultTile(ifB, caption: "Walk more with \(nameB)")
                     resultTile(ifA, caption: "Walk more with \(nameA)")
                 }
                 startButton(a, b, steps: store.engine.balance.pairingEggSteps(max(ifA.rarity, ifB.rarity)))
             case let .mythic(m):
-                Text("A secret recipe!").font(.headline).foregroundStyle(.purple)
+                Text("A secret recipe!").font(.nunito(.headline, .bold)).foregroundStyle(.purple)
                 resultTile(m, caption: m.note ?? "Mythic")
                 startButton(a, b, steps: store.engine.balance.pairingEggSteps(.mythic))
             case let .notAllowed(reason):
-                Text(reason).foregroundStyle(.secondary)
+                Text(reason).foregroundStyle(theme.muted)
             }
         }
-        .padding().background(.white, in: RoundedRectangle(cornerRadius: 18))
+        .padding().paperCard(radius: 18)
     }
 
     private func resultTile(_ info: SpeciesInfo, caption: String) -> some View {
         VStack(spacing: 4) {
             CreatureThumbnail(species: info.id).frame(height: 90)
-            Text(info.name).font(.subheadline.bold())
-            Text(info.rarity.title).font(.caption).foregroundStyle(.secondary)
-            Text(caption).font(.caption2).multilineTextAlignment(.center).foregroundStyle(.orange)
+            Text(info.name).font(.nunito(.subheadline, .bold))
+            Text(info.rarity.title).font(.nunito(.caption)).foregroundStyle(theme.muted)
+            Text(caption).font(.nunito(.caption2)).multilineTextAlignment(.center).foregroundStyle(.tint)
         }
         .frame(maxWidth: .infinity)
-        .padding(8).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .padding(8).background(theme.tile, in: RoundedRectangle(cornerRadius: 14))
     }
 
     private func startButton(_ a: Wanderkin, _ b: Wanderkin, steps: Int) -> some View {
         Button {
             if let message = store.startPairing(a.id, b.id) { error = message } else { dismiss() }
         } label: {
-            Text("Start pairing egg · \(steps.formatted()) steps").font(.headline)
-                .frame(maxWidth: .infinity).padding()
-                .background(Color.orange).foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+            Text("Start pairing egg · \(steps.formatted()) steps").frame(maxWidth: .infinity)
         }
+        .buttonStyle(InkButtonStyle())
     }
 
     private func kin(_ id: UUID?) -> Wanderkin? { store.state.kin.first { $0.id == id } }

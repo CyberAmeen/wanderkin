@@ -12,14 +12,11 @@ struct DenView: View {
             SpriteView(scene: scene).ignoresSafeArea()
             HStack {
                 Label("\((store.state.wallet ?? 0).formatted()) steps", systemImage: "shoeprints.fill")
-                    .font(.headline).padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .font(.nunito(.headline, .bold)).padding(.horizontal, 14).padding(.vertical, 8)
+                    .paperCard(radius: 22)
                 Spacer()
-                Button { showShop = true } label: {
-                    Label("Shop", systemImage: "bag.fill").font(.headline)
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(Color.orange, in: Capsule()).foregroundStyle(.white)
-                }
+                Button { showShop = true } label: { Label("Shop", systemImage: "bag.fill") }
+                    .buttonStyle(InkButtonStyle(compact: true))
             }
             .padding()
         }
@@ -40,6 +37,7 @@ struct DenView: View {
 }
 
 struct ShopView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var message: String?
@@ -49,7 +47,7 @@ struct ShopView: View {
             List {
                 Section {
                     Text("Every step you walk lands in your wallet. Steps can't be bought, only walked.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.nunito(.footnote)).foregroundStyle(theme.muted)
                     if let message { Text(message).foregroundStyle(.red) }
                 }
                 ForEach(GameStore.decorCatalog.items) { item in
@@ -60,15 +58,16 @@ struct ShopView: View {
                         Button("\(item.price.formatted())") {
                             message = store.buyDecor(item.id)
                         }
-                        .buttonStyle(.borderedProminent).tint(.orange)
+                        .buttonStyle(InkButtonStyle(compact: true))
                         .disabled((store.state.wallet ?? 0) < item.price)
                     }
                 }
             }
+            .themedPage()
             .navigationTitle("Den shop")
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("\((store.state.wallet ?? 0).formatted()) steps to spend").font(.headline)
+                    Text("\((store.state.wallet ?? 0).formatted()) steps to spend").font(.nunito(.headline, .bold))
                 }
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
             }

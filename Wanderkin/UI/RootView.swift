@@ -4,6 +4,8 @@ import SwiftUI
 struct RootView: View {
     @Environment(GameStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
+    /// Storybook by day, Night Atlas at night: re-checked every minute.
+    @State private var theme = Theme.at(Date())
 
     var body: some View {
         Group {
@@ -14,9 +16,21 @@ struct RootView: View {
                         .badge(store.state.expeditions?.filter(\.isBack).count ?? 0)
                     DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
                 }
-                .tint(.orange)
+                .id(theme.skin) // rebuild bars so UIKit picks up the new look
             } else {
                 NestView()
+            }
+        }
+        .environment(\.theme, theme)
+        .tint(theme.accent)
+        .font(.nunito(.body))
+        .preferredColorScheme(theme.isAtlas ? .dark : .light)
+        .onAppear { ThemeChrome.apply(theme) }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                let now = Theme.at(Date())
+                if now != theme { ThemeChrome.apply(now); theme = now }
             }
         }
         .fullScreenCover(item: hatchBinding) { kin in
@@ -49,8 +63,9 @@ struct RootView: View {
     @ViewBuilder private var banner: some View {
         if let event = store.pendingEvents.first, let text = bannerText(event) {
             Text(text)
-                .font(.headline).padding(.horizontal, 18).padding(.vertical, 12)
-                .background(.orange, in: Capsule()).foregroundStyle(.white)
+                .font(.nunito(.headline, .extraBold)).padding(.horizontal, 18).padding(.vertical, 12)
+                .background(theme.accent, in: Capsule()).foregroundStyle(theme.onAccent)
+                .overlay(Capsule().strokeBorder(theme.line, lineWidth: theme.lineWidth))
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .task {

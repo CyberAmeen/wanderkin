@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The Trips tab: send Wanderkin exploring, watch them travel as you walk, and open what they bring home.
 struct ExpeditionsView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @State private var showSend = false
     @State private var opened: OpenedTrip?
@@ -13,10 +14,10 @@ struct ExpeditionsView: View {
             List {
                 Section {
                     Text("Every step you walk, they travel one step too. Longer trips bring home bigger finds.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.nunito(.footnote)).foregroundStyle(theme.muted)
                 }
                 if trips.isEmpty {
-                    Section { Text("Nobody is out right now.").foregroundStyle(.secondary) }
+                    Section { Text("Nobody is out right now.").foregroundStyle(theme.muted) }
                 }
                 ForEach(trips) { trip in
                     TripRow(trip: trip, kin: store.state.kin.first { $0.id == trip.kinID }) {
@@ -33,6 +34,7 @@ struct ExpeditionsView: View {
                     Text("Up to \(store.expeditionRules.maxTrips) trips at a time. Your walking buddy stays with you.")
                 }
             }
+            .themedPage()
             .navigationTitle("Trips")
             .sheet(isPresented: $showSend) { SendTripView() }
             .sheet(item: $opened) { TripFindView(opened: $0) }
@@ -47,6 +49,7 @@ struct OpenedTrip: Identifiable {
 }
 
 private struct TripRow: View {
+    @Environment(\.theme) private var theme
     let trip: Expedition
     let kin: Wanderkin?
     let collect: () -> Void
@@ -56,22 +59,24 @@ private struct TripRow: View {
             if let kin { CreatureThumbnail(species: kin.species, morph: kin.morph).frame(width: 64, height: 56) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "Wanderkin")
-                    .font(.headline)
-                Text(trip.length.title).font(.caption).foregroundStyle(.secondary)
-                ProgressView(value: trip.progress).tint(.orange)
+                    .font(.nunito(.headline, .bold))
+                Text(trip.length.title).font(.nunito(.caption)).foregroundStyle(theme.muted)
+                ThemedBar(value: trip.progress)
                 if !trip.isBack {
-                    Text("\(trip.stepsLeft.formatted()) steps to go").font(.caption2).foregroundStyle(.secondary)
+                    Text("\(trip.stepsLeft.formatted()) steps to go").font(.nunito(.caption2)).foregroundStyle(theme.muted)
                 }
             }
             if trip.isBack {
-                Button("Open", action: collect).buttonStyle(.borderedProminent).tint(.orange)
+                Button("Open", action: collect).buttonStyle(InkButtonStyle(compact: true))
             }
         }
         .padding(.vertical, 4)
+        .listRowBackground(theme.card)
     }
 }
 
 private struct SendTripView: View {
+    @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var picked: UUID?
@@ -88,7 +93,7 @@ private struct SendTripView: View {
                 Section("Who goes?") {
                     if candidates.isEmpty {
                         Text("Everyone else is busy. Your walking buddy always stays with you.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.muted)
                     }
                     ForEach(candidates) { kin in
                         Button {
@@ -98,7 +103,7 @@ private struct SendTripView: View {
                                 CreatureThumbnail(species: kin.species, morph: kin.morph).frame(width: 56, height: 48)
                                 Text(kin.name ?? CreatureLibrary.displayName(for: kin.species)).foregroundStyle(.primary)
                                 Spacer()
-                                if picked == kin.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(.orange) }
+                                if picked == kin.id { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
                             }
                         }
                     }
@@ -113,6 +118,7 @@ private struct SendTripView: View {
                 }
                 if let message { Text(message).foregroundStyle(.red) }
             }
+            .themedPage()
             .navigationTitle("Send exploring")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -137,18 +143,20 @@ private struct TripFindView: View {
         VStack(spacing: 20) {
             CreatureView(kin: opened.kin).frame(height: 240)
             Text("\(opened.kin.name ?? CreatureLibrary.displayName(for: opened.kin.species)) is home!")
-                .font(.title2.bold())
+                .heading(.title2).multilineTextAlignment(.center)
             Label("+\(opened.find.bonusSteps.formatted()) steps to spend", systemImage: "shoeprints.fill")
-                .font(.headline)
+                .font(.nunito(.headline, .bold))
             if let decor = opened.find.decor {
                 VStack {
                     DecorIcon(item: decor.item).frame(width: 96, height: 96)
                     Text("Found a \(GameStore.decorCatalog.item(decor.item)?.name ?? "treasure")! It's in your den.")
                 }
             }
-            Button("Nice!") { dismiss() }.buttonStyle(.borderedProminent).tint(.orange)
+            Button("Nice!") { dismiss() }.buttonStyle(InkButtonStyle())
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .themedPage()
         .presentationDetents([.medium, .large])
     }
 }

@@ -1,0 +1,258 @@
+import SwiftUI
+import UIKit
+
+/// The game's two looks (design doc, "Visual direction"): a warm picture book by day
+/// ("Storybook Dusk") that becomes a star atlas at night ("Night Atlas"), following the real clock.
+/// Body text is Nunito in both; only headings, colours and framing change.
+struct Theme: Equatable {
+    enum Skin { case storybook, atlas }
+    var skin: Skin
+
+    static let storybook = Theme(skin: .storybook)
+    static let atlas = Theme(skin: .atlas)
+
+    /// Dawn, day and sunset are Storybook; night is the Atlas.
+    static func at(_ date: Date) -> Theme { TimeOfDay.at(date) == .night ? .atlas : .storybook }
+
+    var isAtlas: Bool { skin == .atlas }
+
+    // MARK: Palette
+
+    enum Palette {
+        static let cream = Color(hex: 0xF6EEDD)
+        static let ink = Color(hex: 0x3B2A20)
+        static let sunset = Color(hex: 0xE0663A)
+        static let peach = Color(hex: 0xF2B28A)
+        static let sage = Color(hex: 0x7E9A6B)
+        static let indigoDeep = Color(hex: 0x0E1030)
+        static let indigo = Color(hex: 0x22265A)
+        static let gold = Color(hex: 0xE9C46A)
+        static let starlight = Color(hex: 0xFFF6DA)
+        static let mist = Color(hex: 0xB9B3C9)
+    }
+
+    /// Behind everything on a screen.
+    var page: Color { isAtlas ? Palette.indigoDeep : Color(hex: 0xEADFC8) }
+    /// Card fill.
+    var card: Color { isAtlas ? Palette.indigo : Palette.cream }
+    /// Main text.
+    var text: Color { isAtlas ? Palette.starlight : Palette.ink }
+    /// Secondary text.
+    var muted: Color { isAtlas ? Palette.mist : Palette.ink.opacity(0.62) }
+    /// The one bold accent: sunset orange by day, gold by night.
+    var accent: Color { isAtlas ? Palette.gold : Palette.sunset }
+    /// Text drawn on top of the accent.
+    var onAccent: Color { isAtlas ? Palette.indigoDeep : Palette.cream }
+    /// Card outline: thick ink by day, a gold hairline by night.
+    var line: Color { isAtlas ? Palette.gold.opacity(0.75) : Palette.ink }
+    var lineWidth: CGFloat { isAtlas ? 1 : 2.5 }
+    /// Growth and "good" bars.
+    var good: Color { isAtlas ? Palette.mist : Palette.sage }
+    /// A softly highlighted tile (selected, or your buddy).
+    var highlight: Color { accent.opacity(isAtlas ? 0.18 : 0.16) }
+    /// A plain tile inside a card.
+    var tile: Color { isAtlas ? Palette.indigoDeep.opacity(0.55) : Color(hex: 0xEFE4CE) }
+
+    // MARK: Type
+
+    func heading(_ style: Font.TextStyle) -> Font {
+        let size = Font.baseSize(style) * (isAtlas ? 1.0 : 1.05)
+        return isAtlas ? .custom("Marcellus-Regular", size: size, relativeTo: style)
+                       : .custom("Fraunces-SemiBold", size: size, relativeTo: style)
+    }
+
+    /// Night headings are carved capitals with wide spacing, like map labels.
+    var headingTracking: CGFloat { isAtlas ? 1.6 : 0 }
+}
+
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255, opacity: opacity)
+    }
+}
+
+extension Font {
+    enum NunitoWeight: String { case regular = "Nunito-Regular", bold = "Nunito-Bold", extraBold = "Nunito-ExtraBold" }
+
+    /// Nunito, sized like the matching system text style and scaling with Dynamic Type.
+    static func nunito(_ style: TextStyle, _ weight: NunitoWeight = .regular) -> Font {
+        .custom(weight.rawValue, size: baseSize(style), relativeTo: style)
+    }
+
+    static func baseSize(_ style: TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        @unknown default: return 17
+        }
+    }
+}
+
+private struct ThemeKey: EnvironmentKey { static let defaultValue = Theme.storybook }
+
+extension EnvironmentValues {
+    var theme: Theme {
+        get { self[ThemeKey.self] }
+        set { self[ThemeKey.self] = newValue }
+    }
+}
+
+// MARK: Building blocks
+
+/// A heading in the current look's display face.
+struct HeadingText: ViewModifier {
+    @Environment(\.theme) private var theme
+    let style: Font.TextStyle
+    func body(content: Content) -> some View {
+        content.font(theme.heading(style)).tracking(theme.headingTracking)
+            .textCase(theme.isAtlas && style != .largeTitle ? .uppercase : nil)
+    }
+}
+
+/// Day: a cream paper card with a thick ink outline and a solid drop edge.
+/// Night: an indigo panel framed by a gold hairline, like a map legend.
+struct PaperCard: ViewModifier {
+    @Environment(\.theme) private var theme
+    var radius: CGFloat = 20
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .foregroundStyle(theme.text)
+            .background {
+                ZStack {
+                    if !theme.isAtlas { shape.fill(theme.line).offset(y: 4) }
+                    shape.fill(theme.card)
+                    shape.strokeBorder(theme.line, lineWidth: theme.lineWidth)
+                    if theme.isAtlas { shape.inset(by: 4).strokeBorder(theme.line.opacity(0.35), lineWidth: 0.5) }
+                }
+            }
+            .padding(.bottom, theme.isAtlas ? 0 : 4)
+    }
+}
+
+/// The main button: by day a sunset slab that presses down onto its ink edge;
+/// by night a gold-framed label in carved capitals.
+struct InkButtonStyle: ButtonStyle {
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = Capsule()
+        let pressed = configuration.isPressed
+        return configuration.label
+            .font(theme.isAtlas ? .custom("Marcellus-Regular", size: compact ? 14 : 16, relativeTo: .headline)
+                                : .nunito(compact ? .subheadline : .headline, .extraBold))
+            .tracking(theme.isAtlas ? 1.4 : 0)
+            .textCase(theme.isAtlas ? .uppercase : nil)
+            .padding(.horizontal, compact ? 14 : 20).padding(.vertical, compact ? 7 : 11)
+            .foregroundStyle(theme.isAtlas ? theme.accent : theme.onAccent)
+            .background {
+                if theme.isAtlas {
+                    shape.fill(theme.accent.opacity(pressed ? 0.22 : 0.08))
+                    shape.strokeBorder(theme.accent, lineWidth: 1)
+                } else {
+                    shape.fill(theme.accent)
+                    shape.strokeBorder(theme.line, lineWidth: 2.5)
+                }
+            }
+            .offset(y: theme.isAtlas ? 0 : (pressed ? 4 : 0))
+            .background { if !theme.isAtlas { shape.fill(theme.line).offset(y: 4) } }
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.spring(response: 0.18, dampingFraction: 0.55), value: pressed)
+    }
+}
+
+/// A smaller, quieter button (outline only).
+struct OutlineButtonStyle: ButtonStyle {
+    @Environment(\.theme) private var theme
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.nunito(.subheadline, .bold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .foregroundStyle(theme.text)
+            .background(Capsule().fill(configuration.isPressed ? theme.highlight : .clear))
+            .overlay(Capsule().strokeBorder(theme.line.opacity(theme.isAtlas ? 0.8 : 0.7), lineWidth: theme.isAtlas ? 1 : 1.5))
+    }
+}
+
+/// A progress bar drawn in the current look (flat fill, outlined track).
+struct ThemedBar: View {
+    @Environment(\.theme) private var theme
+    var value: Double
+    var color: Color? = nil
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.tile)
+                Capsule().fill(color ?? theme.accent)
+                    .frame(width: max(0, min(1, value)) * geo.size.width)
+                Capsule().strokeBorder(theme.line.opacity(theme.isAtlas ? 0.6 : 0.85), lineWidth: theme.isAtlas ? 0.75 : 1.5)
+            }
+        }
+        .frame(height: 10)
+    }
+}
+
+extension View {
+    func heading(_ style: Font.TextStyle) -> some View { modifier(HeadingText(style: style)) }
+    func paperCard(radius: CGFloat = 20) -> some View { modifier(PaperCard(radius: radius)) }
+    /// The page colour behind a screen.
+    func themedPage() -> some View { modifier(ThemedPage()) }
+}
+
+struct ThemedPage: ViewModifier {
+    @Environment(\.theme) private var theme
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(theme.page.ignoresSafeArea())
+            .foregroundStyle(theme.text)
+            .toolbarBackground(theme.page, for: .navigationBar)
+            .toolbarColorScheme(theme.isAtlas ? .dark : .light, for: .navigationBar)
+    }
+}
+
+/// Keeps UIKit's navigation titles and tab bar in the current look.
+enum ThemeChrome {
+    static func apply(_ theme: Theme) {
+        let titleFont = { (size: CGFloat) -> UIFont in
+            UIFont(name: theme.isAtlas ? "Marcellus-Regular" : "Fraunces-SemiBold", size: size) ?? .boldSystemFont(ofSize: size)
+        }
+        let text = UIColor(theme.text)
+        let nav = UINavigationBarAppearance()
+        nav.configureWithOpaqueBackground()
+        nav.backgroundColor = UIColor(theme.page)
+        nav.shadowColor = .clear
+        nav.titleTextAttributes = [.font: titleFont(18), .foregroundColor: text, .kern: theme.isAtlas ? 2 : 0]
+        nav.largeTitleTextAttributes = [.font: titleFont(34), .foregroundColor: text, .kern: theme.isAtlas ? 2 : 0]
+        UINavigationBar.appearance().standardAppearance = nav
+        UINavigationBar.appearance().scrollEdgeAppearance = nav
+        UINavigationBar.appearance().compactAppearance = nav
+
+        let tab = UITabBarAppearance()
+        tab.configureWithOpaqueBackground()
+        tab.backgroundColor = UIColor(theme.isAtlas ? Theme.Palette.indigoDeep : Theme.Palette.cream)
+        tab.shadowColor = UIColor(theme.line.opacity(theme.isAtlas ? 0.5 : 1))
+        let item = UITabBarItemAppearance()
+        let tabFont = UIFont(name: "Nunito-Bold", size: 11) ?? .systemFont(ofSize: 11)
+        item.normal.titleTextAttributes = [.font: tabFont, .foregroundColor: UIColor(theme.muted)]
+        item.normal.iconColor = UIColor(theme.muted)
+        item.selected.titleTextAttributes = [.font: tabFont, .foregroundColor: UIColor(theme.accent)]
+        item.selected.iconColor = UIColor(theme.accent)
+        tab.stackedLayoutAppearance = item
+        tab.inlineLayoutAppearance = item
+        tab.compactInlineLayoutAppearance = item
+        UITabBar.appearance().standardAppearance = tab
+        UITabBar.appearance().scrollEdgeAppearance = tab
+    }
+}
