@@ -11,14 +11,16 @@ struct DenView: View {
     var body: some View {
         ZStack(alignment: .top) {
             SpriteView(scene: scene).ignoresSafeArea()
-            HStack {
+            HStack(spacing: 10) {
                 StickerChip(text: "\((store.state.wallet ?? 0).formatted()) steps", systemImage: "shoeprints.fill")
+                    .accessibilityLabel("\((store.state.wallet ?? 0).formatted()) steps to spend")
                 Spacer()
                 if !(store.state.decor ?? []).isEmpty {
                     Button { arranging.toggle(); scene.isArranging = arranging } label: {
-                        Label(arranging ? "Done" : "Arrange", systemImage: arranging ? "checkmark" : "hand.draw")
+                        Image(systemName: arranging ? "checkmark" : "hand.draw.fill")
                     }
-                    .buttonStyle(OutlineButtonStyle())
+                    .buttonStyle(RoundIconButtonStyle())
+                    .accessibilityLabel(arranging ? "Done arranging" : "Arrange decor")
                 }
                 Button { showShop = true } label: { Label("Shop", systemImage: "bag.fill") }
                     .buttonStyle(InkButtonStyle(compact: true))
@@ -29,6 +31,7 @@ struct DenView: View {
             if arranging {
                 Text("Drag decor left and right, or up and down between rows.")
                     .font(.nunito(.subheadline, .bold)).padding(12).paperCard(radius: 14).padding()
+                    .padding(.bottom, 8)
             }
         }
         .onAppear {
@@ -38,6 +41,7 @@ struct DenView: View {
         .onChange(of: store.state.kin) { _, _ in refreshScene() }
         .onChange(of: store.state.decor) { _, _ in refreshScene() }
         .onChange(of: store.state.expeditions) { _, _ in refreshScene() }
+        .onChange(of: store.state.eggs) { _, _ in refreshScene() }
         .sheet(isPresented: $showShop) { ShopView() }
     }
 
@@ -46,7 +50,7 @@ struct DenView: View {
         // Wanderkin out on a trip aren't home.
         var kin = store.state.kin.reversed().filter { !store.awayKin.contains($0.id) } as [Wanderkin]
         if let buddy = store.state.buddy { kin.removeAll { $0.id == buddy.id }; kin.insert(buddy, at: 0) }
-        scene.update(kin: kin, decor: store.state.decor ?? [])
+        scene.update(kin: kin, decor: store.state.decor ?? [], eggs: store.state.eggs.map(\.kind))
     }
 }
 
