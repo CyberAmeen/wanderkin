@@ -24,6 +24,9 @@ targets:
       - path: Wanderkin/Resources/Rigs
         type: folder
         buildPhase: resources
+      - path: Wanderkin/Resources/Eggs
+        type: folder
+        buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
     info:
@@ -35,6 +38,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSMotionUsageDescription: Wanderkin counts your steps to hatch eggs and grow your Wanderkin.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cyberameen.wanderkin

@@ -1,8 +1,8 @@
 import SpriteKit
 import SwiftUI
 
-/// Rig test screen: pick an animal, pick an animation, tap the animal to make it happy.
-struct ContentView: View {
+/// Rig Lab (developer screen): pick an animal, pick an animation, tap the animal to make it happy.
+struct RigLabView: View {
     @State private var scene: CreatureScene = {
         let s = CreatureScene(size: CGSize(width: 390, height: 600))
         return s

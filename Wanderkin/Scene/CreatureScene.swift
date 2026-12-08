@@ -13,7 +13,17 @@ final class CreatureScene: SKScene {
     var onError: ((String) -> Void)?
 
     /// Creature width on screen, as a share of the scene width.
-    private let creatureWidthShare: CGFloat = 0.85
+    var creatureWidthShare: CGFloat = 0.85 { didSet { layoutCreature() } }
+    /// Where the feet sit, as a share of the scene height below the middle.
+    var groundShare: CGFloat = 0.1 { didSet { layoutCreature() } }
+    /// Tapping the creature makes it happy.
+    var tapToCheer = true
+
+    /// A clear background, for placing the creature over SwiftUI content.
+    func makeTransparent() {
+        backgroundColor = .clear
+        view?.allowsTransparency = true
+    }
 
     override init(size: CGSize) {
         super.init(size: size)
@@ -56,7 +66,7 @@ final class CreatureScene: SKScene {
         let scale = size.width * creatureWidthShare / CGFloat(creature.spec.canvas)
         creature.setScale(scale)
         // Put the feet a little below the middle of the screen.
-        creature.position.y = -size.height * 0.1 - creature.groundY * scale
+        creature.position.y = -size.height * groundShare - creature.groundY * scale
         creature.position.x = max(min(creature.position.x, size.width / 2), -size.width / 2)
     }
 
@@ -78,7 +88,7 @@ final class CreatureScene: SKScene {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let creature, let touch = touches.first else { return }
+        guard tapToCheer, let creature, let touch = touches.first else { return }
         if creature.hitTest(touch.location(in: creature)) {
             creature.play(.happy, at: currentTime)
             onAnimationChange?(.happy)

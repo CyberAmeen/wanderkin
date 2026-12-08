@@ -1,0 +1,118 @@
+import Foundation
+import Observation
+
+/// Holds the player's game, saves it on the phone, and feeds it real steps.
+/// (Later the server becomes the source of truth; this stays as the local cache.)
+@MainActor
+@Observable
+final class GameStore {
+    private(set) var state: GameState
+    /// Things to celebrate, oldest first (a hatch, growing up, the gift egg).
+    private(set) var pendingEvents: [GameEvent] = []
+    private(set) var stepsToday: Int = 0
+    /// A short message when step counting isn't working.
+    private(set) var stepProblem: String?
+
+    let engine = GameEngine()
+    private let source: PedometerStepSource
+    private var rng = SystemRandomNumberGenerator()
+    private var isRefreshing = false
+    private let saveURL: URL
+
+    init(source: PedometerStepSource = PedometerStepSource()) {
+        self.source = source
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        saveURL = dir.appendingPathComponent("game.json")
+        if let data = try? Data(contentsOf: saveURL),
+           let saved = try? JSONDecoder().decode(GameState.self, from: data) {
+            state = saved
+        } else {
+            state = GameState(createdAt: Date())
+        }
+    }
+
+    // MARK: Player actions
+
+    func pickStarter(pattern: Int) {
+        engine.pickStarter(pattern: pattern, state: &state, now: Date())
+        save()
+        Task { await refresh() }
+    }
+
+    func name(_ kinID: UUID, _ name: String) {
+        engine.name(kinID, name, state: &state)
+        save()
+    }
+
+    func setBuddy(_ kinID: UUID) {
+        engine.setBuddy(kinID, state: &state)
+        save()
+    }
+
+    func dismissEvent() {
+        if !pendingEvents.isEmpty { pendingEvents.removeFirst() }
+    }
+
+    // MARK: Steps
+
+    /// Ask the phone for steps since the last count and apply them.
+    func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        let now = Date()
+        guard source.isAvailable else {
+            stepProblem = "This device can't count steps. Use the dev buttons to test."
+            return
+        }
+        do {
+            stepsToday = try await source.steps(from: Calendar.current.startOfDay(for: now), to: now)
+            stepProblem = nil
+            guard let from = state.stepsCountedThrough else { return }
+            let steps = try await source.steps(from: from, to: now)
+            apply(steps, through: now)
+        } catch {
+            stepProblem = source.isDenied
+                ? "Wanderkin needs Motion & Fitness access to count steps. Turn it on in Settings > Privacy & Security > Motion & Fitness."
+                : "Couldn't read steps: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: Developer tools (prototype only)
+
+    func addDevSteps(_ n: Int) {
+        stepsToday += n
+        apply(n, through: state.stepsCountedThrough ?? Date())
+    }
+
+    func resetGame() {
+        state = GameState(createdAt: Date())
+        pendingEvents = []
+        save()
+    }
+
+    /// Pretend the game started yesterday, to test the day-two gift egg.
+    func devMakeItTomorrow() {
+        state.createdAt = state.createdAt.addingTimeInterval(-24 * 3600)
+        pendingEvents += engine.grantGiftEggIfDue(state: &state, now: Date())
+        save()
+    }
+
+    // MARK: Private
+
+    private func apply(_ steps: Int, through time: Date) {
+        let events = engine.addSteps(steps, through: time, state: &state, rng: &rng)
+        pendingEvents += events
+        save()
+    }
+
+    private func save() {
+        do {
+            let data = try JSONEncoder().encode(state)
+            try data.write(to: saveURL, options: .atomic)
+        } catch {
+            print("Save failed: \(error)")
+        }
+    }
+}

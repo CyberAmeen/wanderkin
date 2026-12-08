@@ -1,0 +1,79 @@
+import SwiftUI
+import UIKit
+
+/// Egg art lives in the app bundle under Eggs/ (512×512, egg centered, same baseline for all).
+enum EggArt {
+    static func fileName(_ kind: Egg.Kind) -> String {
+        switch kind {
+        case .starter(let pattern): return "starter_\(pattern % 3 + 1)"
+        case .gift: return "gift"
+        }
+    }
+
+    static func image(_ name: String) -> Image {
+        if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Eggs"),
+           let ui = UIImage(contentsOfFile: url.path) {
+            return Image(uiImage: ui)
+        }
+        return Image(systemName: "oval.portrait.fill")
+    }
+
+    /// Crack overlay for a given hatch progress: none below 50%, then light, medium, heavy.
+    static func crackLevel(_ progress: Double) -> Int {
+        switch progress {
+        case ..<0.5: return 0
+        case ..<0.75: return 1
+        case ..<0.9: return 2
+        default: return 3
+        }
+    }
+}
+
+struct EggView: View {
+    let kind: Egg.Kind
+    /// 0...1 hatch progress; cracks show from 50%.
+    var progress: Double = 0
+    /// Rock gently (used when close to hatching).
+    var wobble: Bool = false
+
+    @State private var tilt = false
+
+    var body: some View {
+        ZStack {
+            EggArt.image(EggArt.fileName(kind)).resizable().scaledToFit()
+            let level = EggArt.crackLevel(progress)
+            if level > 0 {
+                EggArt.image("crack_\(level)").resizable().scaledToFit()
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        // Rock around the egg's bottom (the art's baseline is ~80% down the canvas).
+        .rotationEffect(.degrees(wobble ? (tilt ? 6 : -6) : 0), anchor: UnitPoint(x: 0.5, y: 0.8))
+        .onAppear {
+            if wobble {
+                withAnimation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true)) { tilt = true }
+            }
+        }
+    }
+}
+
+/// The two shell halves used for the hatch pop.
+struct EggShellHalves: View {
+    let kind: Egg.Kind
+    /// 0 = closed, 1 = fully burst apart.
+    var burst: Double
+
+    var body: some View {
+        let name = EggArt.fileName(kind)
+        ZStack {
+            EggArt.image("shell_bottom_\(name)").resizable().scaledToFit()
+                .offset(y: 40 * burst)
+                .opacity(1 - burst * 0.8)
+            EggArt.image("shell_top_\(name)").resizable().scaledToFit()
+                .rotationEffect(.degrees(-35 * burst))
+                .offset(x: -60 * burst, y: -160 * burst)
+                .opacity(1 - burst)
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}

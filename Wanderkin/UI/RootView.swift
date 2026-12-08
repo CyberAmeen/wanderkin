@@ -1,0 +1,68 @@
+import SwiftUI
+
+/// Decides which screen to show, and pops up celebrations (hatches, growing up, gift eggs).
+struct RootView: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        Group {
+            if store.state.hasPickedStarter {
+                HomeView()
+            } else {
+                NestView()
+            }
+        }
+        .fullScreenCover(item: hatchBinding) { kin in
+            HatchView(kin: kin) { store.dismissEvent() }
+        }
+        .overlay(alignment: .top) { banner }
+        .task {
+            // Count steps now and every 20 seconds while the app is open.
+            while !Task.isCancelled {
+                await store.refresh()
+                try? await Task.sleep(for: .seconds(20))
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.refresh() } }
+        }
+    }
+
+    /// The Wanderkin to reveal, if the next pending event is a hatch.
+    private var hatchBinding: Binding<Wanderkin?> {
+        Binding(
+            get: {
+                guard case let .eggHatched(_, kinID)? = store.pendingEvents.first else { return nil }
+                return store.state.kin.first { $0.id == kinID }
+            },
+            set: { if $0 == nil, case .eggHatched? = store.pendingEvents.first { store.dismissEvent() } }
+        )
+    }
+
+    @ViewBuilder private var banner: some View {
+        if let event = store.pendingEvents.first, let text = bannerText(event) {
+            Text(text)
+                .font(.headline).padding(.horizontal, 18).padding(.vertical, 12)
+                .background(.orange, in: Capsule()).foregroundStyle(.white)
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .task {
+                    try? await Task.sleep(for: .seconds(3))
+                    withAnimation { store.dismissEvent() }
+                }
+                .id(text)
+        }
+    }
+
+    private func bannerText(_ event: GameEvent) -> String? {
+        switch event {
+        case .eggHatched: return nil
+        case .giftEggArrived: return "A gift egg arrived for coming back!"
+        case let .grewUp(kinID, stage):
+            let kin = store.state.kin.first { $0.id == kinID }
+            let name = kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "Your buddy"
+            return "\(name) grew up: now \(stage.title)!"
+        }
+    }
+}
