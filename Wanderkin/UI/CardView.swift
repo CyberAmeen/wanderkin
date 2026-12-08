@@ -33,6 +33,7 @@ struct CardView: View {
                             }
                             .buttonStyle(OutlineButtonStyle())
                         }
+                        HatchClipButton(kin: kin)
                     }
                     .padding()
                 }

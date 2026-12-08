@@ -13,6 +13,13 @@ struct HatchView: View {
     @State private var name = ""
     @FocusState private var nameFocused: Bool
 
+    private var namedKin: Wanderkin {
+        var k = kin
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { k.name = String(trimmed.prefix(20)) }
+        return k
+    }
+
     private var speciesName: String { kin.title(speciesName: CreatureLibrary.displayName(for: kin.species)) }
 
     var body: some View {
@@ -63,6 +70,8 @@ struct HatchView: View {
                         }
                         .buttonStyle(InkButtonStyle())
                         .padding(.horizontal, 40)
+                        // The clip uses the name typed so far.
+                        HatchClipButton(kin: namedKin).id(name)
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
