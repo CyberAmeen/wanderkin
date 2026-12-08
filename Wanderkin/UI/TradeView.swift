@@ -1,0 +1,126 @@
+import SwiftUI
+
+/// The trade window: both sides in full, preset messages only, both confirm, and any change resets
+/// both confirmations. For now the other side is a practice partner; real players arrive with the server.
+struct TradeView: View {
+    @Environment(\.theme) private var theme
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var picked: [UUID] = []
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let s = store.trade {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if !store.lastTradeArrivals.isEmpty { done } else { window(s) }
+                    }
+                    .padding()
+                }
+            }
+            .themedPage()
+            .navigationTitle(store.trade.map { "Trade with \($0.partnerName)" } ?? "Trade")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { store.closeTrade(); dismiss() } } }
+        }
+        .onAppear { if store.trade == nil { store.startPracticeTrade() } }
+    }
+
+    @ViewBuilder private func window(_ s: TradeSession) -> some View {
+        Text("Practice partner: real Wanderers arrive when the game goes online.")
+            .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
+
+        side(title: "\(s.partnerName) offers", kin: s.theirs, confirmed: s.hasConfirmed(.them))
+        side(title: "You offer", kin: s.mine, confirmed: s.hasConfirmed(.me))
+
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Pick what to offer").heading(.title3)
+            let mine = store.state.kin.filter { !store.untradeable.contains($0.id) }
+            if mine.isEmpty {
+                Text("Your walking buddy, First Kin and busy animals can't be traded.").font(.nunito(.subheadline))
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 10)], spacing: 10) {
+                ForEach(mine) { k in
+                    let on = picked.contains(k.id)
+                    Button {
+                        if on { picked.removeAll { $0 == k.id } }
+                        else if picked.count < TradeSession.maxPerSide { picked.append(k.id) }
+                        store.setMyOffer(picked)
+                    } label: {
+                        VStack(spacing: 2) {
+                            CreatureThumbnail(species: k.species, morph: k.morph, coat: k.coat).frame(height: 60)
+                            Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.caption2, .bold)).lineLimit(1)
+                        }
+                        .padding(6).frame(maxWidth: .infinity)
+                        .background(on ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(on ? theme.accent : .clear, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding().paperCard()
+
+        // Preset messages only.
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(s.messages.suffix(4).enumerated()), id: \.offset) { _, m in
+                Text("\(m.side == .me ? "You" : s.partnerName): \(m.preset.text)")
+                    .font(.nunito(.subheadline, m.side == .me ? .regular : .bold))
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(TradeMessage.Preset.allCases, id: \.self) { p in
+                        Button(p.text) { store.say(p) }.buttonStyle(OutlineButtonStyle())
+                    }
+                }
+            }
+        }
+        .padding().paperCard()
+
+        if let error { Text(error).foregroundStyle(.red).font(.nunito(.footnote)) }
+        Text("Both of you confirm. If either side changes anything, both confirmations reset.")
+            .font(.nunito(.caption)).foregroundStyle(theme.muted)
+        Button(s.hasConfirmed(.me) ? "Waiting for \(s.partnerName)…" : "Confirm trade") { error = store.confirmTrade() }
+            .buttonStyle(InkButtonStyle())
+            .disabled(s.hasConfirmed(.me) || (s.mine.isEmpty && s.theirs.isEmpty))
+            .frame(maxWidth: .infinity)
+    }
+
+    private func side(title: String, kin: [Wanderkin], confirmed: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(title).heading(.title3)
+                Spacer()
+                if confirmed { Label("Confirmed", systemImage: "checkmark.seal.fill").font(.nunito(.caption, .bold)).foregroundStyle(.tint) }
+            }
+            if kin.isEmpty { Text("Nothing yet").font(.nunito(.subheadline)).foregroundStyle(theme.muted) }
+            ForEach(kin) { k in
+                HStack(spacing: 12) {
+                    CreatureThumbnail(species: k.species, morph: k.morph, coat: k.coat).frame(width: 70, height: 60)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.headline, .bold))
+                        Text("\((CreatureLibrary.catalog.info(k.species)?.rarity ?? .common).title) · \(CreatureLibrary.title(for: k)) · \(k.stage(store.engine.balance).title)")
+                            .font(.nunito(.caption)).foregroundStyle(theme.muted)
+                        MorphTags(kin: k)
+                        Text("\(k.stepsTogether.formatted()) steps walked · traded \(k.tradeCount ?? 0)×")
+                            .font(.nunito(.caption2)).foregroundStyle(theme.muted)
+                    }
+                }
+            }
+        }
+        .padding().paperCard()
+    }
+
+    private var done: some View {
+        VStack(spacing: 14) {
+            Text("Trade complete!").heading(.title)
+            ForEach(store.lastTradeArrivals) { k in
+                CreatureView(kin: k, animation: .happy).frame(height: 200)
+                Text("\(CreatureLibrary.title(for: k)) joined you").font(.nunito(.headline, .bold))
+            }
+            Button("Done") { store.closeTrade(); dismiss() }.buttonStyle(InkButtonStyle())
+        }
+        .frame(maxWidth: .infinity)
+    }
+}

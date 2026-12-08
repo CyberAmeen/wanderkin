@@ -92,6 +92,71 @@ final class GameStore {
 
     var busyParents: Set<UUID> { engine.busyParents(state).union(engine.awayKin(state)) }
 
+    // MARK: Trading
+
+    /// The open trade window, if any.
+    private(set) var trade: TradeSession?
+    @ObservationIgnored private var partner: PracticePartner?
+    /// Set when a trade finishes: the animals that arrived.
+    private(set) var lastTradeArrivals: [Wanderkin] = []
+
+    var untradeable: Set<UUID> { engine.untradeable(state) }
+
+    /// Open a trade with a practice partner (until the server can match real players).
+    func startPracticeTrade() {
+        let p = PracticePartner(name: PracticePartner.names.randomElement()!)
+        partner = p
+        var s = TradeSession(partnerName: p.name)
+        s.setOffer(PracticePartner.makeOffer(coats: engine.coats), side: .them)
+        s.say(.hello, from: .them, at: Date())
+        trade = s
+        lastTradeArrivals = []
+    }
+
+    func setMyOffer(_ ids: [UUID]) {
+        guard var s = trade else { return }
+        s.setOffer(ids.compactMap { id in state.kin.first { $0.id == id } }, side: .me)
+        trade = s
+        partnerReacts(confirming: false)
+    }
+
+    func say(_ m: TradeMessage.Preset) {
+        trade?.say(m, from: .me, at: Date())
+    }
+
+    /// I confirm the trade as shown. The partner then decides; if both confirmed, the trade happens.
+    func confirmTrade() -> String? {
+        guard var s = trade else { return nil }
+        s.confirm(.me, revision: s.revision)
+        trade = s
+        partnerReacts(confirming: true)
+        guard let done = trade, done.isComplete else { return nil }
+        switch engine.completeTrade(done, me: "You", state: &state, now: Date()) {
+        case .success(let arrived):
+            lastTradeArrivals = arrived
+            trade?.say(.thanks, from: .them, at: Date())
+            save()
+            return nil
+        case .failure(.isBuddy): return "Your walking buddy can't be traded. Pick another buddy first."
+        case .failure(.firstKin): return "Your First Kin stays with you."
+        case .failure(.busy): return "One of them is on a trip or looking after an egg."
+        case .failure: return "That trade couldn't go through."
+        }
+    }
+
+    func closeTrade() {
+        if trade?.isComplete != true { trade?.cancel() }
+        trade = nil
+    }
+
+    private func partnerReacts(confirming: Bool) {
+        guard let p = partner, var s = trade else { return }
+        let r = p.react(to: s)
+        if let m = r.message, s.messages.last?.preset != m || s.messages.last?.side != .them { s.say(m, from: .them, at: Date()) }
+        if r.confirms && confirming { s.confirm(.them, revision: s.revision) }
+        trade = s
+    }
+
     // MARK: Elders
 
     func mergeIntoElder(keeper: UUID, others: [UUID]) -> Result<Wanderkin, GameEngine.ElderError> {

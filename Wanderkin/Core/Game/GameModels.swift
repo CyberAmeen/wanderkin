@@ -84,6 +84,10 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var constellation: String?
     /// Real-world coat colour (base animals with coat art). Hidden while a morph shows.
     public var coat: String?
+    /// Where it's been: hatched by, then each trade (travels with the animal).
+    public var history: [KinHistoryEntry]?
+    /// How many times it has changed hands.
+    public var tradeCount: Int?
     /// Made by merging four Grown of its species.
     public var isElder: Bool?
 
@@ -136,6 +140,8 @@ public struct GameState: Codable, Equatable {
     /// Walking-party bonus already used today (resets each day).
     public var partyBonusDay: Date?
     public var partyStepsToday: Int?
+    /// Trades completed.
+    public var trades: Int?
     /// Wanderkin out exploring (nil in older saves).
     public var expeditions: [Expedition]?
     public var giftEggGranted = false

@@ -8,6 +8,7 @@ struct HomeView: View {
     @State private var showDev = false
     @State private var showPair = false
     @State private var showElder = false
+    @State private var showTrade = false
     @State private var cardKin: Wanderkin?
     @State private var giveSpecies = "owl"
 
@@ -31,6 +32,7 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
                         Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
                         Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
                     } label: { Image(systemName: "ellipsis.circle") }
@@ -39,6 +41,7 @@ struct HomeView: View {
             .sheet(isPresented: $showRigLab) { RigLabView() }
             .sheet(isPresented: $showPair) { PairView() }
             .sheet(isPresented: $showElder) { ElderView() }
+            .sheet(isPresented: $showTrade) { TradeView() }
             .sheet(item: $cardKin) { kin in CardView(kinID: kin.id) }
         }
     }
