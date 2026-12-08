@@ -43,6 +43,9 @@ targets:
         buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
+      # Firebase client config (not secret; it ships in every app). Project wanderkin-7496c.
+      - path: Wanderkin/Resources/GoogleService-Info.plist
+        buildPhase: resources
     dependencies:
       - package: Firebase
         product: FirebaseCore
