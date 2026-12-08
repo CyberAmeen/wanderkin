@@ -3,39 +3,39 @@
  "displayName": "Coonfox",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 125,
+ "legLength": 145,
  "pivots": {
   "body": [
-   494,
-   761
+   508,
+   765
   ],
   "ears": [
-   754,
-   345
+   764,
+   237
   ],
   "far_back_leg": [
-   408,
-   761
+   418,
+   765
   ],
   "far_front_leg": [
-   676,
-   761
+   699,
+   765
   ],
   "head": [
-   525,
-   521
+   544,
+   616
   ],
   "near_back_leg": [
-   306,
-   761
+   307,
+   765
   ],
   "near_front_leg": [
-   587,
-   761
+   606,
+   765
   ],
   "tail": [
-   291,
-   449
+   290,
+   583
   ]
  }
 }

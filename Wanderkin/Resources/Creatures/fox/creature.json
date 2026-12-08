@@ -3,39 +3,39 @@
  "displayName": "Fox",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 121,
+ "legLength": 125,
  "pivots": {
   "body": [
-   495,
-   752
+   486,
+   748
   ],
   "ears": [
-   720,
-   400
+   748,
+   304
   ],
   "far_back_leg": [
-   410,
-   752
+   399,
+   748
   ],
   "far_front_leg": [
-   685,
-   752
+   670,
+   748
   ],
   "head": [
-   620,
-   560
+   512,
+   610
   ],
   "near_back_leg": [
-   300,
-   752
+   297,
+   748
   ],
   "near_front_leg": [
-   585,
-   752
+   577,
+   748
   ],
   "tail": [
-   315,
-   620
+   278,
+   582
   ]
  }
 }

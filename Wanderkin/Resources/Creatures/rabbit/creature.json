@@ -1,0 +1,41 @@
+{
+ "name": "rabbit",
+ "displayName": "Rabbit",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   451,
+   835
+  ],
+  "ears": [
+   740,
+   178
+  ],
+  "far_back_leg": [
+   360,
+   835
+  ],
+  "far_front_leg": [
+   636,
+   835
+  ],
+  "head": [
+   497,
+   654
+  ],
+  "near_back_leg": [
+   248,
+   835
+  ],
+  "near_front_leg": [
+   559,
+   835
+  ],
+  "tail": [
+   229,
+   607
+  ]
+ }
+}

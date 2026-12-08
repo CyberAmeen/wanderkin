@@ -3,7 +3,7 @@
   python3 Tools/import_creature.py <split dir> [display name]
 
 <split dir> holds <name>_<part>.png (8 parts, 1024x1024) and <name>_pivots.json, as made by
-art/rig-test/split.py. Writes Wanderkin/Resources/Creatures/<name>/ with creature.json:
+art/creatures/ (made by the art pipeline). Writes Wanderkin/Resources/Creatures/<name>/ with creature.json:
 leg length is measured from the leg images, and the body pivot is set between the leg tops.
 """
 import json, os, shutil, sys

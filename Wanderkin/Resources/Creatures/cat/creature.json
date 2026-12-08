@@ -3,39 +3,39 @@
  "displayName": "Cat",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 123,
+ "legLength": 137,
  "pivots": {
   "body": [
-   538,
-   778
+   527,
+   764
   ],
   "ears": [
-   720,
-   420
+   775,
+   267
   ],
   "far_back_leg": [
-   450,
-   778
+   438,
+   764
   ],
   "far_front_leg": [
-   715,
-   778
+   699,
+   764
   ],
   "head": [
-   660,
-   560
+   566,
+   626
   ],
   "near_back_leg": [
-   345,
-   778
+   344,
+   764
   ],
   "near_front_leg": [
-   640,
-   778
+   628,
+   764
   ],
   "tail": [
-   350,
-   600
+   325,
+   598
   ]
  }
 }
