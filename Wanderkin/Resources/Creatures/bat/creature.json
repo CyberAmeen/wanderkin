@@ -1,0 +1,41 @@
+{
+ "name": "bat",
+ "displayName": "Bat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 92,
+ "pivots": {
+  "body": [
+   502,
+   845
+  ],
+  "crest": [
+   620,
+   430
+  ],
+  "far_leg": [
+   440,
+   845
+  ],
+  "far_wing": [
+   500,
+   600
+  ],
+  "head": [
+   620,
+   580
+  ],
+  "near_leg": [
+   565,
+   845
+  ],
+  "near_wing": [
+   560,
+   600
+  ],
+  "tail": [
+   400,
+   800
+  ]
+ }
+}

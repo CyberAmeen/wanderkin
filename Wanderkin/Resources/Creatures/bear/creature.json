@@ -1,0 +1,41 @@
+{
+ "name": "bear",
+ "displayName": "Bear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 139,
+ "pivots": {
+  "body": [
+   412,
+   747
+  ],
+  "ears": [
+   693,
+   193
+  ],
+  "far_back_leg": [
+   298,
+   747
+  ],
+  "far_front_leg": [
+   697,
+   747
+  ],
+  "head": [
+   403,
+   460
+  ],
+  "near_back_leg": [
+   153,
+   747
+  ],
+  "near_front_leg": [
+   499,
+   747
+  ],
+  "tail": [
+   110,
+   367
+  ]
+ }
+}

@@ -70,8 +70,8 @@
       "comment": "hops with wing flaps",
       "channels": [
         {"part": "root", "prop": "dy", "amp": 80, "wave": "hop", "period": 0.6},
-        {"part": "near_wing", "prop": "angle", "base": 8, "amp": 10, "wave": "sin", "period": 0.15},
-        {"part": "far_wing", "prop": "angle", "base": 8, "amp": 10, "wave": "sin", "period": 0.15, "phase": 0.1},
+        {"part": "near_wing", "prop": "angle", "base": 18, "amp": 22, "wave": "sin", "period": 0.15},
+        {"part": "far_wing", "prop": "angle", "base": 18, "amp": 22, "wave": "sin", "period": 0.15, "phase": 0.1},
         {"part": "near_leg", "prop": "angle", "amp": -20, "wave": "hop", "period": 0.6},
         {"part": "far_leg", "prop": "angle", "amp": -20, "wave": "hop", "period": 0.6},
         {"part": "tail", "prop": "angle", "amp": 12, "wave": "sin", "period": 0.3},

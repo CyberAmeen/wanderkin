@@ -1,0 +1,41 @@
+{
+ "name": "deer",
+ "displayName": "Deer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 221,
+ "pivots": {
+  "body": [
+   457,
+   762
+  ],
+  "ears": [
+   751,
+   146
+  ],
+  "far_back_leg": [
+   354,
+   762
+  ],
+  "far_front_leg": [
+   644,
+   762
+  ],
+  "head": [
+   519,
+   586
+  ],
+  "near_back_leg": [
+   254,
+   762
+  ],
+  "near_front_leg": [
+   577,
+   762
+  ],
+  "tail": [
+   234,
+   541
+  ]
+ }
+}

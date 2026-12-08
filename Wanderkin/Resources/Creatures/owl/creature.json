@@ -1,0 +1,41 @@
+{
+ "name": "owl",
+ "displayName": "Owl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   522,
+   855
+  ],
+  "crest": [
+   600,
+   315
+  ],
+  "far_leg": [
+   450,
+   855
+  ],
+  "far_wing": [
+   500,
+   560
+  ],
+  "head": [
+   590,
+   520
+  ],
+  "near_leg": [
+   595,
+   855
+  ],
+  "near_wing": [
+   520,
+   530
+  ],
+  "tail": [
+   400,
+   820
+  ]
+ }
+}

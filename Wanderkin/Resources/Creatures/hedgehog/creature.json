@@ -1,0 +1,41 @@
+{
+ "name": "hedgehog",
+ "displayName": "Hedgehog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 69,
+ "pivots": {
+  "body": [
+   446,
+   821
+  ],
+  "ears": [
+   650,
+   505
+  ],
+  "far_back_leg": [
+   366,
+   821
+  ],
+  "far_front_leg": [
+   622,
+   821
+  ],
+  "head": [
+   640,
+   700
+  ],
+  "near_back_leg": [
+   258,
+   821
+  ],
+  "near_front_leg": [
+   539,
+   821
+  ],
+  "tail": [
+   180,
+   600
+  ]
+ }
+}

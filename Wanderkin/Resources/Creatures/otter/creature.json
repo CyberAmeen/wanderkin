@@ -1,0 +1,41 @@
+{
+ "name": "otter",
+ "displayName": "Otter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 57,
+ "pivots": {
+  "body": [
+   532,
+   706
+  ],
+  "ears": [
+   700,
+   440
+  ],
+  "far_back_leg": [
+   452,
+   706
+  ],
+  "far_front_leg": [
+   704,
+   706
+  ],
+  "head": [
+   650,
+   575
+  ],
+  "near_back_leg": [
+   348,
+   706
+  ],
+  "near_front_leg": [
+   626,
+   706
+  ],
+  "tail": [
+   256,
+   640
+  ]
+ }
+}
