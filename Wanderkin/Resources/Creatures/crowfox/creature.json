@@ -1,0 +1,41 @@
+{
+ "name": "crowfox",
+ "displayName": "Crowfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 131,
+ "pivots": {
+  "body": [
+   549,
+   727
+  ],
+  "ears": [
+   680,
+   420
+  ],
+  "far_back_leg": [
+   495,
+   727
+  ],
+  "far_front_leg": [
+   700,
+   727
+  ],
+  "head": [
+   640,
+   555
+  ],
+  "near_back_leg": [
+   387,
+   727
+  ],
+  "near_front_leg": [
+   615,
+   727
+  ],
+  "tail": [
+   370,
+   620
+  ]
+ }
+}

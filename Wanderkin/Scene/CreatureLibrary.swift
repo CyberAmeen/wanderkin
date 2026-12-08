@@ -44,7 +44,11 @@ enum CreatureLibrary {
     /// nil means nothing to draw (e.g. mythics before their art exists).
     static func artSpecies(for species: String) -> String? {
         if hasArt(species) { return species }
-        if case let .hybrid(_, body)? = catalog.info(species)?.kind, hasArt(body) { return body }
+        if case let .hybrid(features, body)? = catalog.info(species)?.kind {
+            // Unnamed hybrids' art lives under "<features><body>" (e.g. foxrabbit = fox features, rabbit body).
+            if hasArt(features + body) { return features + body }
+            if hasArt(body) { return body }
+        }
         return nil
     }
 

@@ -1,0 +1,41 @@
+{
+ "name": "foxcrow",
+ "displayName": "Foxcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 115,
+ "pivots": {
+  "body": [
+   545,
+   835
+  ],
+  "crest": [
+   670,
+   440
+  ],
+  "far_leg": [
+   470,
+   835
+  ],
+  "far_wing": [
+   560,
+   620
+  ],
+  "head": [
+   620,
+   600
+  ],
+  "near_leg": [
+   620,
+   835
+  ],
+  "near_wing": [
+   580,
+   620
+  ],
+  "tail": [
+   420,
+   800
+  ]
+ }
+}

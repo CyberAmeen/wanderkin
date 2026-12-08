@@ -1,0 +1,41 @@
+{
+ "name": "foxsquirrel",
+ "displayName": "Foxsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 65,
+ "pivots": {
+  "body": [
+   517,
+   866
+  ],
+  "ears": [
+   660,
+   510
+  ],
+  "far_back_leg": [
+   457,
+   866
+  ],
+  "far_front_leg": [
+   688,
+   866
+  ],
+  "head": [
+   640,
+   710
+  ],
+  "near_back_leg": [
+   332,
+   866
+  ],
+  "near_front_leg": [
+   590,
+   866
+  ],
+  "tail": [
+   400,
+   680
+  ]
+ }
+}

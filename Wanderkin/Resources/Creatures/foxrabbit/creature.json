@@ -1,0 +1,41 @@
+{
+ "name": "foxrabbit",
+ "displayName": "Foxrabbit",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 90,
+ "pivots": {
+  "body": [
+   485,
+   860
+  ],
+  "ears": [
+   600,
+   470
+  ],
+  "far_back_leg": [
+   420,
+   860
+  ],
+  "far_front_leg": [
+   690,
+   860
+  ],
+  "head": [
+   620,
+   720
+  ],
+  "near_back_leg": [
+   270,
+   860
+  ],
+  "near_front_leg": [
+   560,
+   860
+  ],
+  "tail": [
+   190,
+   700
+  ]
+ }
+}

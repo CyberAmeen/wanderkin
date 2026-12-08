@@ -108,8 +108,9 @@ enum HatchClip {
             rarity = CreatureLibrary.catalog.info(kin.species)?.rarity ?? .common
             atlas = kin.morph == .starlit || rarity == .mythic
             let p = Theme.Palette.self
-            bands = atlas ? [p.indigoDeep, UIColor(Color(hex: 0x171A44)), p.indigo].map { UIColor($0) }
-                          : [p.cream, UIColor(Color(hex: 0xF7DDBE)), p.peach].map { UIColor($0) }
+            let swatches: [Color] = atlas ? [p.indigoDeep, Color(hex: 0x171A44), p.indigo]
+                                          : [p.cream, Color(hex: 0xF7DDBE), p.peach]
+            bands = swatches.map { UIColor($0) }
             text = UIColor(atlas ? p.starlight : p.ink)
             muted = UIColor(atlas ? p.mist : p.ink.opacity(0.65))
             accent = UIColor(atlas ? p.gold : p.sunset)

@@ -1,0 +1,41 @@
+{
+ "name": "rabbitfox",
+ "displayName": "Rabbitfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 102,
+ "pivots": {
+  "body": [
+   500,
+   833
+  ],
+  "ears": [
+   690,
+   470
+  ],
+  "far_back_leg": [
+   423,
+   833
+  ],
+  "far_front_leg": [
+   678,
+   833
+  ],
+  "head": [
+   660,
+   690
+  ],
+  "near_back_leg": [
+   325,
+   833
+  ],
+  "near_front_leg": [
+   574,
+   833
+  ],
+  "tail": [
+   350,
+   650
+  ]
+ }
+}
