@@ -27,11 +27,13 @@ final class DenScene: SKScene {
         static let maxX: CGFloat = 1940
         /// The pond (animals don't stand in it).
         static let pond = CGRect(x: 1440 - 300, y: 1552 - 120, width: 600, height: 230)
-        static let nest = CGPoint(x: 1250, y: 1240)
+        static let nest = CGPoint(x: 1290, y: 1245)
         static let window = CGPoint(x: 1055, y: 923)
         static let lantern = CGPoint(x: 1198, y: 966)
-        /// Width of a front-row animal, in canvas pixels.
-        static let creatureWidth: CGFloat = 400
+        /// Width of a front-row animal's 1024px rig canvas, in den canvas pixels (the animal fills ~60% of it).
+        static let creatureWidth: CGFloat = 620
+        /// Width of a front-row decor item's 256px image, in den canvas pixels.
+        static let decorWidth: CGFloat = 360
     }
 
     private var residents: [Resident] = []
@@ -187,7 +189,7 @@ final class DenScene: SKScene {
             tintDecor(node)
             node.position = CGPoint(x: (CGFloat(x) - 0.5) * size.width * 0.9, y: laneY(depth))
             // Decor art is 256px with the item standing on the bottom edge.
-            node.setScale(depthScale(depth) * Canvas.creatureWidth * 0.95 * artScale / 256)
+            node.setScale(depthScale(depth) * Canvas.decorWidth * artScale / 256)
             node.zPosition = 10 + depth * 800 - 1
         }
     }
@@ -197,7 +199,7 @@ final class DenScene: SKScene {
         nestNode.removeAllChildren()
         guard !eggKinds.isEmpty else { return }
         let base = point(Canvas.nest)
-        let eggW = 150 * artScale
+        let eggW = 120 * artScale
         let shown = Array(eggKinds.prefix(3))
         for (i, kind) in shown.enumerated() {
             guard let url = Bundle.main.url(forResource: EggArt.fileName(kind), withExtension: "png", subdirectory: "Eggs"),
@@ -216,7 +218,7 @@ final class DenScene: SKScene {
             nestNode.addChild(egg)
         }
         // A woven rim in front of the eggs.
-        let rim = SKShapeNode(ellipseOf: CGSize(width: 230 * artScale, height: 52 * artScale))
+        let rim = SKShapeNode(ellipseOf: CGSize(width: 200 * artScale, height: 44 * artScale))
         rim.fillColor = UIColor(red: 0.71, green: 0.52, blue: 0.33, alpha: 1)
         rim.strokeColor = UIColor(red: 0.36, green: 0.24, blue: 0.14, alpha: 1)
         rim.lineWidth = max(2, 8 * artScale)
@@ -354,7 +356,7 @@ final class DenScene: SKScene {
             if timeOfDay.isSleepy { continue }
             if let target = r.target {
                 // Walk across the meadow: depth changes slower than x, as if seen from above.
-                let speed = Canvas.creatureWidth * artScale * 0.35 * depthScale(r.depth)
+                let speed = Canvas.creatureWidth * artScale * 0.22 * depthScale(r.depth)
                 let dx = target.x - r.node.position.x
                 let dDepth = target.depth - r.depth
                 let screenDY = dDepth * (Canvas.frontY - Canvas.backY) * artScale
@@ -429,7 +431,7 @@ final class DenScene: SKScene {
         let depth = nearestRow(p.y)
         d.node.position = CGPoint(x: min(half, max(-half, p.x)), y: laneY(depth))
         d.node.zPosition = 10 + depth * 800 - 1
-        d.node.setScale(depthScale(depth) * Canvas.creatureWidth * 0.95 * artScale / 256 * 1.08)
+        d.node.setScale(depthScale(depth) * Canvas.decorWidth * artScale / 256 * 1.08)
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
