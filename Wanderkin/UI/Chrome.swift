@@ -393,3 +393,26 @@ struct RoundIcon: View {
             }
     }
 }
+
+// MARK: Star field
+
+/// A quiet field of fixed stars behind night screens (seeded, so it never jumps between screens).
+struct StarField: View {
+    var count = 90
+    var body: some View {
+        Canvas { ctx, size in
+            var rng = SeededRandom(seed: 0x57A2)
+            for i in 0..<count {
+                let x = Double.random(in: 0...1, using: &rng) * size.width
+                let y = Double.random(in: 0...1, using: &rng) * size.height
+                let r = Double.random(in: 0.5...1.6, using: &rng)
+                let a = Double.random(in: 0.25...0.8, using: &rng)
+                let gold = i % 9 == 0
+                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                         with: .color((gold ? Theme.Palette.gold : Theme.Palette.starlight).opacity(a)))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

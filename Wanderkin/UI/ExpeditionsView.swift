@@ -11,31 +11,41 @@ struct ExpeditionsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Text("Every step you walk, they travel one step too. Longer trips bring home bigger finds.")
-                        .font(.nunito(.footnote)).foregroundStyle(theme.muted)
-                }
-                if trips.isEmpty {
-                    Section { Text("Nobody is out right now.").foregroundStyle(theme.muted) }
-                }
-                ForEach(trips) { trip in
-                    TripRow(trip: trip, kin: store.state.kin.first { $0.id == trip.kinID }) {
-                        let kin = store.state.kin.first { $0.id == trip.kinID }
-                        if let find = store.collectExpedition(trip.id), let kin {
-                            opened = OpenedTrip(kin: kin, find: find)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ScreenTitle(title: "Trips", subtitle: "Every step you walk, they travel one step too.")
+                    if trips.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "map").font(.system(size: 34, weight: .bold)).foregroundStyle(theme.accent)
+                            Text("Nobody is out right now").heading(.title3)
+                            Text("Longer trips bring home bigger finds.").font(.nunito(.subheadline, .bold)).foregroundStyle(theme.muted)
                         }
+                        .frame(maxWidth: .infinity).padding(.vertical, 26).paperCard()
                     }
-                }
-                Section {
-                    Button("Send someone exploring", systemImage: "map") { showSend = true }
-                        .disabled(trips.count >= store.expeditionRules.maxTrips)
-                } footer: {
+                    ForEach(trips) { trip in
+                        TripRow(trip: trip, kin: store.state.kin.first { $0.id == trip.kinID }) {
+                            let kin = store.state.kin.first { $0.id == trip.kinID }
+                            if let find = store.collectExpedition(trip.id), let kin {
+                                opened = OpenedTrip(kin: kin, find: find)
+                            }
+                        }
+                        .padding(14).paperCard()
+                    }
+                    Button { showSend = true } label: {
+                        Label("Send someone exploring", systemImage: "map.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(InkButtonStyle())
+                    .disabled(trips.count >= store.expeditionRules.maxTrips)
                     Text("Up to \(store.expeditionRules.maxTrips) trips at a time. Your walking buddy stays with you.")
+                        .font(.nunito(.footnote, .bold)).foregroundStyle(theme.muted)
+                        .frame(maxWidth: .infinity)
                 }
+                .frame(maxWidth: 640)
+                .padding(.horizontal, 18).padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
             .themedPage()
-            .navigationTitle("Trips")
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showSend) { SendTripView() }
             .sheet(item: $opened) { TripFindView(opened: $0) }
         }
@@ -59,19 +69,17 @@ private struct TripRow: View {
             if let kin { CreatureThumbnail(species: kin.species, morph: kin.morph, coat: kin.coat).frame(width: 64, height: 56) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(kin?.name ?? kin.map { CreatureLibrary.displayName(for: $0.species) } ?? "Wanderkin")
-                    .font(.nunito(.headline, .bold))
-                Text(trip.length.title).font(.nunito(.caption)).foregroundStyle(theme.muted)
+                    .heading(.title3)
+                Text(trip.length.title).font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
                 ThemedBar(value: trip.progress)
                 if !trip.isBack {
-                    Text("\(trip.stepsLeft.formatted()) steps to go").font(.nunito(.caption2)).foregroundStyle(theme.muted)
+                    Text("\(trip.stepsLeft.formatted()) steps to go").font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
                 }
             }
             if trip.isBack {
                 Button("Open", action: collect).buttonStyle(InkButtonStyle(compact: true))
             }
         }
-        .padding(.vertical, 4)
-        .listRowBackground(theme.card)
     }
 }
 

@@ -12,9 +12,7 @@ struct DenView: View {
         ZStack(alignment: .top) {
             SpriteView(scene: scene).ignoresSafeArea()
             HStack {
-                Label("\((store.state.wallet ?? 0).formatted()) steps", systemImage: "shoeprints.fill")
-                    .font(.nunito(.headline, .bold)).padding(.horizontal, 14).padding(.vertical, 8)
-                    .paperCard(radius: 22)
+                StickerChip(text: "\((store.state.wallet ?? 0).formatted()) steps", systemImage: "shoeprints.fill")
                 Spacer()
                 if !(store.state.decor ?? []).isEmpty {
                     Button { arranging.toggle(); scene.isArranging = arranging } label: {

@@ -251,7 +251,13 @@ struct ThemedPage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background(theme.page.ignoresSafeArea())
+            .background {
+                ZStack {
+                    theme.page
+                    if theme.isAtlas { StarField() }
+                }
+                .ignoresSafeArea()
+            }
             .foregroundStyle(theme.text)
             .toolbarBackground(theme.page, for: .navigationBar)
             .toolbarColorScheme(theme.isAtlas ? .dark : .light, for: .navigationBar)

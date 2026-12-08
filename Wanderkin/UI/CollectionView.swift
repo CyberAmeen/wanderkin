@@ -15,8 +15,12 @@ struct CollectionView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18, pinnedViews: []) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("\(found.count) of \(catalog.totalSpecies) found").heading(.title2)
+                    ScreenTitle(title: "Book", subtitle: "Every Wanderkin you've found")
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(found.count)").font(theme.number(40))
+                            Text("of \(catalog.totalSpecies) found").font(.nunito(.headline, .black)).foregroundStyle(theme.muted)
+                        }
                         ThemedBar(value: Double(found.count) / Double(max(1, catalog.totalSpecies)))
                         Picker("Show", selection: $showOnly) {
                             ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
@@ -49,10 +53,12 @@ struct CollectionView: View {
                         }
                     }
                 }
-                .padding()
+                .frame(maxWidth: 760)
+                .padding(.horizontal, 18).padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
             .themedPage()
-            .navigationTitle("Book")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -81,9 +87,15 @@ private struct BookTile: View {
             }
             .frame(height: 56)
             Text(found ? info.name : (isMythic ? "Secret" : "???"))
-                .font(.nunito(.caption2, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                .font(.nunito(.caption2, .black)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(6).frame(maxWidth: .infinity)
-        .background(found ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 12))
+        .background(found ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            if found {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(theme.line.opacity(theme.isAtlas ? 0.6 : 1), lineWidth: theme.isAtlas ? 1 : 2)
+            }
+        }
     }
 }
