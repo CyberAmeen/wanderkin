@@ -1,0 +1,27 @@
+rules_version = '2';
+// The server owns every Wanderkin (design doc "Trading"): the app can read its own things,
+// but every change goes through Cloud Functions, which check the rules first.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /kin/{kinId} {
+      // Your own animals, plus any animal shown in a trade window you're part of (via the trade doc's snapshot).
+      allow read: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow write: if false;
+    }
+    match /trades/{tradeId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.players;
+      allow write: if false;
+    }
+    match /friendCodes/{code} {
+      allow read, write: if false;
+    }
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
