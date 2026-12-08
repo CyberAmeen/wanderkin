@@ -16,15 +16,15 @@ enum MorphLook {
         let controls = CIFilter.colorControls()
         switch morph {
         case .shadow, .starlit:
-            mono.color = CIColor(red: 0.42, green: 0.38, blue: 0.55)
-            controls.brightness = -0.22
-            controls.contrast = 1.25
-            controls.saturation = 0.9
+            mono.color = CIColor(red: 0.62, green: 0.58, blue: 0.82)
+            controls.brightness = -0.06
+            controls.contrast = 1.05
+            controls.saturation = 1.0
         case .cloud:
-            mono.color = CIColor(red: 1.0, green: 0.97, blue: 0.95)
-            controls.brightness = 0.16
-            controls.contrast = 0.85
-            controls.saturation = 0.6
+            mono.color = CIColor(red: 1.0, green: 0.97, blue: 0.96)
+            controls.brightness = 0.36
+            controls.contrast = 0.62
+            controls.saturation = 0.7
         }
         controls.inputImage = mono.outputImage
         guard let out = controls.outputImage,
