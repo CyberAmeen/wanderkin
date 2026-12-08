@@ -3,9 +3,11 @@ import Foundation
 /// Every tunable number for the step loop in one place.
 /// PLACEHOLDER VALUES: the design doc doesn't set these yet; they're starting points to tune by feel.
 public struct GameBalance: Codable, Equatable {
-    /// Steps a starter egg needs. Low on purpose so most players hatch on day one
-    /// (today's earlier steps count too).
-    public var starterEggSteps: Int = 1_500
+    /// Steps a starter egg needs. Low on purpose so every new player hatches on day one
+    /// (Welcome Trail rung 3, Amin Dec 8 2026; steps count from 0 at install).
+    public var starterEggSteps: Int = 1_000
+    /// First-day reward ladder (see WelcomeTrail.swift). Tune thresholds here.
+    public var welcomeTrail: [WelcomeRung] = GameBalance.defaultWelcomeTrail
     /// Steps the day-two gift egg needs.
     public var giftEggSteps: Int = 3_000
     /// Steps walked together (as the walking buddy) to reach each stage.

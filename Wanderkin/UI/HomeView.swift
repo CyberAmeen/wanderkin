@@ -14,6 +14,10 @@ struct HomeView: View {
     @State private var giveSpecies = "owl"
 
     private var balance: GameBalance { store.engine.balance }
+    /// The Welcome Trail card shows from the first egg until every rung is reached.
+    private var engineHasOpenTrail: Bool {
+        store.state.hasPickedStarter && store.engine.welcomeProgress(store.state).contains { !$0.done }
+    }
 
     /// A display-only daily goal for the step ring (not a game rule).
     private let dailyGoal = 10_000
@@ -103,6 +107,7 @@ struct HomeView: View {
     private var sheet: some View {
         VStack(spacing: 16) {
             stepsRow
+            if engineHasOpenTrail { WelcomeTrailCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
             ForEach(store.activeEvents) { event in eventCard(event) }
             if !store.state.eggs.isEmpty { eggsCard }
@@ -153,7 +158,7 @@ struct HomeView: View {
             HStack {
                 SectionLabel(text: "Walking buddy")
                 Spacer()
-                MorphTags(kin: buddy)
+                MorphTags(kin: buddy, stamps: store.state.stamps ?? [])
             }
             growthBar(buddy)
         }
@@ -354,9 +359,12 @@ struct CreatureThumbnail: View {
 /// Small badges for rare traits: "Shadow", "Starlit Eclipse · Orion", "Carries Cloud", "First Kin".
 struct MorphTags: View {
     let kin: Wanderkin
+    /// Account stamps (Welcome Trail "trailblazer"), shown on the First Kin.
+    var stamps: [String] = []
     var body: some View {
         HStack(spacing: 6) {
             if kin.isFirstKin { tag("First Kin", Theme.Palette.sunset) }
+            if kin.isFirstKin, stamps.contains("trailblazer") { tag("Trailblazer", Theme.Palette.sage) }
             if let m = kin.morph {
                 tag(m == .starlit ? "Starlit Eclipse" + (kin.constellation.map { " · \($0)" } ?? "") : m.title,
                     m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)

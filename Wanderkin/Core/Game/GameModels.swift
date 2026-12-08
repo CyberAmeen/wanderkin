@@ -150,6 +150,9 @@ public struct GameState: Codable, Equatable {
     /// Wanderkin out exploring (nil in older saves).
     public var expeditions: [Expedition]?
     public var giftEggGranted = false
+    /// Welcome Trail rungs already paid out (ids), and stamps earned (shown on the First Kin card).
+    public var welcomeClaimed: [String]?
+    public var stamps: [String]?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
@@ -162,6 +165,7 @@ public enum GameEvent: Equatable {
     case grewUp(kinID: UUID, stage: GrowthStage)
     case giftEggArrived(eggID: UUID)
     case expeditionReturned(tripID: UUID)
+    case welcomeReward(rungID: String)
 }
 
 extension Wanderkin {

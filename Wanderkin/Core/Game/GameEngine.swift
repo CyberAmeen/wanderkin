@@ -69,6 +69,7 @@ public struct GameEngine {
 
         events += advanceExpeditions(n, bonus: bonus, state: &state)
         events += hatchReadyEggs(state: &state, now: time, rng: &rng)
+        events += advanceWelcomeTrail(state: &state, now: time)
         events += grantGiftEggIfDue(state: &state, now: time)
         return events
     }

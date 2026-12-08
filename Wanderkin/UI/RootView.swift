@@ -110,6 +110,9 @@ struct RootView: View {
         switch event {
         case .eggHatched: return nil
         case .giftEggArrived: return "A gift egg arrived for coming back!"
+        case let .welcomeReward(rungID):
+            let rung = store.engine.balance.welcomeTrail.first { $0.id == rungID }
+            return rung.map { "Welcome Trail: \($0.title)!" }
         case let .expeditionReturned(tripID):
             let trip = store.state.expeditions?.first { $0.id == tripID }
             let kin = store.state.kin.first { $0.id == trip?.kinID }
