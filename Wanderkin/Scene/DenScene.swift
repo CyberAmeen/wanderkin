@@ -14,6 +14,10 @@ final class DenScene: SKScene {
         var depth: CGFloat
         var target: (x: CGFloat, depth: CGFloat)?
         var nextDecision: TimeInterval = 0
+        /// A short daytime nap ends at this time.
+        var napUntil: TimeInterval?
+        /// Walking over to say hi to this friend.
+        var visiting: UUID?
     }
 
     // MARK: Canvas geometry (art pixels, y down from the top of the 2160×2340 canvas)
@@ -145,9 +149,11 @@ final class DenScene: SKScene {
             guard let art = CreatureLibrary.artSpecies(for: k.species),
                   let spec = try? CreatureLibrary.loadSpec(art),
                   let rig = try? CreatureLibrary.loadRig(spec.rig),
-                  let textures = try? CreatureLibrary.textures(for: spec, rig: rig, morph: k.morph,
-                                                                coat: CreatureLibrary.usableCoat(k.coat, species: k.species, art: art), maxPixels: 512) else { continue }
-            let node = CreatureNode(spec: spec, rig: rig, textures: textures)
+                  // Cropped parts at 768px per canvas: sharp at front-row size on a 3x screen, light on memory.
+                  let parts = try? CreatureLibrary.croppedTextures(for: spec, rig: rig, morph: k.morph,
+                                                                   coat: CreatureLibrary.usableCoat(k.coat, species: k.species, art: art),
+                                                                   maxPixels: 768) else { continue }
+            let node = CreatureNode(spec: spec, rig: rig, art: parts)
             if k.morph == .starlit { node.addStarFreckles(seed: k.starSeed ?? 1, constellation: k.constellation) }
             node.tintEyes(morph: k.morph, carried: k.carried)
             // Spread out over the meadow; the buddy (first) stands near the front.
@@ -160,6 +166,7 @@ final class DenScene: SKScene {
             let r = Resident(kinID: k.id, node: node, depth: depth, nextDecision: currentTime + .random(in: 0.5...3))
             residents.append(r)
             place(r)
+            shade(r)
             node.play(timeOfDay.isSleepy ? .sleep : .idle, at: currentTime)
         }
 
@@ -180,6 +187,42 @@ final class DenScene: SKScene {
         r.node.setScale(scale)
         r.node.position.y = laneY(r.depth) - r.node.groundY * scale
         r.node.zPosition = 10 + r.depth * 800
+        light(r)
+    }
+
+    // MARK: Light
+
+    /// Each time of day tints the animals like the art around them (multiply-style), and animals further
+    /// back pick up a little of the sky's haze, so they sit in the scene instead of on top of it.
+    private func light(_ r: Resident) {
+        let haze = (1 - r.depth) * 0.5
+        let tint: UIColor
+        switch timeOfDay {
+        case .dawn: tint = Self.mix(UIColor(red: 1, green: 0.9, blue: 0.9, alpha: 1), Self.hazeDay, haze)
+        case .day: tint = Self.mix(UIColor(red: 1, green: 0.99, blue: 0.95, alpha: 1), Self.hazeDay, haze)
+        case .sunset: tint = Self.mix(UIColor(red: 1, green: 0.86, blue: 0.74, alpha: 1), UIColor(red: 0.95, green: 0.8, blue: 0.82, alpha: 1), haze)
+        case .night: tint = Self.mix(UIColor(red: 0.6, green: 0.63, blue: 0.9, alpha: 1), UIColor(red: 0.5, green: 0.53, blue: 0.82, alpha: 1), haze)
+        }
+        r.node.setLighting(tint, amount: 1)
+    }
+
+    private static let hazeDay = UIColor(red: 0.9, green: 0.95, blue: 1, alpha: 1)
+
+    private static func mix(_ a: UIColor, _ b: UIColor, _ t: CGFloat) -> UIColor {
+        var (ar, ag, ab, aa): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        var (br, bg, bb, ba): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        a.getRed(&ar, green: &ag, blue: &ab, alpha: &aa)
+        b.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        return UIColor(red: ar + (br - ar) * t, green: ag + (bg - ag) * t, blue: ab + (bb - ab) * t, alpha: 1)
+    }
+
+    /// Shadows take the ground's colour: deep meadow green by day, indigo at night.
+    private func shade(_ r: Resident) {
+        switch timeOfDay {
+        case .night: r.node.setShadow(color: UIColor(red: 0.02, green: 0.03, blue: 0.12, alpha: 1), strength: 0.9)
+        case .sunset: r.node.setShadow(color: UIColor(red: 0.22, green: 0.12, blue: 0.16, alpha: 1), strength: 0.75)
+        default: r.node.setShadow(color: UIColor(red: 0.12, green: 0.24, blue: 0.1, alpha: 1), strength: 0.7)
+        }
     }
 
     private func layoutDecor() {
@@ -274,6 +317,7 @@ final class DenScene: SKScene {
         if t.isSleepy != wasSleepy {
             for r in residents { r.node.play(t.isSleepy ? .sleep : .idle, at: currentTime) }
         }
+        for r in residents { light(r); shade(r) }
     }
 
     // MARK: Ambient life
@@ -354,6 +398,15 @@ final class DenScene: SKScene {
             r.node.update(at: time)
             defer { residents[i] = r }
             if timeOfDay.isSleepy { continue }
+            if let nap = r.napUntil {
+                guard time >= nap else { continue }
+                // Wake up with a big stretch.
+                r.napUntil = nil
+                r.node.play(.idle, at: time)
+                r.node.perform(.stretch, at: time)
+                r.nextDecision = time + 2.5
+                continue
+            }
             if let target = r.target {
                 // Walk across the meadow: depth changes slower than x, as if seen from above.
                 let speed = Canvas.creatureWidth * artScale * 0.22 * depthScale(r.depth)
@@ -364,27 +417,88 @@ final class DenScene: SKScene {
                 if dist < 3 {
                     r.target = nil
                     r.node.play(.idle, at: time)
-                    r.nextDecision = time + Double.random(in: 2...6)
+                    r.node.bounce(-0.05) // settle on arrival
+                    r.nextDecision = time + Double.random(in: 1.5...4)
+                    if let friendID = r.visiting { r.visiting = nil; residents[i] = r; greet(i, friendID, at: time); r = residents[i] }
                 } else {
                     let step = min(1, speed * dt / dist)
-                    if abs(dx) > 1 { r.node.facing = dx > 0 ? 1 : -1 }
+                    if abs(dx) > 6 { r.node.turn(to: dx > 0 ? 1 : -1) }
                     r.node.position.x += dx * step
                     r.depth += dDepth * step
                     place(r)
                 }
             } else if time >= r.nextDecision, r.node.animator.current != .happy {
-                // Wander somewhere, or now and then do a happy hop.
-                if Double.random(in: 0...1) < 0.2 {
-                    r.node.play(.happy, at: time)
-                    r.nextDecision = time + 3
-                } else {
-                    var x = CGFloat.random(in: walkRange), d = CGFloat.random(in: 0.05...1)
-                    for _ in 0..<8 where inPond(x: x, depth: d) { x = .random(in: walkRange); d = .random(in: 0.05...1) }
-                    r.target = (x, d)
-                    r.node.play(.walk, at: time)
-                }
+                decide(&r, index: i, at: time)
             }
         }
+    }
+
+    /// What an idle animal does next. Mostly small things in place (that's what makes them feel alive),
+    /// sometimes a wander, a visit to a friend, a hop, or a short nap in the sun.
+    private func decide(_ r: inout Resident, index i: Int, at time: TimeInterval) {
+        let roll = Double.random(in: 0...1)
+        switch roll {
+        case ..<0.36:
+            var x = CGFloat.random(in: walkRange), d = CGFloat.random(in: 0.05...1)
+            for _ in 0..<8 where inPond(x: x, depth: d) { x = .random(in: walkRange); d = .random(in: 0.05...1) }
+            r.target = (x, d)
+            r.node.bounce(-0.04)
+            r.node.play(.walk, at: time)
+        case ..<0.50:
+            r.node.perform(.look, at: time)
+            r.nextDecision = time + CreatureNode.Gesture.look.duration + .random(in: 0.5...2.5)
+        case ..<0.62:
+            r.node.perform(.sniff, at: time)
+            r.nextDecision = time + CreatureNode.Gesture.sniff.duration + .random(in: 0.5...2)
+        case ..<0.70:
+            r.node.perform(.stretch, at: time)
+            r.nextDecision = time + CreatureNode.Gesture.stretch.duration + .random(in: 1...3)
+        case ..<0.78:
+            r.node.perform(.perk, at: time)
+            r.node.turn(to: -r.node.facing)
+            r.nextDecision = time + CreatureNode.Gesture.perk.duration + .random(in: 0.5...2)
+        case ..<0.86:
+            // Go say hi to someone who's standing around.
+            let others = residents.indices.filter { $0 != i && residents[$0].target == nil && residents[$0].napUntil == nil }
+            if let j = others.randomElement() {
+                let friend = residents[j]
+                let side: CGFloat = r.node.position.x < friend.node.position.x ? -1 : 1
+                let gap = Canvas.creatureWidth * artScale * 0.5 * depthScale(friend.depth)
+                let x = min(walkRange.upperBound, max(walkRange.lowerBound, friend.node.position.x + side * gap))
+                r.target = (x, friend.depth)
+                r.visiting = friend.kinID
+                residents[j].nextDecision = time + 30 // wait for the visitor
+                r.node.play(.walk, at: time)
+            } else {
+                r.node.play(.happy, at: time)
+                r.nextDecision = time + 3
+            }
+        case ..<0.94:
+            r.node.play(.happy, at: time)
+            if Bool.random() { r.node.emote(Bool.random() ? .note : .sparkle) }
+            r.nextDecision = time + 3
+        default:
+            // A sunny nap (only by day; at night everyone sleeps anyway).
+            r.node.play(.sleep, at: time)
+            r.napUntil = time + .random(in: 8...16)
+        }
+    }
+
+    /// Two friends meet: face each other, a hop and hearts.
+    private func greet(_ i: Int, _ friendID: UUID, at time: TimeInterval) {
+        guard let j = residents.firstIndex(where: { $0.kinID == friendID }), residents[j].napUntil == nil else { return }
+        let a = residents[i].node, b = residents[j].node
+        a.turn(to: b.position.x > a.position.x ? 1 : -1)
+        b.turn(to: a.position.x > b.position.x ? 1 : -1)
+        a.play(.happy, at: time)
+        a.emote(.heart)
+        b.run(.wait(forDuration: 0.35)) { [weak self] in
+            guard let self else { return }
+            b.play(.happy, at: self.currentTime)
+            b.emote(Bool.random() ? .heart : .note)
+        }
+        residents[i].nextDecision = time + 3.5
+        residents[j].nextDecision = time + 4
     }
 
     // MARK: Arranging decor
@@ -419,7 +533,14 @@ final class DenScene: SKScene {
             return
         }
         for r in residents.sorted(by: { $0.depth > $1.depth }) where r.node.hitTest(touch.location(in: r.node)) {
-            r.node.play(.happy, at: currentTime)
+            if timeOfDay.isSleepy || r.napUntil != nil {
+                // Sleepy ones just wiggle and keep dozing.
+                r.node.bounce(0.06)
+                r.node.emote(.sleepy)
+            } else {
+                r.node.play(.happy, at: currentTime)
+                r.node.emote(.heart)
+            }
             return
         }
     }
