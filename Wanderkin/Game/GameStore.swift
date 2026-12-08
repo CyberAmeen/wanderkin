@@ -162,9 +162,9 @@ final class GameStore {
 
     // MARK: Developer tools (prototype only)
 
-    func addDevSteps(_ n: Int) {
+    func addDevSteps(_ n: Int, partySize: Int = 1) {
         stepsToday += n
-        apply(n, through: state.stepsCountedThrough ?? Date())
+        apply(n, through: state.stepsCountedThrough ?? Date(), partySize: partySize)
     }
 
     func resetGame() {
@@ -182,8 +182,8 @@ final class GameStore {
 
     // MARK: Private
 
-    private func apply(_ steps: Int, through time: Date) {
-        let events = engine.addSteps(steps, through: time, state: &state, rng: &rng)
+    private func apply(_ steps: Int, through time: Date, partySize: Int = 1) {
+        let events = engine.addSteps(steps, through: time, partySize: partySize, state: &state, rng: &rng)
         pendingEvents += events
         save()
     }

@@ -128,6 +128,9 @@ public struct GameState: Codable, Equatable {
     public var wallet: Int?
     /// Decor standing in the den.
     public var decor: [PlacedDecor]?
+    /// Walking-party bonus already used today (resets each day).
+    public var partyBonusDay: Date?
+    public var partyStepsToday: Int?
     /// Wanderkin out exploring (nil in older saves).
     public var expeditions: [Expedition]?
     public var giftEggGranted = false

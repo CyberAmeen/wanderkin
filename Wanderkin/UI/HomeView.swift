@@ -159,6 +159,7 @@ struct HomeView: View {
             HStack {
                 Button("+500 steps") { store.addDevSteps(500) }
                 Button("+5,000") { store.addDevSteps(5_000) }
+                Button("+1,000 in a party of 3") { store.addDevSteps(1_000, partySize: 3) }
             }
             Button("Skip to tomorrow (gift egg)") { store.devMakeItTomorrow() }
             HStack {

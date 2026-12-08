@@ -30,13 +30,16 @@ public struct GameEngine {
 
     /// Add steps walked since the last sync. Feeds every egg and the walking buddy,
     /// then hatches eggs that are ready and hands out the gift egg when it's due.
-    public func addSteps<R: RandomNumberGenerator>(_ steps: Int, through time: Date, state: inout GameState,
-                                                   rng: inout R) -> [GameEvent] {
+    /// `partySize`: how many Wanderers walked these steps together (1 = alone). The party bonus adds to
+    /// spendable steps and expedition progress only, never to eggs or growth.
+    public func addSteps<R: RandomNumberGenerator>(_ steps: Int, through time: Date, partySize: Int = 1,
+                                                   state: inout GameState, rng: inout R) -> [GameEvent] {
         var events: [GameEvent] = []
         let n = min(max(0, steps), balance.maxStepsPerSync)
         if let last = state.stepsCountedThrough, time > last { state.stepsCountedThrough = time }
         state.totalSteps += n
-        state.wallet = (state.wallet ?? 0) + n
+        let bonus = partyBonus(for: n, partySize: partySize, state: &state, now: time)
+        state.wallet = (state.wallet ?? 0) + n + bonus
 
         for i in state.eggs.indices {
             if case let (a, b)? = state.eggs[i].parents, let buddy = state.buddyID, buddy == a || buddy == b {
@@ -56,10 +59,24 @@ public struct GameEngine {
             if after > before { events.append(.grewUp(kinID: id, stage: after)) }
         }
 
-        events += advanceExpeditions(n, state: &state)
+        events += advanceExpeditions(n, bonus: bonus, state: &state)
         events += hatchReadyEggs(state: &state, now: time, rng: &rng)
         events += grantGiftEggIfDue(state: &state, now: time)
         return events
+    }
+
+    /// Extra steps a walking party earns for `n` walked steps, using up today's party allowance.
+    func partyBonus(for n: Int, partySize: Int, state: inout GameState, now: Date) -> Int {
+        let m = balance.partyMultiplier(partySize)
+        guard m > 1, n > 0 else { return 0 }
+        let today = calendar.startOfDay(for: now)
+        if state.partyBonusDay.map({ calendar.startOfDay(for: $0) }) != today {
+            state.partyBonusDay = today
+            state.partyStepsToday = 0
+        }
+        let eligible = min(n, max(0, balance.partyDailyCap - (state.partyStepsToday ?? 0)))
+        state.partyStepsToday = (state.partyStepsToday ?? 0) + eligible
+        return Int((Double(eligible) * (m - 1)).rounded())
     }
 
     /// Hatch every egg that has enough steps. The first ever hatch gets the First Kin badge

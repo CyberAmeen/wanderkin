@@ -33,6 +33,16 @@ public struct GameBalance: Codable, Equatable {
 
     public var morphOdds = MorphOdds()
 
+    /// Walking parties (Amin, Dec 8 2026): +20% per extra member, up to 6 members (double),
+    /// on step currency, expedition progress and find chances only; covers the first 15,000 steps a day.
+    public var partyBonusPerMember: Double = 0.2
+    public var maxPartySize: Int = 6
+    public var partyDailyCap: Int = 15_000
+
+    public func partyMultiplier(_ size: Int) -> Double {
+        1 + partyBonusPerMember * Double(min(max(size, 1), maxPartySize) - 1)
+    }
+
     public init() {}
     public static let standard = GameBalance()
 }

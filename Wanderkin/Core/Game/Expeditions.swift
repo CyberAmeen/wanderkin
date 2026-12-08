@@ -22,6 +22,14 @@ public struct Expedition: Codable, Equatable, Identifiable {
     public var stepsRequired: Int
     public var steps: Int
     public var startedAt: Date
+    /// Steps actually walked on this trip (the rest of `steps` came from walking-party bonus).
+    public var walkedSteps: Int?
+
+    /// Walking with a party makes finds likelier: up to double, matching how much of the trip was boosted.
+    public var findBoost: Double {
+        guard let walked = walkedSteps, walked > 0 else { return 1 }
+        return min(2, max(1, Double(steps) / Double(walked)))
+    }
 
     public var progress: Double { stepsRequired > 0 ? min(1, Double(steps) / Double(stepsRequired)) : 1 }
     public var isBack: Bool { steps >= stepsRequired }
@@ -61,17 +69,20 @@ extension GameEngine {
         guard !awayKin(state).contains(kinID) else { return .failure(.alreadyAway) }
         guard (state.expeditions ?? []).count < rules.maxTrips else { return .failure(.tooManyTrips) }
         let trip = Expedition(id: UUID(), kinID: kinID, length: length, stepsRequired: rules.steps(length),
-                              steps: 0, startedAt: now)
+                              steps: 0, startedAt: now, walkedSteps: 0)
         state.expeditions = (state.expeditions ?? []) + [trip]
         return .success(trip)
     }
 
     /// Move every trip forward. Returns the trips that just got back.
-    func advanceExpeditions(_ n: Int, state: inout GameState) -> [GameEvent] {
+    func advanceExpeditions(_ n: Int, bonus: Int = 0, state: inout GameState) -> [GameEvent] {
         guard var trips = state.expeditions, n > 0 else { return [] }
         var events: [GameEvent] = []
         for i in trips.indices where !trips[i].isBack {
-            trips[i].steps = min(trips[i].stepsRequired, trips[i].steps + n)
+            let before = trips[i].steps
+            trips[i].steps = min(trips[i].stepsRequired, trips[i].steps + n + bonus)
+            // Count the walked share of the progress (walked first, bonus on top).
+            trips[i].walkedSteps = (trips[i].walkedSteps ?? before) + min(n, trips[i].steps - before)
             if trips[i].isBack { events.append(.expeditionReturned(tripID: trips[i].id)) }
         }
         state.expeditions = trips
@@ -89,7 +100,7 @@ extension GameEngine {
         state.wallet = (state.wallet ?? 0) + bonus
         var found: PlacedDecor?
         let pool = decor.items.filter { $0.price <= rules.maxDecorPrice(trip.length) }
-        if !pool.isEmpty, Double.random(in: 0..<1, using: &rng) < rules.decorChance(trip.length) {
+        if !pool.isEmpty, Double.random(in: 0..<1, using: &rng) < min(1, rules.decorChance(trip.length) * trip.findBoost) {
             // Pricier items are luckier finds: weight each item by its price.
             let total = pool.reduce(0) { $0 + $1.price }
             var pick = Int.random(in: 0..<max(1, total), using: &rng)
