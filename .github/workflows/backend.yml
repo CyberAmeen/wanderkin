@@ -4,6 +4,11 @@ on:
   push:
     paths: ["backend/**", ".github/workflows/backend.yml"]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to Firebase after the tests pass
+        type: boolean
+        default: false
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,3 +20,30 @@ jobs:
         working-directory: backend/functions
       - run: npm test
         working-directory: backend/functions
+  # Manual: Actions -> Backend -> Run workflow (tick "deploy"). Needs the repository secret
+  # FIREBASE_SERVICE_ACCOUNT = the JSON key from Firebase console -> Project settings ->
+  # Service accounts -> Generate new private key (Amin pastes it; the project id is read from it).
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Write service account key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "PROJECT_ID=$(jq -r .project_id "$RUNNER_TEMP/sa.json")" >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+        working-directory: backend/functions
+      - name: Deploy functions + Firestore rules
+        working-directory: backend
+        run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules --project "$PROJECT_ID" --non-interactive --force
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
