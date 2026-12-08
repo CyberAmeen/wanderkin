@@ -10,7 +10,7 @@ struct NestView: View {
         VStack(spacing: 24) {
             Spacer()
             Text("Your starter nest").heading(.largeTitle)
-            Text("Pick one egg. Steps you already walked today count toward hatching it.")
+            Text("Pick one egg. Every step you take from now on helps it hatch.")
                 .multilineTextAlignment(.center).foregroundStyle(theme.muted).padding(.horizontal)
 
             HStack(alignment: .bottom, spacing: -10) {
