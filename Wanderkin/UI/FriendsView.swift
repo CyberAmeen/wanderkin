@@ -1,0 +1,85 @@
+import CoreImage.CIFilterBuiltins
+import SwiftUI
+
+/// Your friend code (and its QR code), and your friends. No chat: friends are for walking together,
+/// visiting dens and trading. Friends connect for real once the game is online.
+struct FriendsView: View {
+    @Environment(\.theme) private var theme
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry = ""
+    @State private var message: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    VStack(spacing: 10) {
+                        Text("Your friend code").heading(.title3)
+                        Text(store.myFriendCode).font(.nunito(.largeTitle, .extraBold)).tracking(3).textSelection(.enabled)
+                        if let qr = Self.qr(FriendCode.link(store.myFriendCode).absoluteString) {
+                            Image(uiImage: qr).interpolation(.none).resizable().scaledToFit()
+                                .frame(width: 180, height: 180)
+                                .padding(10).background(.white, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        Text("A friend can scan this with their phone's camera, or type your code.")
+                            .font(.nunito(.footnote)).foregroundStyle(theme.muted).multilineTextAlignment(.center)
+                        ShareLink(item: FriendCode.link(store.myFriendCode)) { Label("Share my code", systemImage: "square.and.arrow.up") }
+                            .buttonStyle(OutlineButtonStyle())
+                    }
+                    .frame(maxWidth: .infinity).padding().paperCard()
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Add a friend").heading(.title3)
+                        HStack {
+                            TextField("WK7Q-4MZP", text: $entry)
+                                .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                                .font(.nunito(.title3, .bold))
+                                .padding(10).background(theme.tile, in: RoundedRectangle(cornerRadius: 10))
+                            Button("Add") { message = store.addFriend(entry); if message == nil { entry = "" } }
+                                .buttonStyle(InkButtonStyle(compact: true))
+                                .disabled(entry.isEmpty)
+                        }
+                        if let message { Text(message).font(.nunito(.footnote)).foregroundStyle(.red) }
+                    }
+                    .padding().paperCard()
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Friends (\(store.state.friends?.count ?? 0))").heading(.title3)
+                        if (store.state.friends ?? []).isEmpty {
+                            Text("No friends yet. Walking together earns a bonus.").font(.nunito(.subheadline)).foregroundStyle(theme.muted)
+                        }
+                        ForEach(store.state.friends ?? []) { f in
+                            HStack {
+                                Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.tint)
+                                VStack(alignment: .leading) {
+                                    Text(f.name).font(.nunito(.headline, .bold))
+                                    Text("\(f.code) · connects when online").font(.nunito(.caption)).foregroundStyle(theme.muted)
+                                }
+                                Spacer()
+                                Menu {
+                                    Button("Remove friend", role: .destructive) { store.removeFriend(f.code) }
+                                } label: { Image(systemName: "ellipsis.circle") }
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding().paperCard()
+                }
+                .padding()
+            }
+            .themedPage()
+            .navigationTitle("Friends")
+            .onAppear { store.ensureFriendCode() }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+
+    static func qr(_ text: String) -> UIImage? {
+        let f = CIFilter.qrCodeGenerator()
+        f.message = Data(text.utf8)
+        f.correctionLevel = "M"
+        guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
+              let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+}

@@ -140,6 +140,9 @@ public struct GameState: Codable, Equatable {
     /// Walking-party bonus already used today (resets each day).
     public var partyBonusDay: Date?
     public var partyStepsToday: Int?
+    /// Your friend code and friends.
+    public var friendCode: String?
+    public var friends: [Friend]?
     /// Every species ever owned (collection book).
     public var discovered: [String]?
     /// Trades completed.

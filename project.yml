@@ -55,6 +55,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # wanderkin://friend/<code> links (friend QR codes) open the app.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.cyberameen.wanderkin
+            CFBundleURLSchemes: [wanderkin]
         # Fraunces (day headings), Marcellus (night headings), Nunito (body). All SIL Open Font License.
         UIAppFonts:
           - Fonts/Fraunces-SemiBold.ttf

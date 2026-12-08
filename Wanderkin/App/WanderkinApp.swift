@@ -10,6 +10,7 @@ struct WanderkinApp: App {
         WindowGroup {
             RootView().environment(store)
                 .task { await store.refreshLiveConfig() }
+                .onOpenURL { store.handle(url: $0) }
         }
     }
 }

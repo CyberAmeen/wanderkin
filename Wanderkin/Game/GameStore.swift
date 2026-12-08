@@ -92,6 +92,39 @@ final class GameStore {
 
     var busyParents: Set<UUID> { engine.busyParents(state).union(engine.awayKin(state)) }
 
+    // MARK: Friends
+
+    var myFriendCode: String { state.friendCode ?? "…" }
+
+    /// Make this player's friend code the first time it's needed.
+    func ensureFriendCode() {
+        guard state.friendCode == nil else { return }
+        _ = engine.myFriendCode(state: &state)
+        save()
+    }
+
+    /// Add a friend by code; returns a message if it didn't work.
+    func addFriend(_ code: String) -> String? {
+        ensureFriendCode()
+        switch engine.addFriend(code: code, state: &state, now: Date()) {
+        case .success: save(); return nil
+        case .failure(.invalidCode): return "That code doesn't look right. Check it and try again."
+        case .failure(.ownCode): return "That's your own code!"
+        case .failure(.alreadyFriends): return "You're already friends."
+        case .failure(.tooMany): return "Your friend list is full."
+        }
+    }
+
+    func removeFriend(_ code: String) {
+        engine.removeFriend(code, state: &state)
+        save()
+    }
+
+    /// The phone's camera opened a wanderkin://friend/<code> link.
+    func handle(url: URL) {
+        if let code = FriendCode.code(from: url) { _ = addFriend(code) }
+    }
+
     // MARK: Trading
 
     /// The open trade window, if any.
