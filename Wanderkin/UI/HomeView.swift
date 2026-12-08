@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var showRigLab = false
     @State private var showDev = false
     @State private var showPair = false
+    @State private var showElder = false
     @State private var cardKin: Wanderkin?
     @State private var giveSpecies = "owl"
 
@@ -37,6 +38,7 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showRigLab) { RigLabView() }
             .sheet(isPresented: $showPair) { PairView() }
+            .sheet(isPresented: $showElder) { ElderView() }
             .sheet(item: $cardKin) { kin in CardView(kinID: kin.id) }
         }
     }
@@ -126,6 +128,10 @@ struct HomeView: View {
             HStack {
                 Text("Your Wanderkin").font(.nunito(.headline, .bold))
                 Spacer()
+                if !store.engine.elderCandidates(store.state).isEmpty {
+                    Button("Elder", systemImage: "crown") { showElder = true }
+                        .buttonStyle(OutlineButtonStyle())
+                }
                 if store.state.kin.count >= 2 {
                     Button("Pair", systemImage: "heart.circle") { showPair = true }
                         .buttonStyle(InkButtonStyle(compact: true))

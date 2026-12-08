@@ -92,6 +92,14 @@ final class GameStore {
 
     var busyParents: Set<UUID> { engine.busyParents(state).union(engine.awayKin(state)) }
 
+    // MARK: Elders
+
+    func mergeIntoElder(keeper: UUID, others: [UUID]) -> Result<Wanderkin, GameEngine.ElderError> {
+        let result = engine.mergeIntoElder(keeper: keeper, others: others, state: &state)
+        if case .success = result { save() }
+        return result
+    }
+
     // MARK: Expeditions
 
     var awayKin: Set<UUID> { engine.awayKin(state) }

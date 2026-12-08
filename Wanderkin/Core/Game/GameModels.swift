@@ -82,6 +82,8 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var starSeed: UInt64?
     /// Starlit only: the real constellation its stars form, if they do.
     public var constellation: String?
+    /// Made by merging four Grown of its species.
+    public var isElder: Bool?
 
     public var morphTrait: MorphTrait { MorphTrait(morph: morph, carried: carried) }
 
@@ -104,6 +106,7 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     }
 
     public func stage(_ balance: GameBalance) -> GrowthStage {
+        if isElder == true { return .elder }
         if stepsTogether >= balance.grownAtSteps { return .grown }
         if stepsTogether >= balance.youngAtSteps { return .young }
         return .baby
