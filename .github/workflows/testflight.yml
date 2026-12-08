@@ -17,6 +17,12 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest Xcode (Firebase 13 needs Swift 6.2 / Xcode 26)
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
       - name: Check secrets are set
         run: |
           for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
