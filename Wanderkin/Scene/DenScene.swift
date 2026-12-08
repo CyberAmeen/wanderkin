@@ -74,6 +74,7 @@ final class DenScene: SKScene {
                   let textures = try? CreatureLibrary.textures(for: spec, rig: rig, morph: k.morph, maxPixels: 512) else { continue }
             let node = CreatureNode(spec: spec, rig: rig, textures: textures)
             if k.morph == .starlit { node.addStarFreckles(seed: k.starSeed ?? 1, constellation: k.constellation) }
+            node.tintEyes(morph: k.morph, carried: k.carried)
             let depth = CGFloat(i % 3) / 2 * 0.8 + 0.1
             node.position.x = CGFloat.random(in: -0.35...0.35) * size.width
             node.facing = Bool.random() ? 1 : -1

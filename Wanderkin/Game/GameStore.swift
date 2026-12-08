@@ -83,8 +83,8 @@ final class GameStore {
         }
     }
 
-    func devGive(_ species: String, morph: Morph? = nil) {
-        engine.devGive(species, morph: morph, state: &state, now: Date())
+    func devGive(_ species: String, morph: Morph? = nil, carried: Carried? = nil) {
+        engine.devGive(species, morph: morph, carried: carried, state: &state, now: Date())
         save()
     }
 

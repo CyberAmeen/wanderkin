@@ -155,6 +155,7 @@ struct HomeView: View {
                 Button("Give Shadow") { store.devGive(giveSpecies, morph: .shadow) }
                 Button("Cloud") { store.devGive(giveSpecies, morph: .cloud) }
                 Button("Starlit") { store.devGive(giveSpecies, morph: .starlit) }
+                Button("Carrier") { store.devGive(giveSpecies, carried: .shadow) }
             }
             Button("Reset game", role: .destructive) { store.resetGame() }
         }

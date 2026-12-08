@@ -84,6 +84,28 @@ final class CreatureNode: SKNode {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    /// Recolor the irises using the animal's eye mask (if its art has one): a faint tint on carriers
+    /// ("a tell for sharp-eyed players"), ruby eyes on Cloud (albino).
+    func tintEyes(morph: Morph?, carried: Carried?) {
+        let tint: (UIColor, CGFloat)?
+        switch (morph, carried) {
+        case (.cloud, _): tint = (UIColor(red: 0.85, green: 0.25, blue: 0.35, alpha: 1), 0.75)
+        case (nil, .shadow?): tint = (UIColor(red: 0.12, green: 0.1, blue: 0.2, alpha: 1), 0.35)
+        case (nil, .cloud?): tint = (UIColor(red: 0.95, green: 0.95, blue: 1.0, alpha: 1), 0.4)
+        default: tint = nil
+        }
+        guard let (color, alpha) = tint, let head = sprites[.head],
+              let url = Bundle.main.url(forResource: "eyes_mask", withExtension: "png", subdirectory: "Creatures/\(spec.name)"),
+              let mask = UIImage(contentsOfFile: url.path) else { return }
+        let eyes = SKSpriteNode(texture: SKTexture(image: mask), size: head.size)
+        eyes.color = color
+        eyes.colorBlendFactor = 1
+        eyes.alpha = alpha
+        eyes.position = head.position
+        eyes.zPosition = head.zPosition + 0.4 // above the head, below eyes_closed
+        head.parent?.addChild(eyes)
+    }
+
     /// Starlit Eclipse: sprinkle this animal's own star pattern over its body.
     func addStarFreckles(seed: UInt64, constellation: String?) {
         guard let body = sprites[.body], let image = CreatureLibrary.image(spec.name, part: .body),

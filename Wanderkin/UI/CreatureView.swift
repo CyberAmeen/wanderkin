@@ -10,6 +10,7 @@ struct CreatureView: View {
     var groundShare: CGFloat = 0.1
     var transparent = true
     var morph: Morph? = nil
+    var carried: Carried? = nil
     var starSeed: UInt64? = nil
     var constellation: String? = nil
 
@@ -37,7 +38,8 @@ struct CreatureView: View {
         scene.creatureWidthShare = widthShare
         scene.groundShare = groundShare
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
-        scene.showCreature(named: art, playing: animation, morph: morph, starSeed: starSeed, constellation: constellation)
+        scene.showCreature(named: art, playing: animation, morph: morph, carried: carried,
+                           starSeed: starSeed, constellation: constellation)
     }
 }
 
@@ -55,6 +57,7 @@ extension CreatureView {
     init(kin: Wanderkin, animation: AnimationName = .idle, strolls: Bool = false,
          widthShare: CGFloat = 0.85, groundShare: CGFloat = 0.1) {
         self.init(species: kin.species, animation: animation, strolls: strolls, widthShare: widthShare,
-                  groundShare: groundShare, morph: kin.morph, starSeed: kin.starSeed, constellation: kin.constellation)
+                  groundShare: groundShare, morph: kin.morph, carried: kin.carried,
+                  starSeed: kin.starSeed, constellation: kin.constellation)
     }
 }
