@@ -3,6 +3,8 @@ import SpriteKit
 /// The den test scene: one creature on a ground line. Tap it to make it happy.
 final class CreatureScene: SKScene {
     private(set) var creature: CreatureNode?
+    /// Drawn area of the current creature on its canvas (canvas units, y down).
+    private var contentBounds: CGRect?
     private var lastTime: TimeInterval = 0
     private var currentTime: TimeInterval = 0
     /// When true, the walk animation moves across the screen and turns at the edges.
@@ -42,6 +44,7 @@ final class CreatureScene: SKScene {
             let textures = try CreatureLibrary.textures(for: spec, rig: rig, morph: morph, coat: coat)
             creature?.removeFromParent()
             let node = CreatureNode(spec: spec, rig: rig, textures: textures)
+            contentBounds = CreatureLibrary.contentBounds(species: spec.name, textures: textures, canvas: CGFloat(spec.canvas))
             node.showsPivots = showsPivots
             if morph == .starlit { node.addStarFreckles(seed: starSeed ?? 1, constellation: constellation) }
             node.tintEyes(morph: morph, carried: carried)
@@ -66,7 +69,18 @@ final class CreatureScene: SKScene {
 
     private func layoutCreature() {
         guard let creature, size.width > 0 else { return }
-        let scale = size.width * creatureWidthShare / CGFloat(creature.spec.canvas)
+        let canvas = CGFloat(creature.spec.canvas)
+        var scale = size.width * creatureWidthShare / canvas
+        // Also fit the height: on wide, short views (iPhone Duo, landscape) a width-based size would push
+        // the head out of the top. Keep the tallest point (plus room for hops and wing flaps) inside the view.
+        if let b = contentBounds, size.height > 0 {
+            let top = canvas / 2 - b.minY                       // highest drawn point, node coords (y up)
+            let above = max(1, top - creature.groundY) * 1.18   // feet to top, with animation headroom
+            let room = size.height * (0.5 + groundShare) - size.height * 0.04
+            scale = min(scale, room / above)
+            let wide = max(1, b.width) * 1.1
+            scale = min(scale, size.width * 0.96 / wide)
+        }
         creature.setScale(scale)
         // Put the feet a little below the middle of the screen.
         creature.position.y = -size.height * groundShare - creature.groundY * scale

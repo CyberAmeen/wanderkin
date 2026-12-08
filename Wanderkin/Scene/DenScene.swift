@@ -131,7 +131,7 @@ final class DenScene: SKScene {
     }
 
     private func place(_ r: Resident) {
-        let scale = size.width * 0.3 / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
+        let scale = min(size.width * 0.3, size.height * 0.24) / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
         r.node.setScale(scale)
         r.node.position.y = laneY(r.depth) - r.node.groundY * scale
         r.node.zPosition = r.depth * 100
