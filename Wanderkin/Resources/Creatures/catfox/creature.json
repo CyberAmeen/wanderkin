@@ -1,0 +1,41 @@
+{
+ "name": "catfox",
+ "displayName": "Catfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   521,
+   780
+  ],
+  "ears": [
+   770,
+   326
+  ],
+  "far_back_leg": [
+   429,
+   780
+  ],
+  "far_front_leg": [
+   707,
+   780
+  ],
+  "head": [
+   556,
+   626
+  ],
+  "near_back_leg": [
+   327,
+   780
+  ],
+  "near_front_leg": [
+   622,
+   780
+  ],
+  "tail": [
+   306,
+   590
+  ]
+ }
+}

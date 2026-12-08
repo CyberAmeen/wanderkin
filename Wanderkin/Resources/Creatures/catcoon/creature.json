@@ -1,0 +1,41 @@
+{
+ "name": "catcoon",
+ "displayName": "Catcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 112,
+ "pivots": {
+  "body": [
+   503,
+   792
+  ],
+  "ears": [
+   752,
+   310
+  ],
+  "far_back_leg": [
+   425,
+   792
+  ],
+  "far_front_leg": [
+   677,
+   792
+  ],
+  "head": [
+   521,
+   574
+  ],
+  "near_back_leg": [
+   325,
+   792
+  ],
+  "near_front_leg": [
+   586,
+   792
+  ],
+  "tail": [
+   308,
+   511
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import Foundation
 /// (e.g. `near_front_leg.png`) and the keys in the JSON files.
 public enum Part: String, CaseIterable, Codable, Hashable {
     case body, head, ears, tail
+    case eyesClosed = "eyes_closed"
     case nearFrontLeg = "near_front_leg"
     case farFrontLeg = "far_front_leg"
     case nearBackLeg = "near_back_leg"
@@ -43,6 +44,19 @@ public struct RigDefinition: Codable, Equatable {
     /// Each part's parent part; `nil` means it hangs off the creature root.
     public var parents: [String: String?]
     public var animations: [String: AnimationClip]
+    /// Parts an animal may leave out (e.g. eyes_closed before its art exists).
+    public var optionalParts: [Part]?
+    /// Parts hidden unless an animation shows them (alpha at rest).
+    public var restAlpha: [String: Double]?
+
+    public func isOptional(_ part: Part) -> Bool { optionalParts?.contains(part) ?? false }
+
+    /// The resting transform for a part (only alpha can differ from the default).
+    public func rest(_ part: Part) -> PartTransform {
+        var t = PartTransform.rest
+        if let a = restAlpha?[part.rawValue] { t.alpha = a }
+        return t
+    }
 
     public func parent(of part: Part) -> Part? {
         guard let entry = parents[part.rawValue], let name = entry else { return nil }
@@ -76,8 +90,8 @@ public struct AnimationClip: Codable, Equatable {
 
 /// One moving value: `base + amp * wave(t / period + phase)`, times a creature metric if `scale` is set.
 public struct Channel: Codable, Equatable {
-    public enum Prop: String, Codable { case angle, dx, dy, sx, sy }
-    public enum Wave: String, Codable { case const, sin, abssin, hop, twitch }
+    public enum Prop: String, Codable { case angle, dx, dy, sx, sy, alpha }
+    public enum Wave: String, Codable { case const, sin, abssin, hop, twitch, blink }
 
     /// A `Part` raw value, or "root" for the whole creature.
     public var part: String

@@ -19,7 +19,8 @@ final class RigTests: XCTestCase {
 
     func testRigDecodesWithAllFourAnimations() throws {
         let rig = try loadRig()
-        XCTAssertEqual(rig.drawOrder.count, 8)
+        XCTAssertEqual(rig.drawOrder.count, 9)
+        XCTAssertTrue(rig.isOptional(.eyesClosed))
         for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) }
         XCTAssertNil(rig.parent(of: .body))
         XCTAssertEqual(rig.parent(of: .ears), .head)
@@ -36,13 +37,16 @@ final class RigTests: XCTestCase {
         }
     }
 
-    func testEveryStarterHasEveryPivotAndImage() throws {
+    func testEveryAnimalHasEveryPivotAndImage() throws {
         let rig = try loadRig()
-        for name in ["fox", "raccoon", "cat"] {
+        let folder = Self.resources.appendingPathComponent("Creatures")
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") }
+        XCTAssertGreaterThanOrEqual(names.count, 3)
+        for name in names {
             let spec = try loadSpec(name)
             XCTAssertEqual(spec.rig, "small_quad")
             XCTAssertGreaterThan(spec.legLength, 50)
-            for part in rig.drawOrder {
+            for part in rig.drawOrder where !rig.isOptional(part) {
                 XCTAssertNotNil(spec.pivot(part), "\(name) missing pivot \(part)")
                 let png = Self.resources.appendingPathComponent("Creatures/\(name)/\(part.rawValue).png")
                 XCTAssertTrue(FileManager.default.fileExists(atPath: png.path), png.path)
@@ -99,5 +103,22 @@ final class RigTests: XCTestCase {
         XCTAssertEqual(start[.nearFrontLeg].angle, before[.nearFrontLeg].angle, accuracy: 1e-9)
         let settled = animator.pose(at: 5)
         XCTAssertEqual(settled[.nearFrontLeg].angle, 80, accuracy: 1e-9)
+    }
+
+    func testEyesStayHiddenExceptBlinkAndSleep() throws {
+        let animator = Animator(rig: try loadRig(), metrics: ["legLength": 100])
+        animator.play(.idle, at: 0)
+        XCTAssertEqual(animator.pose(at: 1)[.eyesClosed].alpha, 0, accuracy: 1e-9)
+        animator.play(.happy, at: 1)
+        XCTAssertEqual(animator.pose(at: 1.5)[.eyesClosed].alpha, 0, accuracy: 1e-9)
+        animator.play(.sleep, at: 2)
+        XCTAssertEqual(animator.pose(at: 5)[.eyesClosed].alpha, 1, accuracy: 1e-9)
+    }
+
+    func testIdleBlinks() throws {
+        let idle = try loadRig().clip(.idle)!
+        // blink period 3.7s, phase 0.5 -> eyes shut just after t = 1.85
+        XCTAssertEqual(idle.pose(at: 1.86, metrics: [:])[.eyesClosed].alpha, 1, accuracy: 1e-9)
+        XCTAssertEqual(idle.pose(at: 1.0, metrics: [:])[.eyesClosed].alpha, 0, accuracy: 1e-9)
     }
 }

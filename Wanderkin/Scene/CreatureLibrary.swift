@@ -36,6 +36,7 @@ enum CreatureLibrary {
             guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png",
                                             subdirectory: "Creatures/\(spec.name)"),
                   let image = UIImage(contentsOfFile: url.path) else {
+                if rig.isOptional(part) { continue }
                 throw CreatureLoadError.missingPart("\(spec.name)/\(part.rawValue).png")
             }
             let texture = SKTexture(image: image)

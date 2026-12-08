@@ -9,6 +9,8 @@ public struct PartTransform: Equatable {
     public var dy: Double = 0
     public var sx: Double = 1
     public var sy: Double = 1
+    /// 0 = invisible, 1 = fully shown.
+    public var alpha: Double = 1
 
     public static let rest = PartTransform()
 
@@ -19,6 +21,7 @@ public struct PartTransform: Equatable {
         case .dy: return dy
         case .sx: return sx
         case .sy: return sy
+        case .alpha: return alpha
         }
     }
 
@@ -29,13 +32,14 @@ public struct PartTransform: Equatable {
         case .dy: dy = v
         case .sx: sx = v
         case .sy: sy = v
+        case .alpha: alpha = v
         }
     }
 
     static func lerp(_ a: PartTransform, _ b: PartTransform, _ f: Double) -> PartTransform {
         func l(_ x: Double, _ y: Double) -> Double { x + (y - x) * f }
         return PartTransform(angle: l(a.angle, b.angle), dx: l(a.dx, b.dx), dy: l(a.dy, b.dy),
-                             sx: l(a.sx, b.sx), sy: l(a.sy, b.sy))
+                             sx: l(a.sx, b.sx), sy: l(a.sy, b.sy), alpha: l(a.alpha, b.alpha))
     }
 }
 
@@ -65,6 +69,9 @@ public enum Waves {
         case .twitch:
             let f = u - u.rounded(.down), w = 0.12
             return f < w ? Foundation.sin(.pi * f / w) : 0
+        case .blink:
+            let f = u - u.rounded(.down)
+            return f < 0.05 ? 1 : 0
         }
     }
 }
@@ -114,6 +121,16 @@ public final class Animator {
     public init(rig: RigDefinition, metrics: [String: Double]) {
         self.rig = rig
         self.metrics = metrics
+        lastPose = withRest(Pose())
+    }
+
+    /// Adds parts whose rest pose isn't the default (hidden eyes_closed) when a clip doesn't move them.
+    private func withRest(_ pose: Pose) -> Pose {
+        var p = pose
+        for name in (rig.restAlpha ?? [:]).keys {
+            if let part = Part(rawValue: name), p.parts[part] == nil { p.parts[part] = rig.rest(part) }
+        }
+        return p
     }
 
     public func play(_ name: AnimationName, at time: Double) {
@@ -134,7 +151,7 @@ public final class Animator {
             onAutoChange?(next)
             return pose(at: time)
         }
-        var p = clip.pose(at: t, metrics: metrics)
+        var p = withRest(clip.pose(at: t, metrics: metrics))
         if clip.blendIn > 0, t < clip.blendIn {
             let f = t / clip.blendIn
             p = Pose.lerp(fromPose, p, f * f * (3 - 2 * f)) // smoothstep

@@ -1,0 +1,41 @@
+{
+ "name": "foxcoon",
+ "displayName": "Foxcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 102,
+ "pivots": {
+  "body": [
+   562,
+   800
+  ],
+  "ears": [
+   796,
+   336
+  ],
+  "far_back_leg": [
+   462,
+   800
+  ],
+  "far_front_leg": [
+   750,
+   800
+  ],
+  "head": [
+   609,
+   640
+  ],
+  "near_back_leg": [
+   365,
+   800
+  ],
+  "near_front_leg": [
+   672,
+   800
+  ],
+  "tail": [
+   352,
+   602
+  ]
+ }
+}

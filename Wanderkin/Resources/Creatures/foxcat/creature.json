@@ -1,0 +1,41 @@
+{
+ "name": "foxcat",
+ "displayName": "Foxcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 135,
+ "pivots": {
+  "body": [
+   512,
+   773
+  ],
+  "ears": [
+   765,
+   309
+  ],
+  "far_back_leg": [
+   421,
+   773
+  ],
+  "far_front_leg": [
+   689,
+   773
+  ],
+  "head": [
+   547,
+   629
+  ],
+  "near_back_leg": [
+   330,
+   773
+  ],
+  "near_front_leg": [
+   609,
+   773
+  ],
+  "tail": [
+   314,
+   598
+  ]
+ }
+}

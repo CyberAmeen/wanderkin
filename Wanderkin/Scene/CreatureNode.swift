@@ -50,7 +50,9 @@ final class CreatureNode: SKNode {
         }
 
         for part in rig.buildOrder {
-            guard let pivot = spec.pivot(part), let texture = textures[part] else { continue }
+            guard let texture = textures[part] else { continue }
+            // A part with no pivot of its own (eyes_closed) shares its parent's pivot.
+            guard let pivot = spec.pivot(part) ?? rig.parent(of: part).flatMap({ spec.pivot($0) }) else { continue }
             let parentPart = rig.parent(of: part)
             let parentNode: SKNode = parentPart.flatMap { pivotNodes[$0] } ?? rigRoot
             let parentPivot = parentPart.flatMap { spec.pivot($0) }.map(toScene) ?? .zero
@@ -104,6 +106,7 @@ final class CreatureNode: SKNode {
             node.zRotation = CGFloat(t.angle * .pi / 180)
             node.xScale = CGFloat(t.sx)
             node.yScale = CGFloat(t.sy)
+            node.alpha = CGFloat(t.alpha)
         }
         rigRoot.position = CGPoint(x: CGFloat(pose.root.dx), y: CGFloat(pose.root.dy))
         // Shadow shrinks and fades while the creature is in the air.

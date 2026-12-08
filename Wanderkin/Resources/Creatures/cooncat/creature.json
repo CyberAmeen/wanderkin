@@ -1,0 +1,41 @@
+{
+ "name": "cooncat",
+ "displayName": "Cooncat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 164,
+ "pivots": {
+  "body": [
+   518,
+   759
+  ],
+  "ears": [
+   771,
+   367
+  ],
+  "far_back_leg": [
+   423,
+   759
+  ],
+  "far_front_leg": [
+   707,
+   759
+  ],
+  "head": [
+   558,
+   619
+  ],
+  "near_back_leg": [
+   319,
+   759
+  ],
+  "near_front_leg": [
+   623,
+   759
+  ],
+  "tail": [
+   297,
+   589
+  ]
+ }
+}

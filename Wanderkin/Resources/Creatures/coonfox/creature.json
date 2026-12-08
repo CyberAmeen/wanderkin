@@ -1,0 +1,41 @@
+{
+ "name": "coonfox",
+ "displayName": "Coonfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   494,
+   761
+  ],
+  "ears": [
+   754,
+   345
+  ],
+  "far_back_leg": [
+   408,
+   761
+  ],
+  "far_front_leg": [
+   676,
+   761
+  ],
+  "head": [
+   525,
+   521
+  ],
+  "near_back_leg": [
+   306,
+   761
+  ],
+  "near_front_leg": [
+   587,
+   761
+  ],
+  "tail": [
+   291,
+   449
+  ]
+ }
+}

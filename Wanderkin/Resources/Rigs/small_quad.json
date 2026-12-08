@@ -1,24 +1,49 @@
 {
   "id": "small_quad",
-  "comment": "Shared rig for small four-legged Wanderkin (fox, raccoon, cat...). Angles in degrees (positive = counter-clockwise, so for a right-facing animal a leg swings forward). Offsets in canvas pixels, y up. A value is base + amp * wave(t). 'scale': 'legLength' multiplies base and amp by the animal's leg length.",
-  "drawOrder": ["far_back_leg", "far_front_leg", "tail", "body", "near_back_leg", "near_front_leg", "head", "ears"],
+  "comment": "Shared rig for small four-legged Wanderkin (fox, raccoon, cat...). Angles in degrees (positive = counter-clockwise, so for a right-facing animal a leg swings forward). Offsets in canvas pixels, y up. A value is base + amp * wave(t). 'scale': 'legLength' multiplies base and amp by the animal's leg length. Props: angle, dx, dy, sx, sy, alpha. Waves: const, sin, abssin (two bumps per period), hop (0->1->0), twitch (quick flick at the start of each period), blink (on for a split second each period). Parts in optionalParts may be missing for an animal; restAlpha sets parts that are hidden unless an animation shows them.",
+  "drawOrder": [
+    "far_back_leg",
+    "far_front_leg",
+    "tail",
+    "body",
+    "near_back_leg",
+    "near_front_leg",
+    "head",
+    "eyes_closed",
+    "ears"
+  ],
   "parents": {
     "body": null,
-    "far_back_leg": null, "far_front_leg": null, "near_back_leg": null, "near_front_leg": null,
-    "tail": "body", "head": "body", "ears": "head"
+    "far_back_leg": null,
+    "far_front_leg": null,
+    "near_back_leg": null,
+    "near_front_leg": null,
+    "tail": "body",
+    "head": "body",
+    "ears": "head",
+    "eyes_closed": "head"
+  },
+  "optionalParts": [
+    "eyes_closed"
+  ],
+  "restAlpha": {
+    "eyes_closed": 0
   },
   "animations": {
     "idle": {
-      "loop": true, "blendIn": 0.3,
+      "loop": true,
+      "blendIn": 0.3,
       "channels": [
         {"part": "body", "prop": "sy", "base": 1, "amp": 0.015, "wave": "sin", "period": 2.4},
         {"part": "head", "prop": "angle", "amp": 2, "wave": "sin", "period": 2.4, "phase": 0.15},
         {"part": "tail", "prop": "angle", "amp": 6, "wave": "sin", "period": 1.8},
-        {"part": "ears", "prop": "angle", "amp": 8, "wave": "twitch", "period": 3.2}
+        {"part": "ears", "prop": "angle", "amp": 8, "wave": "twitch", "period": 3.2},
+        {"part": "eyes_closed", "prop": "alpha", "base": 0, "amp": 1, "wave": "blink", "period": 3.7, "phase": 0.5}
       ]
     },
     "walk": {
-      "loop": true, "blendIn": 0.2,
+      "loop": true,
+      "blendIn": 0.2,
       "channels": [
         {"part": "near_front_leg", "prop": "angle", "amp": 20, "wave": "sin", "period": 0.7},
         {"part": "far_back_leg", "prop": "angle", "amp": 20, "wave": "sin", "period": 0.7},
@@ -27,11 +52,14 @@
         {"part": "body", "prop": "dy", "amp": 6, "wave": "abssin", "period": 0.7},
         {"part": "tail", "prop": "angle", "amp": 8, "wave": "sin", "period": 0.7},
         {"part": "head", "prop": "angle", "amp": 3, "wave": "sin", "period": 0.35},
-        {"part": "ears", "prop": "angle", "amp": 5, "wave": "sin", "period": 0.35, "phase": 0.16}
+        {"part": "ears", "prop": "angle", "amp": 5, "wave": "sin", "period": 0.35, "phase": 0.16},
+        {"part": "eyes_closed", "prop": "alpha", "base": 0, "amp": 1, "wave": "blink", "period": 4.1, "phase": 0.5}
       ]
     },
     "happy": {
-      "loop": false, "duration": 1.8, "blendIn": 0.12,
+      "loop": false,
+      "duration": 1.8,
+      "blendIn": 0.12,
       "channels": [
         {"part": "root", "prop": "dy", "amp": 70, "wave": "hop", "period": 0.6},
         {"part": "near_front_leg", "prop": "angle", "amp": 28, "wave": "hop", "period": 0.6},
@@ -44,7 +72,11 @@
       ]
     },
     "sleep": {
-      "loop": true, "blendIn": 0.8, "effects": ["zzz"],
+      "loop": true,
+      "blendIn": 0.8,
+      "effects": [
+        "zzz"
+      ],
       "channels": [
         {"part": "body", "prop": "dy", "base": -0.65, "scale": "legLength", "wave": "const"},
         {"part": "near_front_leg", "prop": "dy", "base": -0.65, "scale": "legLength", "wave": "const"},
@@ -58,7 +90,8 @@
         {"part": "body", "prop": "sy", "base": 1, "amp": 0.025, "wave": "sin", "period": 4},
         {"part": "head", "prop": "angle", "base": -10, "amp": 1.5, "wave": "sin", "period": 4, "phase": 0.1},
         {"part": "ears", "prop": "angle", "base": -6, "wave": "const"},
-        {"part": "tail", "prop": "angle", "base": -15, "amp": 2, "wave": "sin", "period": 4}
+        {"part": "tail", "prop": "angle", "base": -15, "amp": 2, "wave": "sin", "period": 4},
+        {"part": "eyes_closed", "prop": "alpha", "base": 1, "wave": "const"}
       ]
     }
   }
