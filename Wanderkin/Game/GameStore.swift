@@ -15,8 +15,8 @@ final class GameStore {
 
     let engine = GameEngine()
     private let source: PedometerStepSource
-    private var rng = SystemRandomNumberGenerator()
-    private var isRefreshing = false
+    @ObservationIgnored private var rng = SystemRandomNumberGenerator()
+    @ObservationIgnored private var isRefreshing = false
     private let saveURL: URL
 
     init(source: PedometerStepSource = PedometerStepSource()) {
