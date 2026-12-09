@@ -167,8 +167,8 @@ final class DenScene: SKScene {
             // Start spread out over fixed spots (the buddy front and centre), with a little jitter, so a
             // full den never opens as one big clump.
             let slot = Self.startSlots[i % Self.startSlots.count]
-            let r = walkRange
-            var x = r.lowerBound + (r.upperBound - r.lowerBound) * (slot.x + .random(in: -0.04...0.04))
+            let range = walkRange
+            var x = range.lowerBound + (range.upperBound - range.lowerBound) * (slot.x + .random(in: -0.04...0.04))
             var depth = min(1, max(0.05, slot.depth + .random(in: -0.05...0.05)))
             for _ in 0..<8 where inPond(x: x, depth: depth) { x = .random(in: walkRange); depth = .random(in: 0.1...0.95) }
             node.position.x = x
