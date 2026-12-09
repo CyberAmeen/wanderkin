@@ -15,6 +15,8 @@ public struct ServerSync: Codable, Equatable {
     public var refused: [String: String]?
     /// True once the server has reserved this player's friend code.
     public var friendCodeConfirmed: Bool?
+    /// Your Wanderer name as the server knows it ("Mossy Fern", or "Wanderer WK7Q" until you pick one).
+    public var name: String?
     /// Online trades already carried out on this phone.
     public var appliedTrades: [String]?
 
@@ -37,7 +39,9 @@ public struct ServerSync: Codable, Equatable {
     public mutating func apply(accepted: [String], refused newRefused: [String: String], kin: [Wanderkin]) {
         let byID = Dictionary(uniqueKeysWithValues: kin.map { ($0.id.uuidString, $0) })
         for id in accepted { registered[id] = byID[id]?.name ?? "" }
-        if !newRefused.isEmpty { refused = (refused ?? [:]).merging(newRefused) { _, new in new } }
+        // Over today's limit isn't final: those are sent again on a later day.
+        let final = newRefused.filter { $0.value != "refuse-daily" }
+        if !final.isEmpty { refused = (refused ?? [:]).merging(final) { _, new in new } }
     }
 }
 

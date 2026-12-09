@@ -219,4 +219,11 @@ enum Backend {
                                status: t["status"] as? String ?? "open")
         }
     }
+
+    // MARK: Wanderer name
+
+    /// Save a name made of two preset words. Returns the saved name.
+    static func setName(adjective: String, noun: String) async throws -> String {
+        try await call("setName", ["adjective": adjective, "noun": noun])["name"] as? String ?? "\(adjective) \(noun)"
+    }
 }

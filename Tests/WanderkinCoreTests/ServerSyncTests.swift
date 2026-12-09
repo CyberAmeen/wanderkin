@@ -61,4 +61,11 @@ final class ServerSyncTests: XCTestCase {
         XCTAssertEqual(back?.tradeCount, 1)
         XCTAssertNil(Wanderkin(server: ["id": "nope", "species": "fox"]))
     }
+
+    func testDailyLimitRefusalsAreRetried() {
+        let a = kin(nil)
+        var sync = ServerSync(uid: "u1")
+        sync.apply(accepted: [], refused: [a.id.uuidString: "refuse-daily"], kin: [a])
+        XCTAssertEqual(sync.pendingKin([a]).map(\.id), [a.id])
+    }
 }
