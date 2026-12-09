@@ -52,6 +52,7 @@ enum DemoMode {
             var k = engine.devGive(c.0, morph: c.1, state: &state, now: now.addingTimeInterval(Double(-i) * 86_400 * 2))
             k.name = c.2
             k.stepsTogether = c.3
+            k.coat = nil   // the classic look, the same in every shot
             if c.1 == .starlit { k.starSeed = 0xC0FFEE; k.constellation = "Orion" }
             if let at = state.kin.firstIndex(where: { $0.id == k.id }) { state.kin[at] = k }
         }
@@ -68,6 +69,7 @@ enum DemoMode {
         }
         state.decor = [("lantern", 0.18, 0.2), ("flower_patch", 0.72, 0.85), ("mushroom_ring", 0.35, 0.95), ("bench", 0.85, 0.3)]
             .map { PlacedDecor(id: UUID(), item: $0.0, x: $0.1, depth: $0.2) }
+        state.welcomeClaimed = engine.balance.welcomeTrail.map(\.id)   // a few weeks in: the trail is done
         state.wallet = 4_280
         state.totalSteps = 186_400
         state.friendCode = "WK7Q-M3XA"
