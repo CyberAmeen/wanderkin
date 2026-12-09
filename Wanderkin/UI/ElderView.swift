@@ -10,6 +10,7 @@ struct ElderView: View {
     @State private var confirm = false
     @State private var made: Wanderkin?
     @State private var error: String?
+    @State private var celebrateAt = Date()
 
     private var groups: [(String, [Wanderkin])] {
         store.engine.elderCandidates(store.state).sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
@@ -32,7 +33,7 @@ struct ElderView: View {
                             Button("Wonderful") { dismiss() }.buttonStyle(InkButtonStyle())
                         }
                         .frame(maxWidth: .infinity)
-                        .overlay { ConfettiBurst(start: Date(), colors: [Theme.Palette.gold, .white, Color(hex: 0xFFC93C)], count: 70, originY: 0.3)
+                        .overlay { ConfettiBurst(start: celebrateAt, colors: [Theme.Palette.gold, .white, Color(hex: 0xFFC93C)], count: 70, originY: 0.3)
                             .allowsHitTesting(false).id(made.id) }
                     } else {
                         ScreenTitle(title: "Elder")
@@ -100,7 +101,10 @@ struct ElderView: View {
     private func merge() {
         guard picked.count == 4 else { return }
         switch store.mergeIntoElder(keeper: picked[0], others: Array(picked.dropFirst())) {
-        case .success(let elder): withAnimation { made = elder }
+        case .success(let elder):
+            celebrateAt = Date()
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            withAnimation { made = elder }
         case .failure(.firstKinMustBeKeeper): error = "Your First Kin is one of them, so it has to be the keeper. Tap it first."
         case .failure: error = "Those four can't become an Elder right now."
         }
