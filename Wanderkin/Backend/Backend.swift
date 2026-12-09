@@ -84,7 +84,7 @@ enum Backend {
 
     /// Send walked steps. The server clamps impossible jumps. Returns how many it accepted.
     static func syncSteps(_ steps: Int, from: Date, to: Date) async throws -> Int {
-        let result = try await Functions.functions().httpsCallable("syncSteps").call([
+        let result = try await callable("syncSteps").call([
             "steps": steps,
             "from": Int(from.timeIntervalSince1970 * 1000),
             "to": Int(to.timeIntervalSince1970 * 1000),
@@ -102,7 +102,7 @@ enum Backend {
         while start < uploads.count {
             let batch = Array(uploads[start..<min(start + 50, uploads.count)])
             start += 50
-            let result = try await Functions.functions().httpsCallable("registerKin").call(["kin": batch])
+            let result = try await callable("registerKin").call(["kin": batch])
             let data = result.data as? [String: Any] ?? [:]
             accepted += data["accepted"] as? [String] ?? []
             firsts += data["firsts"] as? [String] ?? []
@@ -138,20 +138,20 @@ enum Backend {
 
     /// Reserve (or fetch) this Wanderer's friend code, keeping the offline one if it's free.
     static func friendCode(preferred: String?) async throws -> (code: String, name: String) {
-        let result = try await Functions.functions().httpsCallable("myFriendCode").call(["preferred": preferred ?? ""])
+        let result = try await callable("myFriendCode").call(["preferred": preferred ?? ""])
         let d = result.data as? [String: Any] ?? [:]
         return (d["code"] as? String ?? "", d["name"] as? String ?? "")
     }
 
     static func addFriend(code: String) async throws -> Friend {
-        let result = try await Functions.functions().httpsCallable("addFriend").call(["code": code])
+        let result = try await callable("addFriend").call(["code": code])
         let d = result.data as? [String: Any] ?? [:]
         return Friend(code: d["code"] as? String ?? code, name: d["name"] as? String ?? "A Wanderer",
                       addedAt: Date(), uid: d["uid"] as? String)
     }
 
     static func friends() async throws -> [Friend] {
-        let result = try await Functions.functions().httpsCallable("myFriends").call()
+        let result = try await callable("myFriends").call()
         let list = (result.data as? [String: Any])?["friends"] as? [[String: Any]] ?? []
         return list.compactMap { d in
             guard let uid = d["uid"] as? String else { return nil }
@@ -162,7 +162,7 @@ enum Backend {
     }
 
     static func removeFriend(uid: String) async throws {
-        _ = try await Functions.functions().httpsCallable("removeFriend").call(["uid": uid])
+        _ = try await callable("removeFriend").call(["uid": uid])
     }
 
     // MARK: Trades (the server runs the window and does the swap in one transaction)
@@ -211,8 +211,16 @@ enum Backend {
         }
     }
 
+    /// Every callable with a 20 s timeout (Firebase's default is 70 s, which leaves spinners and trade polling
+    /// hanging on a dead connection).
+    private static func callable(_ name: String) -> HTTPSCallable {
+        let fn = Functions.functions().httpsCallable(name)
+        fn.timeoutInterval = 20
+        return fn
+    }
+
     private static func call(_ name: String, _ data: [String: Any] = [:]) async throws -> [String: Any] {
-        let result = try await Functions.functions().httpsCallable(name).call(data)
+        let result = try await callable(name).call(data)
         return result.data as? [String: Any] ?? [:]
     }
 
