@@ -1,0 +1,41 @@
+{
+ "name": "foxhog",
+ "displayName": "Foxhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 60,
+ "pivots": {
+  "body": [
+   521,
+   748
+  ],
+  "ears": [
+   700,
+   490
+  ],
+  "far_back_leg": [
+   444,
+   748
+  ],
+  "far_front_leg": [
+   708,
+   748
+  ],
+  "head": [
+   680,
+   680
+  ],
+  "near_back_leg": [
+   338,
+   748
+  ],
+  "near_front_leg": [
+   594,
+   748
+  ],
+  "tail": [
+   250,
+   640
+  ]
+ }
+}

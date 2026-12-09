@@ -1,0 +1,41 @@
+{
+ "name": "rabbitcrow",
+ "displayName": "Rabbitcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 145,
+ "pivots": {
+  "body": [
+   480,
+   805
+  ],
+  "crest": [
+   560,
+   390
+  ],
+  "far_leg": [
+   430,
+   805
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   580,
+   550
+  ],
+  "near_leg": [
+   530,
+   805
+  ],
+  "near_wing": [
+   500,
+   570
+  ],
+  "tail": [
+   330,
+   720
+  ]
+ }
+}

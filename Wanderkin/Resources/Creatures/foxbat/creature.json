@@ -1,0 +1,41 @@
+{
+ "name": "foxbat",
+ "displayName": "Foxbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 86,
+ "pivots": {
+  "body": [
+   510,
+   865
+  ],
+  "crest": [
+   690,
+   390
+  ],
+  "far_leg": [
+   430,
+   865
+  ],
+  "far_wing": [
+   700,
+   580
+  ],
+  "head": [
+   660,
+   550
+  ],
+  "near_leg": [
+   590,
+   865
+  ],
+  "near_wing": [
+   500,
+   540
+  ],
+  "tail": [
+   380,
+   600
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "owlfox",
+ "displayName": "Owlfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 117,
+ "pivots": {
+  "body": [
+   468,
+   781
+  ],
+  "ears": [
+   760,
+   480
+  ],
+  "far_back_leg": [
+   375,
+   781
+  ],
+  "far_front_leg": [
+   706,
+   781
+  ],
+  "head": [
+   720,
+   690
+  ],
+  "near_back_leg": [
+   219,
+   781
+  ],
+  "near_front_leg": [
+   572,
+   781
+  ],
+  "tail": [
+   330,
+   580
+  ]
+ }
+}

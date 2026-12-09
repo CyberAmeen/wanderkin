@@ -1,0 +1,41 @@
+{
+ "name": "foxowl",
+ "displayName": "Foxowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 106,
+ "pivots": {
+  "body": [
+   540,
+   845
+  ],
+  "crest": [
+   690,
+   320
+  ],
+  "far_leg": [
+   470,
+   845
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   660,
+   530
+  ],
+  "near_leg": [
+   610,
+   845
+  ],
+  "near_wing": [
+   540,
+   530
+  ],
+  "tail": [
+   380,
+   560
+  ]
+ }
+}

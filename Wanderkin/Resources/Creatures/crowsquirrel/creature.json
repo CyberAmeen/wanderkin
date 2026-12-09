@@ -1,0 +1,41 @@
+{
+ "name": "crowsquirrel",
+ "displayName": "Crowsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 127,
+ "pivots": {
+  "body": [
+   504,
+   800
+  ],
+  "ears": [
+   670,
+   490
+  ],
+  "far_back_leg": [
+   425,
+   800
+  ],
+  "far_front_leg": [
+   725,
+   800
+  ],
+  "head": [
+   620,
+   670
+  ],
+  "near_back_leg": [
+   265,
+   800
+  ],
+  "near_front_leg": [
+   600,
+   800
+  ],
+  "tail": [
+   380,
+   560
+  ]
+ }
+}

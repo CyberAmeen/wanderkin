@@ -375,6 +375,23 @@
   "squirrel>cat": "squirrelcat",
   "rabbit>cat": "rabbitcat",
   "cat>crow": "catcrow",
-  "cat>rabbit": "catbun"
+  "cat>rabbit": "catbun",
+  "crow>squirrel": "crowsquirrel",
+  "owl>fox": "owlfox",
+  "bat>fox": "batfox",
+  "otter>fox": "otterfox",
+  "fox>otter": "foxotter",
+  "hedgehog>fox": "hedgefox",
+  "fox>hedgehog": "foxhog",
+  "deer>fox": "deerfox",
+  "fox>deer": "foxdeer",
+  "bear>fox": "bearfox",
+  "fox>bear": "foxbear",
+  "rabbit>crow": "rabbitcrow",
+  "squirrel>crow": "squirrelcrow",
+  "fox>owl": "foxowl",
+  "fox>bat": "foxbat",
+  "crow>rabbit": "crowbun",
+  "rabbit>squirrel": "rabbitsquirrel"
  }
 }

@@ -1,0 +1,41 @@
+{
+ "name": "foxotter",
+ "displayName": "Foxotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 55,
+ "pivots": {
+  "body": [
+   575,
+   654
+  ],
+  "ears": [
+   770,
+   510
+  ],
+  "far_back_leg": [
+   490,
+   655
+  ],
+  "far_front_leg": [
+   780,
+   650
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   395,
+   655
+  ],
+  "near_front_leg": [
+   635,
+   655
+  ],
+  "tail": [
+   320,
+   620
+  ]
+ }
+}

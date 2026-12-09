@@ -1,0 +1,41 @@
+{
+ "name": "squirrelcrow",
+ "displayName": "Squirrelcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 121,
+ "pivots": {
+  "body": [
+   520,
+   830
+  ],
+  "crest": [
+   660,
+   340
+  ],
+  "far_leg": [
+   450,
+   830
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   660,
+   550
+  ],
+  "near_leg": [
+   590,
+   830
+  ],
+  "near_wing": [
+   560,
+   520
+  ],
+  "tail": [
+   420,
+   560
+  ]
+ }
+}

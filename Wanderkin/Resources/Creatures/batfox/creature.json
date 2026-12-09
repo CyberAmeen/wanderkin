@@ -1,0 +1,41 @@
+{
+ "name": "batfox",
+ "displayName": "Batfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 117,
+ "pivots": {
+  "body": [
+   560,
+   798
+  ],
+  "ears": [
+   700,
+   460
+  ],
+  "far_back_leg": [
+   480,
+   800
+  ],
+  "far_front_leg": [
+   790,
+   790
+  ],
+  "head": [
+   700,
+   650
+  ],
+  "near_back_leg": [
+   320,
+   800
+  ],
+  "near_front_leg": [
+   650,
+   800
+  ],
+  "tail": [
+   330,
+   620
+  ]
+ }
+}
