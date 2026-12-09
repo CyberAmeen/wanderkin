@@ -19,6 +19,24 @@ final class GameStore {
     /// Events running right now (for the Home banner).
     var activeEvents: [LiveConfig.Event] { engine.live?.activeEvents(at: Date()) ?? [] }
 
+    /// Sky events (full moon, new moon, meteor showers, eclipses) are switched on from the server.
+    var skyEventsOn: Bool { engine.live?.isOn("skyEvents") ?? false }
+    var skyNow: [SkyEventKind] {
+        skyEventsOn ? SkyCalendar.activeKinds(at: Date(), eclipses: engine.live?.eclipses ?? SkyCalendar.defaultEclipses) : []
+    }
+    var skyUpcoming: [SkyEvent] {
+        skyEventsOn ? SkyCalendar.upcoming(after: Date(), count: 3, eclipses: engine.live?.eclipses ?? SkyCalendar.defaultEclipses) : []
+    }
+
+    /// Dev tools: try sky events on this phone before the server flag is on (not saved).
+    func devSetSkyEvents(_ on: Bool) {
+        var live = engine.live ?? LiveConfig()
+        var flags = live.flags ?? [:]
+        flags["skyEvents"] = on
+        live.flags = flags
+        engine.live = live
+    }
+
     /// Ask the server for newer live events; keep and cache them if they're newer than what we have.
     func refreshLiveConfig() async {
         guard let fresh = await Backend.fetchLiveConfig(), fresh.version > (engine.live?.version ?? 0) else { return }

@@ -85,25 +85,30 @@ public struct MorphResult: Equatable {
 
 public enum MorphRules {
     /// Morph for an egg with no parents (nest, gift, found eggs).
-    public static func roll<R: RandomNumberGenerator>(stepsWithSpecies: Int, odds: MorphOdds, rng: inout R) -> MorphResult {
+    /// `sky` multiplies the chances during real sky events (full moon, new moon, meteor showers, eclipses).
+    public static func roll<R: RandomNumberGenerator>(stepsWithSpecies: Int, odds: MorphOdds, sky: SkyBoost = .none,
+                                                      rng: inout R) -> MorphResult {
         let bonus = min(odds.maxWalkBonus, Double(stepsWithSpecies) / 10_000 * odds.walkBonusPer10k)
         let p = odds.baseChance + bonus
+        let pShadow = p * sky.shadow, pCloud = p * sky.cloud
         let r = Double.random(in: 0..<1, using: &rng)
-        if r < p { return MorphResult(morph: .shadow) }
-        if r < 2 * p { return MorphResult(morph: .cloud) }
+        if r < pShadow { return MorphResult(morph: .shadow) }
+        if r < pShadow + pCloud { return MorphResult(morph: .cloud) }
         return MorphResult()
     }
 
     /// Morph for a pairing egg, from the two parents.
     public static func inherit<R: RandomNumberGenerator>(_ a: MorphTrait, _ b: MorphTrait, stepsWithSpecies: Int,
-                                                         odds: MorphOdds, rng: inout R) -> MorphResult {
+                                                         odds: MorphOdds, sky: SkyBoost = .none,
+                                                         rng: inout R) -> MorphResult {
         var result: MorphResult
         let shadow = [a, b].filter(\.shadowSide).count
         let cloud = [a, b].filter(\.cloudSide).count
 
         if shadow >= 1 && cloud >= 1 {
             // Shadow line meets Cloud line.
-            if Double.random(in: 0..<1, using: &rng) < odds.starlitChance {
+            // Sky events raise it, but a carrier result always stays possible.
+            if Double.random(in: 0..<1, using: &rng) < min(0.9, odds.starlitChance * sky.starlit) {
                 result = MorphResult(morph: .starlit)
             } else {
                 result = MorphResult(carried: Bool.random(using: &rng) ? .shadow : .cloud)
@@ -118,13 +123,14 @@ public enum MorphRules {
             if parent.full != nil {
                 // One full morph parent: the baby looks normal but carries it.
                 result = MorphResult(carried: side)
-            } else if Double.random(in: 0..<1, using: &rng) < odds.carrierShowsChance {
+            } else if Double.random(in: 0..<1, using: &rng)
+                        < min(0.9, odds.carrierShowsChance * (side == .shadow ? sky.shadow : sky.cloud)) {
                 result = MorphResult(morph: side == .shadow ? .shadow : .cloud)
             } else {
                 result = MorphResult(carried: side)
             }
         } else {
-            result = roll(stepsWithSpecies: stepsWithSpecies, odds: odds, rng: &rng)
+            result = roll(stepsWithSpecies: stepsWithSpecies, odds: odds, sky: sky, rng: &rng)
         }
 
         if result.morph == .starlit { decorateStarlit(&result, odds: odds, rng: &rng) }

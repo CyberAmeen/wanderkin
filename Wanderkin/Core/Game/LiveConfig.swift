@@ -18,11 +18,26 @@ public struct LiveConfig: Codable, Equatable {
 
     public var version: Int
     public var events: [Event]
+    /// Feature switches flipped from the server, e.g. "skyEvents". Missing = off.
+    public var flags: [String: Bool]?
+    /// Solar eclipse dates (UTC days) for sky events; nil = the app's built-in list.
+    public var solarEclipses: [Date]?
 
-    public init(version: Int = 1, events: [Event] = []) {
+    public init(version: Int = 1, events: [Event] = [], flags: [String: Bool]? = nil, solarEclipses: [Date]? = nil) {
         self.version = version
         self.events = events
+        self.flags = flags
+        self.solarEclipses = solarEclipses
     }
+
+    public func isOn(_ flag: String) -> Bool { flags?[flag] ?? false }
+
+    /// Sky event odds right now, or no boost while the `skyEvents` flag is off.
+    public func skyBoost(at date: Date) -> SkyBoost {
+        isOn("skyEvents") ? SkyCalendar.boost(at: date, eclipses: eclipses) : .none
+    }
+
+    public var eclipses: [Date] { solarEclipses ?? SkyCalendar.defaultEclipses }
 
     public func activeEvents(at date: Date) -> [Event] { events.filter { $0.isActive(at: date) } }
 

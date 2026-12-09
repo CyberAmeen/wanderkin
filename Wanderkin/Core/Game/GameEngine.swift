@@ -99,6 +99,7 @@ public struct GameEngine {
     public func hatchReadyEggs<R: RandomNumberGenerator>(state: inout GameState, now: Date,
                                                          rng: inout R) -> [GameEvent] {
         var events: [GameEvent] = []
+        let sky = live?.skyBoost(at: now) ?? .none
         for egg in state.eggs where egg.isReady {
             var kin: Wanderkin
             if let species = egg.leadingResult, case let (a, b)? = egg.parents {
@@ -110,7 +111,7 @@ public struct GameEngine {
                 // Walking with either parent species raises the odds.
                 let walked = parents.map { state.stepsWithSpecies?[$0.species] ?? 0 }.max() ?? 0
                 kin.apply(MorphRules.inherit(traits.first ?? MorphTrait(), traits.last ?? MorphTrait(),
-                                             stepsWithSpecies: walked, odds: balance.morphOdds, rng: &rng))
+                                             stepsWithSpecies: walked, odds: balance.morphOdds, sky: sky, rng: &rng))
             } else {
                 // Starter eggs are always the commons; gift eggs follow a live event's egg rotation.
                 let pool = egg.kind == .gift ? (live?.hatchPool(at: now, default: balance.commonSpecies) ?? balance.commonSpecies)
@@ -118,7 +119,7 @@ public struct GameEngine {
                 let species = pool.randomElement(using: &rng) ?? "fox"
                 kin = Wanderkin(species: species, hatchedAt: now, isFirstKin: state.kin.isEmpty, fromEgg: egg.kind)
                 kin.apply(MorphRules.roll(stepsWithSpecies: state.stepsWithSpecies?[species] ?? 0,
-                                          odds: balance.morphOdds, rng: &rng))
+                                          odds: balance.morphOdds, sky: sky, rng: &rng))
             }
             if kin.parentIDs == nil {
                 // Base animals roll a real-world coat.
