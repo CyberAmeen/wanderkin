@@ -1,0 +1,41 @@
+{
+ "name": "coondeer",
+ "displayName": "Coondeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 209,
+ "pivots": {
+  "body": [
+   480,
+   735
+  ],
+  "ears": [
+   660,
+   380
+  ],
+  "far_back_leg": [
+   400,
+   740
+  ],
+  "far_front_leg": [
+   690,
+   720
+  ],
+  "head": [
+   660,
+   490
+  ],
+  "near_back_leg": [
+   230,
+   740
+  ],
+  "near_front_leg": [
+   600,
+   740
+  ],
+  "tail": [
+   250,
+   560
+  ]
+ }
+}

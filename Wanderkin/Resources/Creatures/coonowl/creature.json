@@ -1,0 +1,41 @@
+{
+ "name": "coonowl",
+ "displayName": "Coonowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   535,
+   825
+  ],
+  "crest": [
+   630,
+   290
+  ],
+  "far_leg": [
+   450,
+   825
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   640,
+   510
+  ],
+  "near_leg": [
+   620,
+   825
+  ],
+  "near_wing": [
+   500,
+   510
+  ],
+  "tail": [
+   290,
+   720
+  ]
+ }
+}

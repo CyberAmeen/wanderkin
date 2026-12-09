@@ -79,6 +79,8 @@ jobs:
           codesign --force --sign - --entitlements Wanderkin/Wanderkin.entitlements "$APP"
           echo "::notice title=Entitlements::$(codesign -d --entitlements - --xml "$APP" 2>/dev/null | tr -d '\n\t' | head -c 300)"
       - name: Upload to TestFlight
+        # Apple's upload service sometimes hangs; fail fast instead of burning the whole job timeout.
+        timeout-minutes: 15
         run: |
           set -o pipefail
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST

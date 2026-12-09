@@ -1,0 +1,41 @@
+{
+ "name": "ottcoon",
+ "displayName": "Ottcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 98,
+ "pivots": {
+  "body": [
+   488,
+   655
+  ],
+  "ears": [
+   650,
+   465
+  ],
+  "far_back_leg": [
+   405,
+   655
+  ],
+  "far_front_leg": [
+   560,
+   655
+  ],
+  "head": [
+   610,
+   520
+  ],
+  "near_back_leg": [
+   255,
+   655
+  ],
+  "near_front_leg": [
+   730,
+   655
+  ],
+  "tail": [
+   330,
+   520
+  ]
+ }
+}

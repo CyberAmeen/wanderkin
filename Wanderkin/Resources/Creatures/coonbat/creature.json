@@ -1,0 +1,41 @@
+{
+ "name": "coonbat",
+ "displayName": "Coonbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 69,
+ "pivots": {
+  "body": [
+   540,
+   865
+  ],
+  "crest": [
+   640,
+   280
+  ],
+  "far_leg": [
+   470,
+   865
+  ],
+  "far_wing": [
+   700,
+   560
+  ],
+  "head": [
+   640,
+   500
+  ],
+  "near_leg": [
+   610,
+   865
+  ],
+  "near_wing": [
+   470,
+   520
+  ],
+  "tail": [
+   320,
+   720
+  ]
+ }
+}

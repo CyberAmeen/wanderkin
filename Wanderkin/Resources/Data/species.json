@@ -403,6 +403,16 @@
   "otter>cat": "ottcat",
   "hedgehog>cat": "hedgecat",
   "deer>cat": "deercat",
-  "bear>cat": "bearcat"
+  "bear>cat": "bearcat",
+  "raccoon>owl": "coonowl",
+  "raccoon>bat": "coonbat",
+  "raccoon>hedgehog": "coonhog",
+  "raccoon>deer": "coondeer",
+  "raccoon>bear": "coonbear",
+  "owl>raccoon": "owlcoon",
+  "bat>raccoon": "batcoon",
+  "otter>raccoon": "ottcoon",
+  "hedgehog>raccoon": "hedgecoon",
+  "deer>raccoon": "deercoon"
  }
 }

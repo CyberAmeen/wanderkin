@@ -1,0 +1,41 @@
+{
+ "name": "hedgecoon",
+ "displayName": "Hedgecoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 80,
+ "pivots": {
+  "body": [
+   512,
+   715
+  ],
+  "ears": [
+   670,
+   480
+  ],
+  "far_back_leg": [
+   443,
+   715
+  ],
+  "far_front_leg": [
+   573,
+   715
+  ],
+  "head": [
+   660,
+   555
+  ],
+  "near_back_leg": [
+   290,
+   715
+  ],
+  "near_front_leg": [
+   740,
+   715
+  ],
+  "tail": [
+   330,
+   560
+  ]
+ }
+}

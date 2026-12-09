@@ -1,0 +1,41 @@
+{
+ "name": "coonhog",
+ "displayName": "Coonhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 83,
+ "pivots": {
+  "body": [
+   470,
+   740
+  ],
+  "ears": [
+   720,
+   460
+  ],
+  "far_back_leg": [
+   460,
+   740
+  ],
+  "far_front_leg": [
+   700,
+   700
+  ],
+  "head": [
+   700,
+   640
+  ],
+  "near_back_leg": [
+   310,
+   740
+  ],
+  "near_front_leg": [
+   640,
+   740
+  ],
+  "tail": [
+   250,
+   640
+  ]
+ }
+}
