@@ -112,8 +112,30 @@ enum CreatureLibrary {
         }
     }
 
+    // Decoded part textures, shared between every view and scene showing the same look (so re-opening the den,
+    // a card or the book doesn't decode the PNGs again). NSCache also drops them when memory runs low.
+    private final class Box<T> { let value: T; init(_ v: T) { value = v } }
+    private static let fullCache: NSCache<NSString, Box<[Part: SKTexture]>> = {
+        let c = NSCache<NSString, Box<[Part: SKTexture]>>(); c.countLimit = 6; return c
+    }()
+    private static let croppedCache: NSCache<NSString, Box<CreatureArt>> = {
+        let c = NSCache<NSString, Box<CreatureArt>>(); c.countLimit = 16; return c
+    }()
+    private static func cacheKey(_ spec: CreatureSpec, _ morph: Morph?, _ coat: String?, _ maxPixels: CGFloat?) -> NSString {
+        "\(spec.name)|\(morph?.rawValue ?? "-")|\(coat ?? "-")|\(maxPixels.map { Int($0) } ?? 0)" as NSString
+    }
+
     static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil, coat: String? = nil,
                          maxPixels: CGFloat? = nil) throws -> [Part: SKTexture] {
+        let key = cacheKey(spec, morph, coat, maxPixels)
+        if let hit = fullCache.object(forKey: key) { return hit.value }
+        let result = try loadTextures(for: spec, rig: rig, morph: morph, coat: coat, maxPixels: maxPixels)
+        fullCache.setObject(Box(result), forKey: key)
+        return result
+    }
+
+    private static func loadTextures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph?, coat: String?,
+                                     maxPixels: CGFloat?) throws -> [Part: SKTexture] {
         var result: [Part: SKTexture] = [:]
         let folder = partsFolder(spec.name, coat: coat, morph: morph)
         for part in rig.drawOrder {
@@ -134,6 +156,15 @@ enum CreatureLibrary {
     /// Cropping lets the den load sharper (bigger) art for the same memory, and draws far fewer empty pixels.
     static func croppedTextures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil, coat: String? = nil,
                                 maxPixels: CGFloat? = nil) throws -> CreatureArt {
+        let key = cacheKey(spec, morph, coat, maxPixels)
+        if let hit = croppedCache.object(forKey: key) { return hit.value }
+        let art = try loadCropped(for: spec, rig: rig, morph: morph, coat: coat, maxPixels: maxPixels)
+        croppedCache.setObject(Box(art), forKey: key)
+        return art
+    }
+
+    private static func loadCropped(for spec: CreatureSpec, rig: RigDefinition, morph: Morph?, coat: String?,
+                                    maxPixels: CGFloat?) throws -> CreatureArt {
         var art = CreatureArt()
         let folder = partsFolder(spec.name, coat: coat, morph: morph)
         for part in rig.drawOrder {
