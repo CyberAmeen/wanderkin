@@ -110,6 +110,11 @@ struct HomeView: View {
             if engineHasOpenTrail { WelcomeTrailCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
             ForEach(store.activeEvents) { event in eventCard(event) }
+            if store.skyEventsOn {
+                let now = Date()
+                if !store.skyNow.isEmpty { SkyEventBanner(kinds: store.skyNow, now: now) }
+                SkyCalendarCard(upcoming: store.skyUpcoming)
+            }
             if !store.state.eggs.isEmpty { eggsCard }
             if store.state.kin.count > 0 { collectionCard }
             if showDev { devCard }
@@ -245,6 +250,9 @@ struct HomeView: View {
                 Button("+1,000 in a party of 3") { store.addDevSteps(1_000, partySize: 3) }
             }
             Button("Skip to tomorrow (gift egg)") { store.devMakeItTomorrow() }
+            Button(store.skyEventsOn ? "Turn sky events off" : "Turn sky events on (preview)") {
+                store.devSetSkyEvents(!store.skyEventsOn)
+            }
             HStack {
                 Picker("Animal", selection: $giveSpecies) {
                     ForEach(devSpeciesChoices, id: \.self) { Text(CreatureLibrary.displayName(for: $0)).tag($0) }

@@ -51,6 +51,9 @@ final class DenScene: SKScene {
     private let nestNode = SKNode()
     private let ambientNode = SKNode()
     private let glowNode = SKNode()
+    /// The real moon, in tonight's phase (sky events, behind the `skyEvents` flag).
+    private let moonNode = SKSpriteNode()
+    var showsMoon = false { didSet { if showsMoon != oldValue { layoutMoon() } } }
     private var timeOfDay: TimeOfDay = .day
     private var loadedTime: TimeOfDay?
     private var lastTime: TimeInterval = 0
@@ -66,13 +69,14 @@ final class DenScene: SKScene {
         backgroundColor = UIColor(red: 0.62, green: 0.83, blue: 0.93, alpha: 1)
         skyNode.zPosition = -300
         cloudsNode.zPosition = -290
+        moonNode.zPosition = -295
         backNode.zPosition = -200
         glowNode.zPosition = -150
         nestNode.zPosition = 5
         frontNode.zPosition = 1000
         ambientNode.zPosition = 1100
         for n in [skyNode, cloudsNode, backNode, frontNode] { n.anchorPoint = CGPoint(x: 0.5, y: 0) }
-        [skyNode, cloudsNode, backNode, glowNode, nestNode, frontNode, ambientNode].forEach(addChild)
+        [skyNode, moonNode, cloudsNode, backNode, glowNode, nestNode, frontNode, ambientNode].forEach(addChild)
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -115,6 +119,7 @@ final class DenScene: SKScene {
         super.didChangeSize(oldSize)
         guard size.width > 0 else { return }
         layoutArt()
+        layoutMoon()
         for r in residents { place(r) }
         layoutDecor()
         layoutNest()
@@ -298,6 +303,18 @@ final class DenScene: SKScene {
         sprite.colorBlendFactor = timeOfDay == .night ? 1 : 0
     }
 
+    /// Night only: drawn right over the crescent painted in den_sky_night (centre ~1521,329 on the canvas,
+    /// ~225 across), so the sky shows the real phase instead.
+    private func layoutMoon() {
+        guard showsMoon, timeOfDay == .night, size.width > 0 else { moonNode.isHidden = true; return }
+        let d = 250 * artScale
+        let img = MoonArt.image(phase: SkyCalendar.moonPhase(at: Date()), diameter: (d * 2).rounded())
+        moonNode.texture = SKTexture(image: img)
+        moonNode.size = CGSize(width: img.size.width / 2, height: img.size.height / 2)
+        moonNode.position = point(CGPoint(x: 1521, y: 329))
+        moonNode.isHidden = false
+    }
+
     // MARK: Time of day
 
     func setTime(_ t: TimeOfDay) {
@@ -317,6 +334,7 @@ final class DenScene: SKScene {
             backgroundColor = t == .night ? UIColor(red: 0.05, green: 0.06, blue: 0.19, alpha: 1)
                                           : UIColor(red: 0.62, green: 0.83, blue: 0.93, alpha: 1)
             layoutArt()
+            layoutMoon()
             decorNodes.values.forEach(tintDecor)
             startAmbient()
         }

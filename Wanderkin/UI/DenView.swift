@@ -51,6 +51,7 @@ struct DenView: View {
         var kin = store.state.kin.reversed().filter { !store.awayKin.contains($0.id) } as [Wanderkin]
         if let buddy = store.state.buddy { kin.removeAll { $0.id == buddy.id }; kin.insert(buddy, at: 0) }
         scene.update(kin: kin, decor: store.state.decor ?? [], eggs: store.state.eggs.map(\.kind))
+        scene.showsMoon = store.skyEventsOn
     }
 }
 
