@@ -31,7 +31,7 @@ final class KinWebTests: XCTestCase {
     func testProgressAndTapping() {
         var state = GameState(createdAt: Date(timeIntervalSince1970: 1_800_000_000))
         state.discovered = ["fox", "owlcat", "not-a-species"]
-        var k = Wanderkin(species: "fox", hatchedAt: state.createdAt, isFirstKin: true, fromEgg: .starter)
+        var k = Wanderkin(species: "fox", hatchedAt: state.createdAt, isFirstKin: true, fromEgg: .gift)
         k.morph = .shadow
         state.kin = [k]
         let p = web.progress(state)
