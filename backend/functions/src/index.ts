@@ -22,6 +22,7 @@ export const syncSteps = onCall(async (req) => {
     const user = (await tx.get(ref)).data() ?? {};
     const since = Math.max(from, user.stepsThrough ?? 0);
     const day = L.utcDay(Math.min(to, Date.now()));
+    const month = L.migrationMonth(Date.now());
     const today = user.stepDay === day ? user.stepsToday ?? 0 : 0;
     const accepted = L.dailyStepCap(L.acceptSteps(steps, since, Math.min(to, Date.now())), today);
     const used = user.partyDay === day ? user.partyUsed ?? 0 : 0;
@@ -34,7 +35,12 @@ export const syncSteps = onCall(async (req) => {
       partyUsed: party.used,
       stepDay: day,
       stepsToday: today + accepted,
+      // This month's Great Migration share.
+      ...(accepted > 0 ? { migration: { [month]: FieldValue.increment(accepted) } } : {}),
     }, { merge: true });
+    if (accepted > 0) {
+      tx.set(db.doc(`migration/${month}/shards/${L.migrationShard(uid)}`), { steps: FieldValue.increment(accepted) }, { merge: true });
+    }
     return { accepted, bonus: party.bonus };
   });
 });
@@ -223,6 +229,11 @@ export const registerKin = onCall(async (req) => {
     const cleaned = uploads.map((u) => L.cleanKinUpload(u, now));
     const refs = cleaned.map((c) => ("kin" in c ? db.doc(`kin/${c.kin.id}`) : null));
     const existing = await Promise.all(refs.map((r) => (r ? tx.get(r) : Promise.resolve(null))));
+    // First Discoverer: which species versions nobody has claimed yet (all reads before any write).
+    const keys = [...new Set(cleaned.flatMap((c, i) => ("kin" in c && !existing[i]?.exists ? [L.firstKey(c.kin)] : [])))];
+    const firstSnaps = await Promise.all(keys.map((k) => tx.get(db.doc(`firsts/${k}`))));
+    const unclaimed = new Set(keys.filter((_, i) => !firstSnaps[i].exists));
+    const claims: Record<string, { name: string; uid: string; kinId: string; at: number }> = {};
     let owned: number = user.kinCount ?? 0;
     let firstKinId: string | undefined = user.firstKinId;
     const allowance = L.kinAllowance(user.totalSteps ?? 0);
@@ -251,6 +262,13 @@ export const registerKin = onCall(async (req) => {
       } else {
         const first = k.isFirstKin === true && !firstKinId;
         if (first) firstKinId = k.id;
+        const fk = L.firstKey(k);
+        const discoverer = unclaimed.has(fk);
+        if (discoverer) {
+          unclaimed.delete(fk);
+          claims[fk] = { name: wanderer, uid, kinId: k.id, at: now };
+          tx.set(db.doc(`firsts/${fk}`), claims[fk]);
+        }
         tx.set(refs[i]!, {
           ...k,
           isFirstKin: first,
@@ -258,6 +276,7 @@ export const registerKin = onCall(async (req) => {
           registeredAt: now,
           history: [{ kind: "hatched", date: k.hatchedAt, wanderer }],
           tradeCount: 0,
+          ...(discoverer ? { firstDiscoverer: true } : {}),
         });
         owned += 1;
       }
@@ -267,7 +286,12 @@ export const registerKin = onCall(async (req) => {
       kinCount: owned, ...(firstKinId ? { firstKinId } : {}), lastSeen: now,
       kinDay: day, kinToday: registeredToday, firstRegisteredAt: firstRegisteredAt ?? now,
     }, { merge: true });
-    return { accepted, refused };
+    if (Object.keys(claims).length) {
+      // One summary document holds every first, so the app reads them all in one go.
+      const pub = Object.fromEntries(Object.entries(claims).map(([key, c]) => [key, { name: c.name, at: c.at }]));
+      tx.set(db.doc("meta/firsts"), { firsts: pub, updatedAt: now }, { merge: true });
+    }
+    return { accepted, refused, firsts: Object.keys(claims) };
   });
 });
 
@@ -336,4 +360,21 @@ export const mergeElder = onCall(async (req) => {
     tx.set(db.doc(`users/${uid}`), { kinCount: FieldValue.increment(-3) }, { merge: true });
     return { ok: true };
   });
+});
+
+/** Every First Discoverer so far: { "fox_normal": { name, at }, ... }. The app asks at most once a day. */
+export const worldFirsts = onCall(async (req) => {
+  uidOf(req);
+  const snap = await db.doc("meta/firsts").get();
+  return { firsts: snap.data()?.firsts ?? {} };
+});
+
+/** This month's Great Migration: everyone's steps so far, and yours. The app asks at most every 15 minutes. */
+export const migrationStatus = onCall(async (req) => {
+  const uid = uidOf(req);
+  const month = L.migrationMonth(Date.now());
+  const shards = await db.collection(`migration/${month}/shards`).get();
+  const total = shards.docs.reduce((sum, d) => sum + (d.get("steps") ?? 0), 0);
+  const mine = (await db.doc(`users/${uid}`).get()).get(`migration.${month}`) ?? 0;
+  return { month, totalSteps: total, mySteps: mine };
 });
