@@ -35,6 +35,9 @@ public struct GameBalance: Codable, Equatable {
 
     public var morphOdds = MorphOdds()
 
+    /// Daily walking streak reward (DailyTrail.swift).
+    public var dailyTrail = DailyTrailBalance()
+
     /// Walking parties (Amin, Dec 8 2026): +20% per extra member, up to 6 members (double),
     /// on step currency, expedition progress and find chances only; covers the first 15,000 steps a day.
     public var partyBonusPerMember: Double = 0.2
