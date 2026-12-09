@@ -1,0 +1,41 @@
+{
+ "name": "coonbear",
+ "displayName": "Coonbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 120,
+ "pivots": {
+  "body": [
+   442,
+   690
+  ],
+  "ears": [
+   740,
+   400
+  ],
+  "far_back_leg": [
+   355,
+   690
+  ],
+  "far_front_leg": [
+   480,
+   690
+  ],
+  "head": [
+   640,
+   500
+  ],
+  "near_back_leg": [
+   215,
+   690
+  ],
+  "near_front_leg": [
+   720,
+   690
+  ],
+  "tail": [
+   300,
+   470
+  ]
+ }
+}

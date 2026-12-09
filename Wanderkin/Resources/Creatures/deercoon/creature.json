@@ -1,0 +1,41 @@
+{
+ "name": "deercoon",
+ "displayName": "Deercoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 193,
+ "pivots": {
+  "body": [
+   534,
+   700
+  ],
+  "ears": [
+   680,
+   430
+  ],
+  "far_back_leg": [
+   480,
+   700
+  ],
+  "far_front_leg": [
+   740,
+   700
+  ],
+  "head": [
+   600,
+   560
+  ],
+  "near_back_leg": [
+   275,
+   700
+  ],
+  "near_front_leg": [
+   640,
+   700
+  ],
+  "tail": [
+   370,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "hedgecat",
+ "displayName": "Hedgecat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 118,
+ "pivots": {
+  "body": [
+   496,
+   702
+  ],
+  "ears": [
+   720,
+   425
+  ],
+  "far_back_leg": [
+   440,
+   710
+  ],
+  "far_front_leg": [
+   730,
+   680
+  ],
+  "head": [
+   690,
+   560
+  ],
+  "near_back_leg": [
+   225,
+   710
+  ],
+  "near_front_leg": [
+   590,
+   710
+  ],
+  "tail": [
+   240,
+   590
+  ]
+ }
+}

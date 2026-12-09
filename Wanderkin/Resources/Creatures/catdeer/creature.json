@@ -1,0 +1,41 @@
+{
+ "name": "catdeer",
+ "displayName": "Catdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 251,
+ "pivots": {
+  "body": [
+   442,
+   700
+  ],
+  "ears": [
+   640,
+   330
+  ],
+  "far_back_leg": [
+   450,
+   700
+  ],
+  "far_front_leg": [
+   680,
+   660
+  ],
+  "head": [
+   620,
+   480
+  ],
+  "near_back_leg": [
+   275,
+   700
+  ],
+  "near_front_leg": [
+   600,
+   700
+  ],
+  "tail": [
+   320,
+   560
+  ]
+ }
+}

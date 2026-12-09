@@ -1,0 +1,41 @@
+{
+ "name": "batcoon",
+ "displayName": "Batcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 101,
+ "pivots": {
+  "body": [
+   524,
+   725
+  ],
+  "ears": [
+   720,
+   480
+  ],
+  "far_back_leg": [
+   457,
+   725
+  ],
+  "far_front_leg": [
+   578,
+   725
+  ],
+  "head": [
+   620,
+   580
+  ],
+  "near_back_leg": [
+   300,
+   725
+  ],
+  "near_front_leg": [
+   760,
+   725
+  ],
+  "tail": [
+   320,
+   560
+  ]
+ }
+}

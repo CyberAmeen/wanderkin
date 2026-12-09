@@ -1,0 +1,41 @@
+{
+ "name": "bearcat",
+ "displayName": "Bearcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   495,
+   722
+  ],
+  "ears": [
+   680,
+   350
+  ],
+  "far_back_leg": [
+   420,
+   730
+  ],
+  "far_front_leg": [
+   740,
+   700
+  ],
+  "head": [
+   660,
+   510
+  ],
+  "near_back_leg": [
+   220,
+   730
+  ],
+  "near_front_leg": [
+   600,
+   730
+  ],
+  "tail": [
+   290,
+   540
+  ]
+ }
+}

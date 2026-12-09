@@ -1,0 +1,41 @@
+{
+ "name": "owlcoon",
+ "displayName": "Owlcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 129,
+ "pivots": {
+  "body": [
+   562,
+   690
+  ],
+  "ears": [
+   700,
+   430
+  ],
+  "far_back_leg": [
+   505,
+   690
+  ],
+  "far_front_leg": [
+   665,
+   690
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_back_leg": [
+   330,
+   690
+  ],
+  "near_front_leg": [
+   750,
+   690
+  ],
+  "tail": [
+   340,
+   520
+  ]
+ }
+}

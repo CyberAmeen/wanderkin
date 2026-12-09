@@ -1,0 +1,41 @@
+{
+ "name": "catowl",
+ "displayName": "Catowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 78,
+ "pivots": {
+  "body": [
+   540,
+   860
+  ],
+  "crest": [
+   700,
+   300
+  ],
+  "far_leg": [
+   480,
+   860
+  ],
+  "far_wing": [
+   560,
+   580
+  ],
+  "head": [
+   680,
+   490
+  ],
+  "near_leg": [
+   600,
+   860
+  ],
+  "near_wing": [
+   560,
+   500
+  ],
+  "tail": [
+   320,
+   780
+  ]
+ }
+}

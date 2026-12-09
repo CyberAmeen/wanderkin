@@ -1,0 +1,41 @@
+{
+ "name": "deercat",
+ "displayName": "Deercat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 222,
+ "pivots": {
+  "body": [
+   479,
+   718
+  ],
+  "ears": [
+   650,
+   420
+  ],
+  "far_back_leg": [
+   395,
+   720
+  ],
+  "far_front_leg": [
+   720,
+   710
+  ],
+  "head": [
+   680,
+   520
+  ],
+  "near_back_leg": [
+   200,
+   720
+  ],
+  "near_front_leg": [
+   600,
+   720
+  ],
+  "tail": [
+   290,
+   600
+  ]
+ }
+}
