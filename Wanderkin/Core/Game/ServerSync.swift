@@ -15,6 +15,8 @@ public struct ServerSync: Codable, Equatable {
     public var refused: [String: String]?
     /// True once the server has reserved this player's friend code.
     public var friendCodeConfirmed: Bool?
+    /// Online trades already carried out on this phone.
+    public var appliedTrades: [String]?
 
     public init(uid: String) { self.uid = uid }
 
@@ -62,5 +64,33 @@ extension Wanderkin {
         if let constellation { d["constellation"] = constellation }
         if let coat { d["coat"] = coat }
         return d
+    }
+}
+
+extension Wanderkin {
+    /// An animal as the server sends it (trade windows, arrivals). nil if the data is unusable.
+    public init?(server d: [String: Any]) {
+        guard let idString = d["id"] as? String, let id = UUID(uuidString: idString),
+              let species = d["species"] as? String else { return nil }
+        let ms = (d["hatchedAt"] as? NSNumber)?.doubleValue ?? 0
+        self.init(id: id, species: species, name: d["name"] as? String,
+                  hatchedAt: Date(timeIntervalSince1970: ms / 1000), isFirstKin: false, stepsTogether: 0,
+                  fromEgg: (d["fromEgg"] as? String) == "starter" ? .starter(pattern: 0) : .gift)
+        parentSpecies = d["parentSpecies"] as? [String]
+        morph = (d["morph"] as? String).flatMap(Morph.init(rawValue:))
+        carried = (d["carried"] as? String).flatMap(Carried.init(rawValue:))
+        starSeed = (d["starSeed"] as? String).flatMap(UInt64.init)
+        constellation = d["constellation"] as? String
+        coat = d["coat"] as? String
+        isElder = (d["isElder"] as? Bool) == true ? true : nil
+        tradeCount = (d["tradeCount"] as? NSNumber)?.intValue
+        if let h = d["history"] as? [[String: Any]] {
+            history = h.compactMap { e in
+                guard let kind = (e["kind"] as? String).flatMap(KinHistoryEntry.Kind.init(rawValue:)) else { return nil }
+                let at = (e["date"] as? NSNumber)?.doubleValue ?? 0
+                return KinHistoryEntry(kind: kind, date: Date(timeIntervalSince1970: at / 1000),
+                                       wanderer: e["wanderer"] as? String ?? "A Wanderer")
+            }
+        }
     }
 }

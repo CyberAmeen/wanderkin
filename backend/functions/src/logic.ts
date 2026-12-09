@@ -193,3 +193,13 @@ export const MAX_FRIENDS = 100;
 export function defaultWandererName(code: string): string {
   return `Wanderer ${code.slice(0, 4)}`;
 }
+
+// ---- Online trades (Dec 9 2026) ----
+/** The parts of an animal the other Wanderer sees in a trade window (never the owner's id). */
+export function publicKin(id: string, k: Record<string, unknown>): Record<string, unknown> {
+  const keep = ["species", "name", "hatchedAt", "fromEgg", "parentSpecies", "morph", "carried", "starSeed",
+    "constellation", "coat", "isElder", "history", "tradeCount"];
+  const out: Record<string, unknown> = { id };
+  for (const key of keep) if (k[key] !== undefined && k[key] !== null) out[key] = k[key];
+  return out;
+}

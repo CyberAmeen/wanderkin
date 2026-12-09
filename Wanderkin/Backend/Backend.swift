@@ -127,4 +127,96 @@ enum Backend {
     static func removeFriend(uid: String) async throws {
         _ = try await Functions.functions().httpsCallable("removeFriend").call(["uid": uid])
     }
+
+    // MARK: Trades (the server runs the window and does the swap in one transaction)
+
+    struct TradeInvite: Identifiable, Equatable {
+        var id: String { tradeID }
+        let tradeID: String
+        let partnerUID: String
+        let partnerName: String
+        let startedByMe: Bool
+        let status: String
+    }
+
+    /// A trade window as the server holds it, from this player's side.
+    struct TradeSnapshot {
+        let tradeID: String
+        let me: String
+        let partner: String
+        let names: [String: String]
+        let offers: [String: [String]]
+        let revision: Int
+        let confirmed: [String: Int]
+        let status: String
+        let messages: [TradeMessage]
+        let kin: [String: Wanderkin]
+
+        var partnerName: String { names[partner] ?? "A Wanderer" }
+        func offer(_ uid: String) -> [Wanderkin] { (offers[uid] ?? []).compactMap { kin[$0] } }
+
+        var session: TradeSession {
+            TradeSession(id: UUID(), partnerName: partnerName, mine: offer(me), theirs: offer(partner),
+                         revision: revision, confirmedMine: confirmed[me], confirmedTheirs: confirmed[partner],
+                         messages: messages, cancelled: status == "cancelled")
+        }
+    }
+
+    private static func call(_ name: String, _ data: [String: Any] = [:]) async throws -> [String: Any] {
+        let result = try await Functions.functions().httpsCallable(name).call(data)
+        return result.data as? [String: Any] ?? [:]
+    }
+
+    static func openTrade(with partnerUID: String) async throws -> String {
+        try await call("tradeOpen", ["partnerUid": partnerUID])["tradeId"] as? String ?? ""
+    }
+
+    static func trade(_ tradeID: String) async throws -> TradeSnapshot {
+        let d = try await call("tradeView", ["tradeId": tradeID])
+        let me = currentUID ?? ""
+        let players = d["players"] as? [String] ?? []
+        let partner = players.first { $0 != me } ?? ""
+        var confirmed: [String: Int] = [:]
+        for (k, v) in d["confirmed"] as? [String: Any] ?? [:] { if let n = v as? NSNumber { confirmed[k] = n.intValue } }
+        let messages: [TradeMessage] = (d["messages"] as? [[String: Any]] ?? []).compactMap { m in
+            guard let preset = (m["preset"] as? String).flatMap(TradeMessage.Preset.init(rawValue:)) else { return nil }
+            let at = (m["at"] as? NSNumber)?.doubleValue ?? 0
+            return TradeMessage(side: (m["uid"] as? String) == me ? .me : .them, preset: preset,
+                                at: Date(timeIntervalSince1970: at / 1000))
+        }
+        var kin: [String: Wanderkin] = [:]
+        for (id, v) in d["kin"] as? [String: Any] ?? [:] {
+            if let dict = v as? [String: Any], let k = Wanderkin(server: dict) { kin[id] = k }
+        }
+        return TradeSnapshot(tradeID: tradeID, me: me, partner: partner, names: d["names"] as? [String: String] ?? [:],
+                             offers: d["offers"] as? [String: [String]] ?? [:],
+                             revision: (d["revision"] as? NSNumber)?.intValue ?? 0, confirmed: confirmed,
+                             status: d["status"] as? String ?? "open", messages: messages, kin: kin)
+    }
+
+    static func setTradeOffer(_ tradeID: String, kinIDs: [String]) async throws {
+        _ = try await call("tradeSetOffer", ["tradeId": tradeID, "kinIds": kinIDs])
+    }
+
+    static func sayInTrade(_ tradeID: String, _ preset: TradeMessage.Preset) async throws {
+        _ = try await call("tradeSay", ["tradeId": tradeID, "preset": preset.rawValue])
+    }
+
+    static func confirmTrade(_ tradeID: String, revision: Int) async throws {
+        _ = try await call("tradeConfirm", ["tradeId": tradeID, "revision": revision])
+    }
+
+    static func cancelTrade(_ tradeID: String) async throws {
+        _ = try await call("tradeCancel", ["tradeId": tradeID])
+    }
+
+    static func openTrades() async throws -> [TradeInvite] {
+        (try await call("myTrades")["trades"] as? [[String: Any]] ?? []).compactMap { t in
+            guard let id = t["tradeId"] as? String else { return nil }
+            return TradeInvite(tradeID: id, partnerUID: t["partnerUid"] as? String ?? "",
+                               partnerName: t["partnerName"] as? String ?? "A Wanderer",
+                               startedByMe: t["startedByMe"] as? Bool ?? false,
+                               status: t["status"] as? String ?? "open")
+        }
+    }
 }

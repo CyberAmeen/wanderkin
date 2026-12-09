@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The trade window: both sides in full, preset messages only, both confirm, and any change resets
-/// both confirmations. For now the other side is a practice partner; real players arrive with the server.
+/// both confirmations. Online (signed in) the other side is a real friend and the server does the swap;
+/// otherwise it's a practice partner.
 struct TradeView: View {
     @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
@@ -14,7 +15,7 @@ struct TradeView: View {
             ScrollView {
                 if let s = store.trade {
                     VStack(alignment: .leading, spacing: 16) {
-                        if !store.lastTradeArrivals.isEmpty { done } else { window(s) }
+                        if !store.lastTradeArrivals.isEmpty || (store.isOnlineTrade && s.isComplete) { done } else { window(s) }
                     }
                     .padding()
                 }
@@ -24,12 +25,24 @@ struct TradeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { store.closeTrade(); dismiss() } } }
         }
-        .onAppear { if store.trade == nil { store.startPracticeTrade() } }
+        .onAppear {
+            if store.trade == nil && !store.isOnlineTrade { store.startPracticeTrade() }
+            if let s = store.trade { picked = s.mine.map(\.id) }
+        }
+        .task {
+            // Online: keep the window in step with the server (and the friend on the other side).
+            while !Task.isCancelled, store.isOnlineTrade {
+                await store.pollOnlineTrade()
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
     }
 
     @ViewBuilder private func window(_ s: TradeSession) -> some View {
-        Text("Practice partner: real Wanderers arrive when the game goes online.")
+        Text(store.isOnlineTrade ? "Trading live with your friend. The server checks both sides before anything moves."
+             : "Practice partner: sign in with Apple and add a friend to trade for real.")
             .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
+        if let p = store.tradeProblem { Text(p).font(.nunito(.footnote)).foregroundStyle(.red) }
 
         side(title: "\(s.partnerName) offers", kin: s.theirs, confirmed: s.hasConfirmed(.them))
         side(title: "You offer", kin: s.mine, confirmed: s.hasConfirmed(.me))
@@ -85,6 +98,10 @@ struct TradeView: View {
             .buttonStyle(InkButtonStyle())
             .disabled(s.hasConfirmed(.me) || (s.mine.isEmpty && s.theirs.isEmpty))
             .frame(maxWidth: .infinity)
+        if store.isOnlineTrade {
+            Button("Cancel this trade", role: .destructive) { store.cancelOnlineTrade(); dismiss() }
+                .font(.nunito(.footnote)).frame(maxWidth: .infinity)
+        }
     }
 
     private func side(title: String, kin: [Wanderkin], confirmed: Bool) -> some View {

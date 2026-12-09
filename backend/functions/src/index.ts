@@ -243,3 +243,36 @@ export const registerKin = onCall(async (req) => {
     return { accepted, refused };
   });
 });
+
+/** Everything a trade window needs: both offers (as full animal snapshots), confirmations, messages and names. */
+export const tradeView = onCall(async (req) => {
+  const uid = uidOf(req);
+  const tradeId = String(req.data?.tradeId ?? "");
+  const snap = await db.doc(`trades/${tradeId}`).get();
+  if (!snap.exists) throw new HttpsError("not-found", "That trade is gone.");
+  const t = snap.data() as L.TradeState & { messages?: unknown[] };
+  if (!t.players.includes(uid)) throw new HttpsError("permission-denied", "Not your trade.");
+  const ids = [...new Set(t.players.flatMap((p) => t.offers[p] ?? []))];
+  const kinSnaps = ids.length ? await db.getAll(...ids.map((id) => db.doc(`kin/${id}`))) : [];
+  const kin: Record<string, unknown> = {};
+  for (const k of kinSnaps) if (k.exists) kin[k.id] = L.publicKin(k.id, k.data() ?? {});
+  const names: Record<string, string> = {};
+  for (const p of t.players) names[p] = (await db.doc(`users/${p}`).get()).data()?.name ?? "A Wanderer";
+  return { tradeId, players: t.players, offers: t.offers, revision: t.revision, confirmed: t.confirmed,
+    status: t.status, messages: t.messages ?? [], names, kin };
+});
+
+/** Open trades you're part of (so a friend's invite shows up). */
+export const myTrades = onCall(async (req) => {
+  const uid = uidOf(req);
+  const snap = await db.collection("trades").where("players", "array-contains", uid).limit(50).get();
+  // Open ones (invites), plus finished ones so a phone that was closed when the swap happened can catch up.
+  const open = snap.docs.filter((d) => d.get("status") === "open" || d.get("status") === "done");
+  const out = [];
+  for (const d of open) {
+    const other = (d.get("players") as string[]).find((p) => p !== uid) ?? "";
+    const name = (await db.doc(`users/${other}`).get()).data()?.name ?? "A Wanderer";
+    out.push({ tradeId: d.id, partnerUid: other, partnerName: name, createdAt: d.get("createdAt") ?? 0, startedByMe: (d.get("players") as string[])[0] === uid, status: d.get("status") });
+  }
+  return { trades: out };
+});
