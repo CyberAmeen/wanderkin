@@ -16,5 +16,9 @@ struct WanderkinApp: App {
                 .task { await store.refreshLiveConfig() }
                 .onOpenURL { store.handle(url: $0) }
         }
+        // Background wakes (BGAppRefreshTask): steps, hatches, widgets, reminders. See Retention.swift.
+        .backgroundTask(.appRefresh(GameStore.refreshTaskID)) { [store] in
+            await store.backgroundRefresh()
+        }
     }
 }

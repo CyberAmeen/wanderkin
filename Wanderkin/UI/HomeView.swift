@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var showElder = false
     @State private var showTrade = false
     @State private var showFriends = false
+    @State private var showReminders = false
     @State private var cardKin: Wanderkin?
     @State private var giveSpecies = "owl"
 
@@ -41,6 +42,7 @@ struct HomeView: View {
             .sheet(isPresented: $showElder) { ElderView() }
             .sheet(isPresented: $showTrade) { TradeView() }
             .sheet(isPresented: $showFriends) { FriendsView() }
+            .sheet(isPresented: $showReminders) { RemindersSheet() }
             .sheet(item: $cardKin) { kin in CardView(kinID: kin.id) }
         }
     }
@@ -57,6 +59,7 @@ struct HomeView: View {
                 Menu {
                     Button("Friends", systemImage: "person.2.fill") { showFriends = true }
                     Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
+                    Button("Reminders", systemImage: "bell.fill") { showReminders = true }
                     Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
                     Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
                 } label: {
@@ -108,7 +111,9 @@ struct HomeView: View {
         VStack(spacing: 16) {
             stepsRow
             if engineHasOpenTrail { WelcomeTrailCard() }
+            if store.state.hasPickedStarter { DailyTrailCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
+            if !store.state.kin.isEmpty { RemindersPrompt() }
             ForEach(store.activeEvents) { event in eventCard(event) }
             if store.isOn("firsts"), !store.newFirsts.isEmpty {
                 NewFirstBanner(keys: store.newFirsts) { withAnimation { store.newFirsts = [] } }

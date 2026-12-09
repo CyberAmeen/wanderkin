@@ -69,7 +69,13 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refresh() } }
+            if phase == .active { Task { await store.refresh(); await Reminders.shared.reschedule(store: store) } }
+            if phase == .background {
+                // Let iOS wake the game later to count steps, hatch eggs, update widgets and send reminders.
+                GameStore.scheduleBackgroundRefresh()
+                store.updateWidgets()
+                Task { await Reminders.shared.reschedule(store: store) }
+            }
         }
     }
 

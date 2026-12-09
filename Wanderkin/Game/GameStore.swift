@@ -631,6 +631,12 @@ final class GameStore {
         save()
     }
 
+    /// Swap in a changed state (for game rules that live in extensions, like the Daily Trail) and save it.
+    func replaceState(_ s: GameState) {
+        state = s
+        save()
+    }
+
     private func save() {
         do {
             let data = try JSONEncoder().encode(state)
@@ -638,5 +644,6 @@ final class GameStore {
         } catch {
             print("Save failed: \(error)")
         }
+        updateWidgets()
     }
 }
