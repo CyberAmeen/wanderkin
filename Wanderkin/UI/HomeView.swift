@@ -163,15 +163,32 @@ struct HomeView: View {
     }
 
     private func buddyCard(_ buddy: Wanderkin) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 SectionLabel(text: "Walking buddy")
                 Spacer()
                 MorphTags(kin: buddy, stamps: store.state.stamps ?? [])
             }
+            HStack(spacing: 0) {
+                buddyStat(buddy.stepsTogether.formatted(), "steps together")
+                buddyStat("\(max(1, (Calendar.current.dateComponents([.day], from: buddy.hatchedAt, to: Date()).day ?? 0) + 1))", "days")
+                buddyStat(buddy.stage(balance).title, "stage")
+            }
             growthBar(buddy)
+            Button { cardKin = buddy } label: {
+                Label("See \(buddy.name ?? "its") card", systemImage: "sparkles.rectangle.stack").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(OutlineButtonStyle())
         }
         .padding().paperCard()
+    }
+
+    private func buddyStat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(theme.number(22)).foregroundStyle(theme.text).lineLimit(1).minimumScaleFactor(0.6)
+            Text(label.uppercased()).font(.nunito(.caption2, .black)).tracking(1).foregroundStyle(theme.muted)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func eventCard(_ event: LiveConfig.Event) -> some View {

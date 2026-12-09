@@ -37,7 +37,7 @@ final class DenScene: SKScene {
         static let window = CGPoint(x: 1055, y: 923)
         static let lantern = CGPoint(x: 1198, y: 966)
         /// Width of a front-row animal's 1024px rig canvas, in den canvas pixels (the animal fills ~60% of it).
-        static let creatureWidth: CGFloat = 620
+        static let creatureWidth: CGFloat = 500
         /// Width of a front-row decor item's 256px image, in den canvas pixels.
         static let decorWidth: CGFloat = 360
     }
@@ -164,8 +164,12 @@ final class DenScene: SKScene {
             if k.morph == .starlit { node.addStarFreckles(seed: k.starSeed ?? 1, constellation: k.constellation) }
             node.tintEyes(morph: k.morph, carried: k.carried)
             // Spread out over the meadow; the buddy (first) stands near the front.
-            var depth = i == 0 ? 0.85 : CGFloat.random(in: 0.1...0.95)
-            var x = i == 0 ? 0 : CGFloat.random(in: walkRange)
+            // Start spread out over fixed spots (the buddy front and centre), with a little jitter, so a
+            // full den never opens as one big clump.
+            let slot = Self.startSlots[i % Self.startSlots.count]
+            let r = walkRange
+            var x = r.lowerBound + (r.upperBound - r.lowerBound) * (slot.x + .random(in: -0.04...0.04))
+            var depth = min(1, max(0.05, slot.depth + .random(in: -0.05...0.05)))
             for _ in 0..<8 where inPond(x: x, depth: depth) { x = .random(in: walkRange); depth = .random(in: 0.1...0.95) }
             node.position.x = x
             node.facing = Bool.random() ? 1 : -1
@@ -188,6 +192,11 @@ final class DenScene: SKScene {
 
         if eggs != eggKinds { eggKinds = eggs; layoutNest() }
     }
+
+    /// Where residents start, as (share of the walkable width, depth): buddy first, then alternating sides and rows.
+    private static let startSlots: [(x: CGFloat, depth: CGFloat)] = [
+        (0.5, 0.88), (0.12, 0.55), (0.86, 0.3), (0.3, 0.12), (0.72, 0.7), (0.06, 0.95), (0.5, 0.35), (0.94, 0.92),
+    ]
 
     private func place(_ r: Resident) {
         // Size by the art's width, but never so tall that a short, wide view (iPhone Duo) cuts heads off:
@@ -306,7 +315,10 @@ final class DenScene: SKScene {
     /// Night only: drawn right over the crescent painted in den_sky_night (centre ~1521,329 on the canvas,
     /// ~225 across), so the sky shows the real phase instead.
     private func layoutMoon() {
-        guard showsMoon, timeOfDay == .night, size.width > 0 else { moonNode.isHidden = true; return }
+        // Around new moon there's nothing to see (an outline ring read as a glitch).
+        guard showsMoon, timeOfDay == .night, size.width > 0, SkyCalendar.moonIllumination(at: Date()) > 0.06 else {
+            moonNode.isHidden = true; return
+        }
         let d = 250 * artScale
         let img = MoonArt.image(phase: SkyCalendar.moonPhase(at: Date()), diameter: (d * 2).rounded())
         moonNode.texture = SKTexture(image: img)

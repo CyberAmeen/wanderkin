@@ -25,7 +25,7 @@ struct CardView: View {
                                 }
                                 .buttonStyle(InkButtonStyle(compact: true))
                             } else {
-                                Label("Walking buddy", systemImage: "figure.walk").foregroundStyle(.tint)
+                                Label("Walking buddy", systemImage: "figure.walk").font(.nunito(.headline, .bold)).foregroundStyle(Theme.Palette.gold)
                             }
                             ShareLink(item: CardSnapshot(kin: kin, balance: store.engine.balance),
                                       preview: SharePreview(kin.name ?? "Wanderkin", image: Image(systemName: "pawprint"))) {
