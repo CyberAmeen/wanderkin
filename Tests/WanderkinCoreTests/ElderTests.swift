@@ -46,4 +46,18 @@ final class ElderTests: XCTestCase {
         _ = engine.sendOnExpedition(fourth, length: .short, state: &state, now: now)
         XCTAssertEqual(engine.mergeIntoElder(keeper: ids[0], others: [ids[1], ids[2], fourth], state: &state).failure, .busy)
     }
+
+    func testProgressTowardElder() {
+        var state = GameState(createdAt: now)
+        _ = grownFoxes(3, state: &state)
+        _ = engine.devGive("fox", state: &state, now: now)          // still a baby
+        _ = engine.devGive("cat", state: &state, now: now)          // only one cat: not listed
+        _ = engine.devGive("crow", state: &state, now: now)
+        _ = engine.devGive("crow", state: &state, now: now)
+        let p = engine.elderProgress(state)
+        XCTAssertEqual(p.map(\.species), ["fox", "crow"])
+        XCTAssertEqual(p.first, GameEngine.ElderProgress(species: "fox", grown: 3, growing: 1))
+        _ = grownFoxes(1, state: &state)
+        XCTAssertFalse(engine.elderProgress(state).contains { $0.species == "fox" }, "ready groups aren't 'on the way'")
+    }
 }
