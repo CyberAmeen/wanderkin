@@ -6,7 +6,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Storybook by day, Night Atlas at night: re-checked every minute.
     @State private var theme = Theme.at(Date())
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab = DemoMode.tab.flatMap(AppTab.init(rawValue:)) ?? .home
+    @State private var demoScreen = DemoMode.screen
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -53,6 +54,13 @@ struct RootView: View {
                 .environment(\.theme, grand ? .atlas : theme)
         }
         .overlay(alignment: .top) { banner }
+        // Screenshot mode can open one screen on top.
+        .fullScreenCover(isPresented: Binding(get: { demoScreen == "kinweb" }, set: { if !$0 { demoScreen = nil } })) {
+            KinWebView().environment(\.theme, theme)
+        }
+        .sheet(isPresented: Binding(get: { demoScreen == "card" }, set: { if !$0 { demoScreen = nil } })) {
+            if let id = store.state.buddyID { CardView(kinID: id).environment(\.theme, theme) }
+        }
         .task {
             // Count steps now and every 20 seconds while the app is open.
             while !Task.isCancelled {

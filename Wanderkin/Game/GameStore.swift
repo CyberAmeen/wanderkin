@@ -74,7 +74,14 @@ final class GameStore {
         self.source = source
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        saveURL = dir.appendingPathComponent("game.json")
+        saveURL = dir.appendingPathComponent(DemoMode.isOn ? "game-demo.json" : "game.json")
+        if DemoMode.isOn {
+            // Screenshot mode: a fixed demo game, never the player's real save.
+            state = DemoMode.makeState(engine: engine)
+            for flag in DemoMode.flags { devSetFlag(flag, true) }
+            stepsToday = 7_842
+            return
+        }
         if let data = try? Data(contentsOf: saveURL) {
             if let saved = try? JSONDecoder().decode(GameState.self, from: data) {
                 state = saved
@@ -409,6 +416,7 @@ final class GameStore {
         isRefreshing = true
         defer { isRefreshing = false }
         let now = Date()
+        if DemoMode.isOn { return }
         guard source.isAvailable else {
             stepProblem = "This device can't count steps. Use the dev buttons to test."
             return

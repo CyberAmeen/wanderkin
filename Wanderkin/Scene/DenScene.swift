@@ -82,7 +82,7 @@ final class DenScene: SKScene {
     required init?(coder: NSCoder) { fatalError("not used") }
 
     override func didMove(to view: SKView) {
-        setTime(TimeOfDay.at(Date()))
+        setTime(DemoMode.timeOfDay(Date()))
     }
 
     // MARK: Layout
@@ -415,7 +415,7 @@ final class DenScene: SKScene {
         let dt = CGFloat(lastTime == 0 ? 0 : min(time - lastTime, 1.0 / 20))
         lastTime = time
         currentTime = time
-        if Int(time) % 30 == 0 { setTime(TimeOfDay.at(Date())) }
+        if Int(time) % 30 == 0 { setTime(DemoMode.timeOfDay(Date())) }
 
         for i in residents.indices {
             var r = residents[i]

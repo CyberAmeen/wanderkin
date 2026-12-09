@@ -14,7 +14,7 @@ struct Theme: Equatable {
     static let atlas = Theme(skin: .atlas)
 
     /// Dawn, day and sunset are Storybook; night is the Atlas.
-    static func at(_ date: Date) -> Theme { TimeOfDay.at(date) == .night ? .atlas : .storybook }
+    static func at(_ date: Date) -> Theme { DemoMode.timeOfDay(date) == .night ? .atlas : .storybook }
 
     var isAtlas: Bool { skin == .atlas }
 

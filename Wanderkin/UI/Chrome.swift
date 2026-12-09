@@ -303,7 +303,7 @@ struct StepRing: View {
 /// sky, clouds and the hollow-tree glade, cropped so the meadow just in front of the door sits at
 /// the bottom edge, where whatever stands on it (your buddy) belongs.
 struct DenBackdrop: View {
-    var time: TimeOfDay = TimeOfDay.at(Date())
+    var time: TimeOfDay = DemoMode.timeOfDay(Date())
     /// Den canvas row (of 2340) that lands on the bottom edge.
     var groundRow: CGFloat = 1330
     var layers = ["sky", "clouds", "back"]
