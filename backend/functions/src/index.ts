@@ -43,8 +43,9 @@ export const syncSteps = onCall(async (req) => {
 export const myFriendCode = onCall(async (req) => {
   const uid = uidOf(req);
   const userRef = db.doc(`users/${uid}`);
-  const existing = (await userRef.get()).data()?.friendCode;
-  if (existing) return { code: existing, name: L.defaultWandererName(existing) };
+  const me = (await userRef.get()).data() ?? {};
+  const existing = me.friendCode;
+  if (existing) return { code: existing, name: me.name ?? L.defaultWandererName(existing) };
   const preferred = L.normalizeFriendCode(String(req.data?.preferred ?? ""));
   const tries = [...(preferred ? [preferred] : []), ...Array.from({ length: 5 }, () => L.generateFriendCode())];
   for (const code of tries) {
@@ -53,9 +54,9 @@ export const myFriendCode = onCall(async (req) => {
         const codeRef = db.doc(`friendCodes/${code}`);
         if ((await tx.get(codeRef)).exists) throw new Error("taken");
         tx.set(codeRef, { uid });
-        tx.set(userRef, { friendCode: code, name: L.defaultWandererName(code) }, { merge: true });
+        tx.set(userRef, { friendCode: code, ...(me.name ? {} : { name: L.defaultWandererName(code) }) }, { merge: true });
       });
-      return { code, name: L.defaultWandererName(code) };
+      return { code, name: me.name ?? L.defaultWandererName(code) };
     } catch { /* taken: try another */ }
   }
   throw new HttpsError("resource-exhausted", "Couldn't make a code, try again.");
@@ -86,7 +87,10 @@ export const addFriend = onCall(async (req) => {
 export const myFriends = onCall(async (req) => {
   const uid = uidOf(req);
   const snap = await db.collection(`users/${uid}/friends`).orderBy("since").limit(L.MAX_FRIENDS).get();
-  return { friends: snap.docs.map((d) => ({ uid: d.id, code: d.get("code") ?? "", name: d.get("name") ?? "A Wanderer", since: d.get("since") ?? 0 })) };
+  // Names can change, so read each friend's current one.
+  const users = snap.docs.length ? await db.getAll(...snap.docs.map((d) => db.doc(`users/${d.id}`))) : [];
+  const live = new Map(users.map((u) => [u.id, u.get("name") as string | undefined]));
+  return { friends: snap.docs.map((d) => ({ uid: d.id, code: d.get("code") ?? "", name: live.get(d.id) ?? d.get("name") ?? "A Wanderer", since: d.get("since") ?? 0 })) };
 });
 
 export const removeFriend = onCall(async (req) => {
@@ -275,4 +279,13 @@ export const myTrades = onCall(async (req) => {
     out.push({ tradeId: d.id, partnerUid: other, partnerName: name, createdAt: d.get("createdAt") ?? 0, startedByMe: (d.get("players") as string[])[0] === uid, status: d.get("status") });
   }
   return { trades: out };
+});
+
+/** Pick your Wanderer name: one preset adjective + one preset nature word (no typing, safe for kids). */
+export const setName = onCall(async (req) => {
+  const uid = uidOf(req);
+  const name = L.cleanWandererName(req.data?.adjective, req.data?.noun);
+  if (!name) throw new HttpsError("invalid-argument", "Pick both words from the lists.");
+  await db.doc(`users/${uid}`).set({ name, nameSetAt: Date.now() }, { merge: true });
+  return { name };
 });

@@ -83,3 +83,10 @@ test("trade windows never show who owns an animal", () => {
   const v = L.publicKin("K1", { ownerUid: "secret", species: "fox", name: null, tradeCount: 2 });
   assert.deepEqual(v, { id: "K1", species: "fox", tradeCount: 2 });
 });
+
+test("names are only ever two preset words", () => {
+  assert.equal(L.cleanWandererName("Mossy", "Fern"), "Mossy Fern");
+  assert.equal(L.cleanWandererName("Mossy", "<script>"), null);
+  assert.equal(L.cleanWandererName("mossy", "Fern"), null);
+  assert.equal(L.cleanWandererName(3, "Fern"), null);
+});

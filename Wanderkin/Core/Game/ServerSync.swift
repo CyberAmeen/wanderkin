@@ -15,6 +15,8 @@ public struct ServerSync: Codable, Equatable {
     public var refused: [String: String]?
     /// True once the server has reserved this player's friend code.
     public var friendCodeConfirmed: Bool?
+    /// Your Wanderer name as the server knows it ("Mossy Fern", or "Wanderer WK7Q" until you pick one).
+    public var name: String?
     /// Online trades already carried out on this phone.
     public var appliedTrades: [String]?
 

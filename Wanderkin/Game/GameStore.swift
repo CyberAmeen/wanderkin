@@ -410,6 +410,19 @@ final class GameStore {
         await syncWithServer(force: true)
     }
 
+    /// Pick a Wanderer name (two preset words). Returns an error message, or nil when saved.
+    func setWandererName(adjective: String, noun: String) async -> String? {
+        guard isSignedIn else { return "Sign in first." }
+        do {
+            let name = try await Backend.setName(adjective: adjective, noun: noun)
+            state.server?.name = name
+            save()
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     func signOut() {
         Backend.signOut()
         state.server = nil
@@ -459,6 +472,7 @@ final class GameStore {
         if sync.friendCodeConfirmed != true {
             let mine = try await Backend.friendCode(preferred: state.friendCode)
             if !mine.code.isEmpty { state.friendCode = mine.code }
+            if !mine.name.isEmpty { sync.name = mine.name }
             sync.friendCodeConfirmed = true
         }
         for f in (state.friends ?? []) where f.uid == nil {

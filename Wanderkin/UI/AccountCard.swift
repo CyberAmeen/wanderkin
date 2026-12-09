@@ -10,6 +10,7 @@ struct AccountCard: View {
     @State private var nonce = ""
     @State private var problem: String?
     @State private var working = false
+    @State private var pickingName = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -17,8 +18,16 @@ struct AccountCard: View {
             if !Backend.isConfigured {
                 Text("Online play isn't set up in this build.").font(.nunito(.subheadline)).foregroundStyle(theme.muted)
             } else if store.isSignedIn, let sync = store.state.server {
-                Label("Signed in with Apple", systemImage: "checkmark.seal.fill")
-                    .font(.nunito(.headline, .bold)).foregroundStyle(.tint)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(sync.name ?? "Wanderer").font(.nunito(.title3, .extraBold))
+                        Label("Signed in with Apple", systemImage: "checkmark.seal.fill")
+                            .font(.nunito(.caption, .bold)).foregroundStyle(.tint)
+                    }
+                    Spacer()
+                    Button(WandererName.parts(sync.name ?? "") == nil ? "Pick a name" : "Change name") { pickingName = true }
+                        .buttonStyle(OutlineButtonStyle())
+                }
                 Text("\(sync.registered.count) of \(store.state.kin.count) Wanderkin safe on the server · \(sync.syncedSteps.formatted()) steps synced")
                     .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
                 if let refused = sync.refused, !refused.isEmpty {
@@ -53,6 +62,7 @@ struct AccountCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding().paperCard()
+        .sheet(isPresented: $pickingName) { NamePicker(current: store.state.server?.name).presentationDetents([.medium]) }
     }
 
     private func handle(_ result: Result<ASAuthorization, Error>) {
@@ -78,5 +88,59 @@ struct AccountCard: View {
                 }
             }
         }
+    }
+}
+
+/// Choose a Wanderer name from two word wheels (no typing, so every name is kid-safe).
+struct NamePicker: View {
+    @Environment(\.theme) private var theme
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var adjective: String
+    @State private var noun: String
+    @State private var problem: String?
+    @State private var saving = false
+
+    init(current: String?) {
+        var rng = SystemRandomNumberGenerator()
+        let start = current.flatMap(WandererName.parts) ?? WandererName.random(using: &rng)
+        _adjective = State(initialValue: start.adjective)
+        _noun = State(initialValue: start.noun)
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Your Wanderer name").heading(.title3)
+            Text("\(adjective) \(noun)").font(.nunito(.largeTitle, .extraBold)).contentTransition(.numericText())
+            HStack(spacing: 0) {
+                Picker("Word 1", selection: $adjective) { ForEach(WandererName.adjectives, id: \.self) { Text($0) } }
+                Picker("Word 2", selection: $noun) { ForEach(WandererName.nouns, id: \.self) { Text($0) } }
+            }
+            .pickerStyle(.wheel)
+            .frame(height: 150)
+            HStack {
+                Button("Shuffle", systemImage: "dice") {
+                    var rng = SystemRandomNumberGenerator()
+                    let r = WandererName.random(using: &rng)
+                    withAnimation { adjective = r.adjective; noun = r.noun }
+                }
+                .buttonStyle(OutlineButtonStyle())
+                Spacer()
+                Button(saving ? "Saving…" : "Save") {
+                    saving = true
+                    Task {
+                        problem = await store.setWandererName(adjective: adjective, noun: noun)
+                        saving = false
+                        if problem == nil { dismiss() }
+                    }
+                }
+                .buttonStyle(InkButtonStyle(compact: true))
+                .disabled(saving)
+            }
+            if let problem { Text(problem).font(.nunito(.footnote)).foregroundStyle(.red) }
+            Text("Friends and trade partners see this name.").font(.nunito(.caption)).foregroundStyle(theme.muted)
+        }
+        .padding(20)
+        .themedPage()
     }
 }

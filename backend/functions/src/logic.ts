@@ -1,3 +1,4 @@
+import NAMES from "./names.json";
 // Pure game rules the server enforces. No Firebase imports here, so they're unit tested with node:test.
 // These mirror the app's Swift rules (Wanderkin/Core/Game); the server's copy is the one that counts.
 
@@ -202,4 +203,11 @@ export function publicKin(id: string, k: Record<string, unknown>): Record<string
   const out: Record<string, unknown> = { id };
   for (const key of keep) if (k[key] !== undefined && k[key] !== null) out[key] = k[key];
   return out;
+}
+
+// ---- Wanderer names (Dec 9 2026): two preset words, no free text ----
+export function cleanWandererName(adjective: unknown, noun: unknown): string | null {
+  if (typeof adjective !== "string" || typeof noun !== "string") return null;
+  if (!NAMES.adjectives.includes(adjective) || !NAMES.nouns.includes(noun)) return null;
+  return `${adjective} ${noun}`;
 }
