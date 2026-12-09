@@ -358,6 +358,8 @@ struct CreatureThumbnail: View {
         .task(id: "\(species)-\(morph?.rawValue ?? "")-\(coat ?? "")") {
             image = Self.image(species: species, morph: morph, coat: coat)
         }
+        // A picture of the animal; the name is always shown beside it, so VoiceOver skips the picture.
+        .accessibilityHidden(true)
     }
 
     private static var cache: [String: UIImage] = [:]

@@ -108,5 +108,7 @@ private struct BookTile: View {
                     .strokeBorder(theme.line.opacity(theme.isAtlas ? 0 : 1), lineWidth: 1.5).padding(-1)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(found ? "\(info.name), \(info.rarity.title)" : (isMythic ? "Secret mythic, not found yet" : "Not found yet"))
     }
 }

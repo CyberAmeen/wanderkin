@@ -8,6 +8,7 @@ import UIKit
 struct HatchView: View {
     @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let kin: Wanderkin
     let onDone: () -> Void
 
@@ -66,7 +67,8 @@ struct HatchView: View {
                 ConfettiBurst(start: burstAt, colors: confettiColors, count: 40 + tier * 22, originY: 0.36)
                     .ignoresSafeArea().allowsHitTesting(false)
             }
-            Color.white.opacity(flash).ignoresSafeArea().allowsHitTesting(false)
+            // Reduce Motion also softens the white flash (no full-screen strobe).
+            Color.white.opacity(reduceMotion ? flash * 0.35 : flash).ignoresSafeArea().allowsHitTesting(false)
         }
         .task {
             withAnimation(.spring(response: 0.55, dampingFraction: 0.55)) { dropIn = true }
@@ -117,8 +119,9 @@ struct HatchView: View {
                     let c = chargeProgress(t.date)
                     let time = t.date.timeIntervalSinceReferenceDate
                     // Idle: a hop-wiggle every couple of seconds asks to be tapped. Charging: shaking harder and faster.
-                    let idle = phase == .waiting ? Self.idleWobble(time) : 0
-                    let shake = phase == .charging ? sin(time * (40 + 30 * c)) * (3 + 11 * c) : 0
+                    // Reduce Motion: no wobble or shake; the glow and brightness still show the charge.
+                    let idle = phase == .waiting && !reduceMotion ? Self.idleWobble(time) : 0
+                    let shake = phase == .charging && !reduceMotion ? sin(time * (40 + 30 * c)) * (3 + 11 * c) : 0
                     EggView(kind: kin.fromEgg, progress: crackProgress)
                         .frame(width: 230)
                         .scaleEffect(x: 2 - squash, y: squash, anchor: .bottom)
@@ -139,7 +142,7 @@ struct HatchView: View {
                     .frame(width: 230).allowsHitTesting(false)
                     .transition(.identity)
             }
-            if let burstAt { Shockwave(start: burstAt, color: glow).allowsHitTesting(false) }
+            if let burstAt, !reduceMotion { Shockwave(start: burstAt, color: glow).allowsHitTesting(false) }
             if showBanner {
                 RarityBanner(text: bannerText, color: glow, rainbow: rainbow, tier: tier)
                     .offset(y: -150)
@@ -240,7 +243,7 @@ struct HatchView: View {
         UIImpactFeedbackGenerator(style: taps == 3 ? .heavy : .medium).impactOccurred()
         // A jolt: squash down and kick sideways, then spring back.
         let dir: Double = taps % 2 == 0 ? -1 : 1
-        withAnimation(.spring(response: 0.12, dampingFraction: 0.5)) { kick = 16 * dir; squash = 0.86 }
+        withAnimation(.spring(response: 0.12, dampingFraction: 0.5)) { kick = reduceMotion ? 0 : 16 * dir; squash = 0.86 }
         Task {
             try? await Task.sleep(for: .seconds(0.1))
             withAnimation(.spring(response: 0.35, dampingFraction: 0.35)) { kick = 0; squash = 1 }
@@ -284,6 +287,7 @@ struct HatchView: View {
 
 /// A chunky candy ribbon with the rarity (or morph) name, ink outline, bevel and sparkles.
 struct RarityBanner: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
     let color: Color
     var rainbow = false
@@ -295,7 +299,7 @@ struct RarityBanner: View {
             ZStack {
                 // Orbiting sparkles for rare and up.
                 ForEach(0..<(tier >= 2 ? 6 : 0), id: \.self) { i in
-                    let a = time * 1.4 + Double(i) / 6 * 2 * .pi
+                    let a = (reduceMotion ? 0 : time * 1.4) + Double(i) / 6 * 2 * .pi
                     Image(systemName: "sparkle")
                         .font(.system(size: 14 + CGFloat(i % 3) * 4, weight: .black))
                         .foregroundStyle(i % 2 == 0 ? Theme.Palette.gold : .white)
@@ -346,6 +350,7 @@ struct Shockwave: View {
 
 /// Confetti that bursts up from a point and falls with gravity, tumbling. Drawn in one Canvas.
 struct ConfettiBurst: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let start: Date
     let colors: [Color]
     var count = 60
@@ -356,7 +361,7 @@ struct ConfettiBurst: View {
         TimelineView(.animation(minimumInterval: 1 / 60)) { t in
             let time = t.date.timeIntervalSince(start)
             Canvas { ctx, size in
-                guard time < 4 else { return }
+                guard time < 4, !reduceMotion else { return }
                 var rng = SeededRNG(seed: 0x5EED)
                 let origin = CGPoint(x: size.width / 2, y: size.height * originY)
                 for i in 0..<count {

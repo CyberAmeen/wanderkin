@@ -122,6 +122,7 @@ struct WKTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
+        .accessibilityValue(badges[tab].map { $0 > 0 ? "\($0) waiting" : "" } ?? "")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -446,6 +447,7 @@ struct StarField: View {
 
 /// Flat alternating rays that turn slowly (hatches and big moments). No gradients, like the art.
 struct SunRays: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var color: Color
     var count = 18
     @State private var spin = false
@@ -467,7 +469,10 @@ struct SunRays: View {
         }
         .mask(RadialGradient(colors: [.white, .white.opacity(0)], center: .center, startRadius: 40, endRadius: 420))
         .rotationEffect(.degrees(spin ? 360 : 0))
-        .onAppear { withAnimation(.linear(duration: 60).repeatForever(autoreverses: false)) { spin = true } }
+        .onAppear {
+            guard !reduceMotion else { return }   // rays stay still with Reduce Motion
+            withAnimation(.linear(duration: 60).repeatForever(autoreverses: false)) { spin = true }
+        }
         .accessibilityHidden(true)
     }
 }
@@ -510,6 +515,7 @@ struct RarityChip: View {
 
 /// A soft pulsing glow, for neon-feeling rare things (morph cards, mythics).
 struct NeonPulse: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var color: Color
     var active = true
     @State private var on = false
@@ -518,6 +524,7 @@ struct NeonPulse: ViewModifier {
             .shadow(color: active ? color.opacity(on ? 0.85 : 0.35) : .clear, radius: on ? 22 : 12)
             .onAppear {
                 guard active else { return }
+                guard !reduceMotion else { on = true; return }   // a steady glow instead of a pulse
                 withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { on = true }
             }
     }
