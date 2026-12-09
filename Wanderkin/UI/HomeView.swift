@@ -265,6 +265,9 @@ struct HomeView: View {
             Button(store.skyEventsOn ? "Turn sky events off" : "Turn sky events on (preview)") {
                 store.devSetSkyEvents(!store.skyEventsOn)
             }
+            Button(store.isOn("kinWeb") ? "Turn Kin Web off" : "Turn Kin Web on (preview)") {
+                store.devSetFlag("kinWeb", !store.isOn("kinWeb"))
+            }
             HStack {
                 Picker("Animal", selection: $giveSpecies) {
                     ForEach(devSpeciesChoices, id: \.self) { Text(CreatureLibrary.displayName(for: $0)).tag($0) }

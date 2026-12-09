@@ -5,6 +5,7 @@ struct CollectionView: View {
     @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @State private var showOnly: Filter = .all
+    @State private var showSky = false
 
     enum Filter: String, CaseIterable { case all = "All", found = "Found", missing = "Missing" }
 
@@ -26,6 +27,12 @@ struct CollectionView: View {
                             ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
                         }
                         .pickerStyle(.segmented)
+                        if store.isOn("kinWeb") {
+                            Button { showSky = true } label: {
+                                Label("See my sky", systemImage: "sparkles").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(InkButtonStyle())
+                        }
                     }
                     .padding().paperCard()
 
@@ -58,6 +65,7 @@ struct CollectionView: View {
                 .frame(maxWidth: .infinity)
             }
             .themedPage()
+            .fullScreenCover(isPresented: $showSky) { KinWebView() }
             .toolbar(.hidden, for: .navigationBar)
         }
     }

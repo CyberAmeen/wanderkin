@@ -28,14 +28,19 @@ final class GameStore {
         skyEventsOn ? SkyCalendar.upcoming(after: Date(), count: 3, eclipses: engine.live?.eclipses ?? SkyCalendar.defaultEclipses) : []
     }
 
-    /// Dev tools: try sky events on this phone before the server flag is on (not saved).
-    func devSetSkyEvents(_ on: Bool) {
+    /// A server feature switch ("skyEvents", "kinWeb", "firsts", "migration").
+    func isOn(_ flag: String) -> Bool { engine.live?.isOn(flag) ?? false }
+
+    /// Dev tools: try a flagged feature on this phone before the server switch is on (not saved).
+    func devSetFlag(_ flag: String, _ on: Bool) {
         var live = engine.live ?? LiveConfig()
         var flags = live.flags ?? [:]
-        flags["skyEvents"] = on
+        flags[flag] = on
         live.flags = flags
         engine.live = live
     }
+
+    func devSetSkyEvents(_ on: Bool) { devSetFlag("skyEvents", on) }
 
     /// Ask the server for newer live events; keep and cache them if they're newer than what we have.
     func refreshLiveConfig() async {
