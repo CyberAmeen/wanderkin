@@ -18,4 +18,4 @@ Wanderkin ("we") makes the iPhone game Wanderkin: Walk & Hatch.
 
 **Children.** Wanderkin is made to be safe for all ages: no free text, friends only by code, no purchases of animals.
 
-**Contact.** (email to add)
+**Contact.** See https://wanderkin-7496c.web.app/support (inbox address to add before launch).
