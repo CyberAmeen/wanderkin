@@ -36,22 +36,26 @@ export const syncSteps = onCall(async (req) => {
   });
 });
 
-/** Your friend code, made on first use and reserved so it's unique. */
+/**
+ * Your friend code, made on first use and reserved so it's unique. The app may pass the code it already showed
+ * offline (`preferred`); it's kept if nobody else has it, so codes shared before signing in keep working.
+ */
 export const myFriendCode = onCall(async (req) => {
   const uid = uidOf(req);
   const userRef = db.doc(`users/${uid}`);
   const existing = (await userRef.get()).data()?.friendCode;
-  if (existing) return { code: existing };
-  for (let i = 0; i < 5; i++) {
-    const code = L.generateFriendCode();
+  if (existing) return { code: existing, name: L.defaultWandererName(existing) };
+  const preferred = L.normalizeFriendCode(String(req.data?.preferred ?? ""));
+  const tries = [...(preferred ? [preferred] : []), ...Array.from({ length: 5 }, () => L.generateFriendCode())];
+  for (const code of tries) {
     try {
       await db.runTransaction(async (tx) => {
         const codeRef = db.doc(`friendCodes/${code}`);
         if ((await tx.get(codeRef)).exists) throw new Error("taken");
         tx.set(codeRef, { uid });
-        tx.set(userRef, { friendCode: code }, { merge: true });
+        tx.set(userRef, { friendCode: code, name: L.defaultWandererName(code) }, { merge: true });
       });
-      return { code };
+      return { code, name: L.defaultWandererName(code) };
     } catch { /* taken: try another */ }
   }
   throw new HttpsError("resource-exhausted", "Couldn't make a code, try again.");
@@ -64,9 +68,34 @@ export const addFriend = onCall(async (req) => {
   const owner = (await db.doc(`friendCodes/${code}`).get()).data()?.uid as string | undefined;
   if (!owner) throw new HttpsError("not-found", "No Wanderer has that code.");
   if (owner === uid) throw new HttpsError("invalid-argument", "That's your own code!");
+  const friends = await db.collection(`users/${uid}/friends`).count().get();
+  if (friends.data().count >= L.MAX_FRIENDS) throw new HttpsError("resource-exhausted", "Your friend list is full.");
+  const me = (await db.doc(`users/${uid}`).get()).data() ?? {};
+  const them = (await db.doc(`users/${owner}`).get()).data() ?? {};
+  const now = Date.now();
   const batch = db.batch();
-  batch.set(db.doc(`users/${uid}/friends/${owner}`), { since: Date.now() });
-  batch.set(db.doc(`users/${owner}/friends/${uid}`), { since: Date.now() });
+  batch.set(db.doc(`users/${uid}/friends/${owner}`), { since: now, code, name: them.name ?? L.defaultWandererName(code) });
+  if (me.friendCode) {
+    batch.set(db.doc(`users/${owner}/friends/${uid}`), { since: now, code: me.friendCode, name: me.name ?? L.defaultWandererName(me.friendCode) });
+  }
+  await batch.commit();
+  return { uid: owner, code, name: them.name ?? L.defaultWandererName(code) };
+});
+
+/** Your friends (both directions are written when either side adds the other). */
+export const myFriends = onCall(async (req) => {
+  const uid = uidOf(req);
+  const snap = await db.collection(`users/${uid}/friends`).orderBy("since").limit(L.MAX_FRIENDS).get();
+  return { friends: snap.docs.map((d) => ({ uid: d.id, code: d.get("code") ?? "", name: d.get("name") ?? "A Wanderer", since: d.get("since") ?? 0 })) };
+});
+
+export const removeFriend = onCall(async (req) => {
+  const uid = uidOf(req);
+  const other = String(req.data?.uid ?? "");
+  if (!other) throw new HttpsError("invalid-argument", "Who?");
+  const batch = db.batch();
+  batch.delete(db.doc(`users/${uid}/friends/${other}`));
+  batch.delete(db.doc(`users/${other}/friends/${uid}`));
   await batch.commit();
   return { ok: true };
 });

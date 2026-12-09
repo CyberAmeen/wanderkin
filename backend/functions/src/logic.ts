@@ -185,3 +185,11 @@ export function registerDecision(
   if (ownedCount >= allowance) return "refuse-cap";
   return "new";
 }
+
+// ---- Friends online (Dec 9 2026) ----
+export const MAX_FRIENDS = 100;
+
+/** Until Wanderers can pick a name, they're shown as "Wanderer" plus the first half of their friend code. */
+export function defaultWandererName(code: string): string {
+  return `Wanderer ${code.slice(0, 4)}`;
+}

@@ -42,6 +42,21 @@ public struct Friend: Codable, Equatable, Identifiable {
     /// Shown name (from the server once online; until then "Wanderer WK7Q").
     public var name: String
     public var addedAt: Date
+    /// Their server id once the friendship is made on the server (nil = only on this phone so far).
+    public var uid: String?
+
+    public init(code: String, name: String, addedAt: Date, uid: String? = nil) {
+        self.code = code
+        self.name = name
+        self.addedAt = addedAt
+        self.uid = uid
+    }
+
+    /// Server friends first, then ones still only on this phone (not yet sent, or code not found).
+    public static func merge(server: [Friend], local: [Friend]) -> [Friend] {
+        let known = Set(server.map(\.code))
+        return server + local.filter { $0.uid == nil && !known.contains($0.code) }
+    }
 }
 
 extension GameEngine {

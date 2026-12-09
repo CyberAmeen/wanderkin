@@ -123,7 +123,7 @@ final class GameStore {
 
     /// The phone's camera opened a wanderkin://friend/<code> link.
     func handle(url: URL) {
-        if let code = FriendCode.code(from: url) { _ = addFriend(code) }
+        if let code = FriendCode.code(from: url) { Task { _ = await addFriendAnywhere(code) } }
     }
 
     // MARK: Trading
@@ -330,6 +330,7 @@ final class GameStore {
                 let result = try await Backend.registerKin(pending.map(\.serverUpload))
                 sync.apply(accepted: result.accepted, refused: result.refused, kin: kin)
             }
+            try await syncFriends(&sync)
             syncProblem = nil
         } catch {
             syncProblem = "Couldn't reach the Wanderkin server. It'll try again soon."
@@ -339,6 +340,44 @@ final class GameStore {
             state.server = sync
             save()
         }
+    }
+
+    /// Reserve the friend code, send friends added offline, then take the server's list.
+    private func syncFriends(_ sync: inout ServerSync) async throws {
+        if sync.friendCodeConfirmed != true {
+            let mine = try await Backend.friendCode(preferred: state.friendCode)
+            if !mine.code.isEmpty { state.friendCode = mine.code }
+            sync.friendCodeConfirmed = true
+        }
+        for f in (state.friends ?? []) where f.uid == nil {
+            _ = try? await Backend.addFriend(code: f.code) // not-found codes just stay local
+        }
+        let server = try await Backend.friends()
+        state.friends = Friend.merge(server: server, local: state.friends ?? [])
+    }
+
+    /// Add a friend: on the server when signed in (they see you too), otherwise on this phone for now.
+    func addFriendAnywhere(_ code: String) async -> String? {
+        guard isSignedIn else { return addFriend(code) }
+        guard let normalized = FriendCode.normalize(code) else {
+            return "That code doesn't look right. Check it and try again."
+        }
+        do {
+            let f = try await Backend.addFriend(code: normalized)
+            var list = state.friends ?? []
+            list.removeAll { $0.code == f.code }
+            list.append(f)
+            state.friends = list
+            save()
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func removeFriendAnywhere(_ friend: Friend) {
+        removeFriend(friend.code)
+        if let uid = friend.uid, isSignedIn { Task { try? await Backend.removeFriend(uid: uid) } }
     }
 
     // MARK: Developer tools (prototype only)

@@ -13,6 +13,8 @@ public struct ServerSync: Codable, Equatable {
     public var registered: [String: String] = [:]
     /// Animals the server refused, with why (shown on the account card; never retried automatically).
     public var refused: [String: String]?
+    /// True once the server has reserved this player's friend code.
+    public var friendCodeConfirmed: Bool?
 
     public init(uid: String) { self.uid = uid }
 

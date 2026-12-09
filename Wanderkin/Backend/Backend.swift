@@ -96,4 +96,35 @@ enum Backend {
         }
         return (accepted, refused)
     }
+
+    // MARK: Friends
+
+    /// Reserve (or fetch) this Wanderer's friend code, keeping the offline one if it's free.
+    static func friendCode(preferred: String?) async throws -> (code: String, name: String) {
+        let result = try await Functions.functions().httpsCallable("myFriendCode").call(["preferred": preferred ?? ""])
+        let d = result.data as? [String: Any] ?? [:]
+        return (d["code"] as? String ?? "", d["name"] as? String ?? "")
+    }
+
+    static func addFriend(code: String) async throws -> Friend {
+        let result = try await Functions.functions().httpsCallable("addFriend").call(["code": code])
+        let d = result.data as? [String: Any] ?? [:]
+        return Friend(code: d["code"] as? String ?? code, name: d["name"] as? String ?? "A Wanderer",
+                      addedAt: Date(), uid: d["uid"] as? String)
+    }
+
+    static func friends() async throws -> [Friend] {
+        let result = try await Functions.functions().httpsCallable("myFriends").call()
+        let list = (result.data as? [String: Any])?["friends"] as? [[String: Any]] ?? []
+        return list.compactMap { d in
+            guard let uid = d["uid"] as? String else { return nil }
+            let since = (d["since"] as? NSNumber)?.doubleValue ?? 0
+            return Friend(code: d["code"] as? String ?? "", name: d["name"] as? String ?? "A Wanderer",
+                          addedAt: Date(timeIntervalSince1970: since / 1000), uid: uid)
+        }
+    }
+
+    static func removeFriend(uid: String) async throws {
+        _ = try await Functions.functions().httpsCallable("removeFriend").call(["uid": uid])
+    }
 }

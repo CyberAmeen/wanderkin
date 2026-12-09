@@ -35,4 +35,12 @@ final class ServerSyncTests: XCTestCase {
         XCTAssertEqual(u["starSeed"] as? String, "42")
         XCTAssertEqual(u["hatchedAt"] as? Int, 1_800_000_000_000)
     }
+
+    func testFriendMergeKeepsUnsentLocalFriends() {
+        let now = Date()
+        let server = [Friend(code: "AAAA-BBBB", name: "Wanderer AAAA", addedAt: now, uid: "u2")]
+        let local = [Friend(code: "AAAA-BBBB", name: "Wanderer AAAA", addedAt: now),
+                     Friend(code: "CCCC-DDDD", name: "Wanderer CCCC", addedAt: now)]
+        XCTAssertEqual(Friend.merge(server: server, local: local).map(\.code), ["AAAA-BBBB", "CCCC-DDDD"])
+    }
 }

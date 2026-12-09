@@ -38,7 +38,7 @@ struct FriendsView: View {
                                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                                 .font(.nunito(.title3, .bold))
                                 .padding(10).background(theme.tile, in: RoundedRectangle(cornerRadius: 10))
-                            Button("Add") { message = store.addFriend(entry); if message == nil { entry = "" } }
+                            Button("Add") { Task { message = await store.addFriendAnywhere(entry); if message == nil { entry = "" } } }
                                 .buttonStyle(InkButtonStyle(compact: true))
                                 .disabled(entry.isEmpty)
                         }
@@ -56,11 +56,11 @@ struct FriendsView: View {
                                 Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.tint)
                                 VStack(alignment: .leading) {
                                     Text(f.name).font(.nunito(.headline, .bold))
-                                    Text("\(f.code) · connects when online").font(.nunito(.caption)).foregroundStyle(theme.muted)
+                                    Text(f.uid != nil ? "\(f.code) · friends online" : "\(f.code) · connects when you sign in").font(.nunito(.caption)).foregroundStyle(theme.muted)
                                 }
                                 Spacer()
                                 Menu {
-                                    Button("Remove friend", role: .destructive) { store.removeFriend(f.code) }
+                                    Button("Remove friend", role: .destructive) { store.removeFriendAnywhere(f) }
                                 } label: { Image(systemName: "ellipsis.circle") }
                             }
                         }
