@@ -157,6 +157,8 @@ public struct GameState: Codable, Equatable {
     public var stamps: [String]?
     /// Set once the player signs in with Apple: what the server already knows.
     public var server: ServerSync?
+    /// Daily Trail streak (DailyTrail.swift).
+    public var dailyTrail: DailyTrail?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
