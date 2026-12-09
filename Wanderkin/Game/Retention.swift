@@ -96,6 +96,7 @@ extension GameStore {
 }
 
 /// Local notifications. Off until the player turns them on (which asks iOS for permission).
+@MainActor
 final class Reminders {
     static let shared = Reminders()
     private let center = UNUserNotificationCenter.current()
