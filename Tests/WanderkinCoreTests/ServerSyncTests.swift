@@ -1,0 +1,38 @@
+import XCTest
+@testable import WanderkinCore
+
+final class ServerSyncTests: XCTestCase {
+    private func kin(_ name: String?) -> Wanderkin {
+        Wanderkin(id: UUID(), species: "fox", name: name, hatchedAt: Date(timeIntervalSince1970: 1_800_000_000),
+                  isFirstKin: false, stepsTogether: 0, fromEgg: .gift)
+    }
+
+    func testNewAndRenamedKinArePendingRefusedAreNot() {
+        let a = kin("Pip"), b = kin(nil), c = kin("Old"), d = kin(nil)
+        var sync = ServerSync(uid: "u1")
+        sync.apply(accepted: [a.id.uuidString, c.id.uuidString], refused: [d.id.uuidString: "refuse-taken"], kin: [a, c])
+        var renamed = c
+        renamed.name = "New"
+        let pending = sync.pendingKin([a, b, renamed, d]).map(\.id)
+        XCTAssertEqual(pending, [b.id, c.id])
+    }
+
+    func testPendingStepsNeverNegative() {
+        var sync = ServerSync(uid: "u1")
+        sync.syncedSteps = 500
+        XCTAssertEqual(sync.pendingSteps(totalSteps: 1_200), 700)
+        XCTAssertEqual(sync.pendingSteps(totalSteps: 100), 0)
+    }
+
+    func testUploadMatchesServerFields() {
+        var k = kin("Pip")
+        k.morph = .starlit
+        k.starSeed = 42
+        let u = k.serverUpload
+        XCTAssertEqual(u["species"] as? String, "fox")
+        XCTAssertEqual(u["fromEgg"] as? String, "gift")
+        XCTAssertEqual(u["morph"] as? String, "starlit")
+        XCTAssertEqual(u["starSeed"] as? String, "42")
+        XCTAssertEqual(u["hatchedAt"] as? Int, 1_800_000_000_000)
+    }
+}

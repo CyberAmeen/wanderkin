@@ -153,6 +153,8 @@ public struct GameState: Codable, Equatable {
     /// Welcome Trail rungs already paid out (ids), and stamps earned (shown on the First Kin card).
     public var welcomeClaimed: [String]?
     public var stamps: [String]?
+    /// Set once the player signs in with Apple: what the server already knows.
+    public var server: ServerSync?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 

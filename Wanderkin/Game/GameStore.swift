@@ -278,10 +278,66 @@ final class GameStore {
             guard let from = state.stepsCountedThrough else { return }
             let steps = try await source.steps(from: from, to: now)
             apply(steps, through: now)
+            Task { await syncWithServer() }
         } catch {
             stepProblem = source.isDenied
                 ? "Wanderkin needs Motion & Fitness access to count steps. Turn it on in Settings > Privacy & Security > Motion & Fitness."
                 : "Couldn't read steps: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: Online (Sign in with Apple)
+
+    /// A short message when the last server sync failed.
+    private(set) var syncProblem: String?
+    @ObservationIgnored private var isSyncing = false
+    @ObservationIgnored private var lastSyncAttempt: Date?
+
+    var isSignedIn: Bool { state.server != nil && Backend.currentUID == state.server?.uid }
+
+    func didSignIn(uid: String) async {
+        if state.server?.uid != uid { state.server = ServerSync(uid: uid) }
+        save()
+        await syncWithServer(force: true)
+    }
+
+    func signOut() {
+        Backend.signOut()
+        state.server = nil
+        save()
+    }
+
+    /// Send new steps and register new or renamed Wanderkin. Runs after each step refresh (at most every 2 minutes
+    /// unless forced) and right after signing in. Offline or signed out: does nothing.
+    func syncWithServer(force: Bool = false) async {
+        guard !isSyncing, var sync = state.server, Backend.currentUID == sync.uid else { return }
+        let now = Date()
+        if !force, let last = lastSyncAttempt, now.timeIntervalSince(last) < 120 { return }
+        isSyncing = true
+        lastSyncAttempt = now
+        defer { isSyncing = false }
+        do {
+            let total = state.totalSteps
+            let steps = sync.pendingSteps(totalSteps: total)
+            if steps > 0 {
+                _ = try await Backend.syncSteps(steps, from: sync.syncedAt ?? state.createdAt, to: now)
+                sync.syncedSteps = total
+                sync.syncedAt = now
+            }
+            let kin = state.kin
+            let pending = sync.pendingKin(kin)
+            if !pending.isEmpty {
+                let result = try await Backend.registerKin(pending.map(\.serverUpload))
+                sync.apply(accepted: result.accepted, refused: result.refused, kin: kin)
+            }
+            syncProblem = nil
+        } catch {
+            syncProblem = "Couldn't reach the Wanderkin server. It'll try again soon."
+        }
+        // Only write back the server bookkeeping; the rest of the game may have moved on meanwhile.
+        if state.server?.uid == sync.uid {
+            state.server = sync
+            save()
         }
     }
 
@@ -293,7 +349,9 @@ final class GameStore {
     }
 
     func resetGame() {
+        let account = state.server.map { ServerSync(uid: $0.uid) }
         state = GameState(createdAt: Date())
+        state.server = account
         pendingEvents = []
         save()
     }
