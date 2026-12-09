@@ -7,7 +7,10 @@ struct ExpeditionsView: View {
     @State private var showSend = false
     @State private var opened: OpenedTrip?
 
-    private var trips: [Expedition] { store.state.expeditions ?? [] }
+    /// Trips that are back come first, then the closest to home.
+    private var trips: [Expedition] {
+        (store.state.expeditions ?? []).sorted { ($0.isBack ? 0 : 1, $0.stepsLeft) < ($1.isBack ? 0 : 1, $1.stepsLeft) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -73,8 +76,14 @@ private struct TripRow: View {
                     .heading(.title3)
                 Text(trip.length.title).font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
                 ThemedBar(value: trip.progress)
-                if !trip.isBack {
+                if trip.isBack {
+                    Text("Back home with something for you!").font(.nunito(.caption, .black)).foregroundStyle(theme.accent)
+                } else {
                     Text("\(trip.stepsLeft.formatted()) steps to go").font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
+                }
+                if trip.findBoost > 1.05 {
+                    Label("Walking party: \(String(format: "%.1f", trip.findBoost))x find chance", systemImage: "person.3.fill")
+                        .font(.nunito(.caption2, .bold)).foregroundStyle(theme.accent)
                 }
             }
             if trip.isBack {
