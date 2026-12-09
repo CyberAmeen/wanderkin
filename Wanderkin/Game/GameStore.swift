@@ -322,7 +322,11 @@ final class GameStore {
 
     func mergeIntoElder(keeper: UUID, others: [UUID]) -> Result<Wanderkin, GameEngine.ElderError> {
         let result = engine.mergeIntoElder(keeper: keeper, others: others, state: &state)
-        if case .success = result { save() }
+        if case .success = result {
+            state.server?.queueElderMerge(keeper: keeper, others: others)
+            save()
+            Task { await syncWithServer(force: true) }
+        }
         return result
     }
 
@@ -463,6 +467,10 @@ final class GameStore {
                 _ = try await Backend.syncSteps(steps, from: sync.syncedAt ?? state.createdAt, to: now)
                 sync.syncedSteps = total
                 sync.syncedAt = now
+            }
+            for ids in sync.pendingMerges ?? [] {
+                _ = try await Backend.mergeElder(ids)
+                sync.finishMerge(ids)
             }
             let kin = state.kin
             let pending = sync.pendingKin(kin)

@@ -162,6 +162,18 @@ enum Backend {
         }
     }
 
+    /// Tell the server about an Elder merge (keeper first, then the three that joined it).
+    /// Returns false if the server refused it for good (it no longer matches what the server has).
+    static func mergeElder(_ ids: [String]) async throws -> Bool {
+        do {
+            _ = try await call("mergeElder", ["keeper": ids[0], "others": Array(ids.dropFirst())])
+            return true
+        } catch let error as NSError where error.domain == FunctionsErrorDomain
+                    && error.code == FunctionsErrorCode.failedPrecondition.rawValue {
+            return false
+        }
+    }
+
     private static func call(_ name: String, _ data: [String: Any] = [:]) async throws -> [String: Any] {
         let result = try await Functions.functions().httpsCallable(name).call(data)
         return result.data as? [String: Any] ?? [:]

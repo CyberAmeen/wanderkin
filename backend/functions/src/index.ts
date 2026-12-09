@@ -312,3 +312,28 @@ export const setName = onCall(async (req) => {
   await db.doc(`users/${uid}`).set({ name, nameSetAt: Date.now() }, { merge: true });
   return { name };
 });
+
+/**
+ * Elder merge (the app has already merged on the phone): the keeper becomes an Elder and the other three
+ * leave every collection for good (kept as records with mergedInto, so their history isn't lost).
+ */
+export const mergeElder = onCall(async (req) => {
+  const uid = uidOf(req);
+  const keeperId = String(req.data?.keeper ?? "").toUpperCase();
+  const otherIds = (Array.isArray(req.data?.others) ? req.data.others : []).slice(0, 3).map((s: unknown) => String(s).toUpperCase());
+  const now = Date.now();
+  return db.runTransaction(async (tx) => {
+    const keeperRef = db.doc(`kin/${keeperId}`);
+    const keeper = (await tx.get(keeperRef)).data() as L.KinDoc | undefined;
+    const others = [];
+    for (const id of otherIds) others.push({ id, doc: (await tx.get(db.doc(`kin/${id}`))).data() as L.KinDoc | undefined });
+    const user = (await tx.get(db.doc(`users/${uid}`))).data() ?? {};
+    const problem = L.elderMergeProblem(keeperId, keeper, others, uid);
+    if (problem) throw new HttpsError("failed-precondition", problem);
+    const wanderer: string = user.name ?? "A Wanderer";
+    tx.set(keeperRef, { isElder: true, history: [...(keeper!.history ?? []), { kind: "elder", date: now, wanderer }] }, { merge: true });
+    for (const o of others) tx.set(db.doc(`kin/${o.id}`), { ownerUid: "", mergedInto: keeperId, mergedAt: now }, { merge: true });
+    tx.set(db.doc(`users/${uid}`), { kinCount: FieldValue.increment(-3) }, { merge: true });
+    return { ok: true };
+  });
+});

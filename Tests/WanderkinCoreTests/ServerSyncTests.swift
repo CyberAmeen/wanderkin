@@ -68,4 +68,18 @@ final class ServerSyncTests: XCTestCase {
         sync.apply(accepted: [], refused: [a.id.uuidString: "refuse-daily"], kin: [a])
         XCTAssertEqual(sync.pendingKin([a]).map(\.id), [a.id])
     }
+
+    func testElderMergeQueuedOnlyWhenAllFourAreOnline() {
+        let four = (0..<4).map { _ in UUID() }
+        var sync = ServerSync(uid: "u1")
+        for id in four.prefix(3) { sync.registered[id.uuidString] = "" }
+        sync.queueElderMerge(keeper: four[0], others: Array(four.dropFirst()))
+        XCTAssertNil(sync.pendingMerges)
+        sync.registered[four[3].uuidString] = ""
+        sync.queueElderMerge(keeper: four[0], others: Array(four.dropFirst()))
+        XCTAssertEqual(sync.pendingMerges?.first?.first, four[0].uuidString)
+        sync.finishMerge(sync.pendingMerges![0])
+        XCTAssertNil(sync.pendingMerges)
+        XCTAssertEqual(Set(sync.registered.keys), [four[0].uuidString])
+    }
 }
