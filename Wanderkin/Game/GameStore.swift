@@ -75,12 +75,19 @@ final class GameStore {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         saveURL = dir.appendingPathComponent("game.json")
-        if let data = try? Data(contentsOf: saveURL),
-           let saved = try? JSONDecoder().decode(GameState.self, from: data) {
-            state = saved
+        if let data = try? Data(contentsOf: saveURL) {
+            if let saved = try? JSONDecoder().decode(GameState.self, from: data) {
+                state = saved
+            } else {
+                // Never overwrite a save we couldn't read (a future update can still rescue it).
+                let backup = dir.appendingPathComponent("game-unreadable-\(Int(Date().timeIntervalSince1970)).json")
+                try? FileManager.default.copyItem(at: saveURL, to: backup)
+                state = GameState(createdAt: Date())
+            }
         } else {
             state = GameState(createdAt: Date())
         }
+        if !engine.repair(&state).isEmpty { save() }
     }
 
     // MARK: Player actions
