@@ -267,6 +267,7 @@ struct HatchView: View {
         burstAt = Date()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if tier >= 2 { UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1) }
+        Feedback.sound(tier >= 2 ? Feedback.Moment.rarityReveal.rawValue : Feedback.Moment.hatch.rawValue)
         withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { phase = .revealed }
         withAnimation(.easeOut(duration: tier >= 3 ? 0.9 : 0.5)) { flash = 0 }
         try? await Task.sleep(for: .seconds(0.35))

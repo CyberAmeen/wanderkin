@@ -27,6 +27,7 @@ struct ExpeditionsView: View {
                             let kin = store.state.kin.first { $0.id == trip.kinID }
                             if let find = store.collectExpedition(trip.id), let kin {
                                 opened = OpenedTrip(kin: kin, find: find)
+                                Feedback.play(.tripHome)
                             }
                         }
                         .padding(14).paperCard()

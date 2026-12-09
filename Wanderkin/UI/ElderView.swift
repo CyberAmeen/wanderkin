@@ -22,6 +22,10 @@ struct ElderView: View {
                     if let made {
                         VStack(spacing: 14) {
                             CreatureView(kin: made, animation: .happy).frame(height: 260)
+                                .frame(maxWidth: .infinity)
+                                .background { SunRays(color: theme.accent).frame(width: 520, height: 520) }
+                                .clipped()
+                            SectionLabel(text: "Elder")
                             Text("\(made.name ?? CreatureLibrary.displayName(for: made.species)) is an Elder now!")
                                 .heading(.title2).multilineTextAlignment(.center)
                             Button("Wonderful") { dismiss() }.buttonStyle(InkButtonStyle())
@@ -34,6 +38,7 @@ struct ElderView: View {
                             Text("You need four Grown of the same kind (not on a trip or looking after an egg).")
                                 .font(.nunito(.subheadline))
                         }
+                        if !progress.isEmpty { progressCard }
                         ForEach(groups, id: \.0) { species, kin in
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(CreatureLibrary.displayName(for: species)).heading(.title3)
@@ -62,6 +67,35 @@ struct ElderView: View {
         }
     }
 
+    private var progress: [GameEngine.ElderProgress] { Array(store.engine.elderProgress(store.state).prefix(6)) }
+
+    /// Kinds on the way: four pips, filled for each Grown one.
+    private var progressCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("On the way").heading(.title3)
+            ForEach(progress, id: \.species) { p in
+                HStack(spacing: 12) {
+                    CreatureThumbnail(species: p.species, morph: nil, coat: nil).frame(width: 44, height: 40)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(CreatureLibrary.displayName(for: p.species)).font(.nunito(.headline, .black))
+                        Text(p.growing > 0 ? "\(p.grown) of 4 Grown, \(p.growing) still growing" : "\(p.grown) of 4 Grown")
+                            .font(.nunito(.caption)).foregroundStyle(theme.muted)
+                    }
+                    Spacer(minLength: 4)
+                    HStack(spacing: 4) {
+                        ForEach(0..<4, id: \.self) { i in
+                            Circle().fill(i < p.grown ? theme.accent : theme.tile)
+                                .overlay(Circle().strokeBorder(theme.line, lineWidth: 1))
+                                .frame(width: 12, height: 12)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding().paperCard()
+    }
+
     private func tile(_ k: Wanderkin) -> some View {
         let index = picked.firstIndex(of: k.id)
         return Button {
@@ -87,7 +121,7 @@ struct ElderView: View {
     private func merge() {
         guard picked.count == 4 else { return }
         switch store.mergeIntoElder(keeper: picked[0], others: Array(picked.dropFirst())) {
-        case .success(let elder): withAnimation { made = elder }
+        case .success(let elder): withAnimation { made = elder }; Feedback.play(.elder)
         case .failure(.firstKinMustBeKeeper): error = "Your First Kin is one of them, so it has to be the keeper. Tap it first."
         case .failure: error = "Those four can't become an Elder right now."
         }

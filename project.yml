@@ -41,6 +41,10 @@ targets:
       - path: Wanderkin/Resources/Fonts
         type: folder
         buildPhase: resources
+      # Feedback.swift sounds (Tools/make_sounds.py).
+      - path: Wanderkin/Resources/Sounds
+        type: folder
+        buildPhase: resources
       - path: Wanderkin/Resources/Assets.xcassets
         buildPhase: resources
       # Firebase client config (not secret; it ships in every app). Project wanderkin-7496c.

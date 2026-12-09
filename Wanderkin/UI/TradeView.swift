@@ -138,6 +138,7 @@ struct TradeView: View {
             }
             Button("Done") { store.closeTrade(); dismiss() }.buttonStyle(InkButtonStyle())
         }
+        .onAppear { Feedback.play(.tradeComplete) }
         .frame(maxWidth: .infinity)
     }
 }
