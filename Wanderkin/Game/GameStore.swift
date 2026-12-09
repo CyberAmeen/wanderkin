@@ -463,6 +463,25 @@ final class GameStore {
         save()
     }
 
+    /// Delete the online account. Your Wanderkin stay in the game on this phone; friends and the server copy go.
+    /// Returns an error message, or nil when done.
+    func deleteAccount(appleAuthorizationCode: String?) async -> String? {
+        guard isSignedIn else { return "You're not signed in." }
+        do {
+            _ = try await Backend.deleteAccount(appleAuthorizationCode: appleAuthorizationCode)
+            state.server = nil
+            // Online friends lived on the server; keep only friends added on this phone.
+            state.friends = state.friends?.filter { $0.uid == nil }
+            worldFirsts = [:]
+            newFirsts = []
+            migrationStatus = nil
+            save()
+            return nil
+        } catch {
+            return "Couldn't delete the account: \(error.localizedDescription)"
+        }
+    }
+
     /// Send new steps and register new or renamed Wanderkin. Runs after each step refresh (at most every 2 minutes
     /// unless forced) and right after signing in. Offline or signed out: does nothing.
     func syncWithServer(force: Bool = false) async {

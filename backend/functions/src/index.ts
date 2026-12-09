@@ -2,6 +2,7 @@
 // Every change to owned things goes through here; Firestore rules block direct client writes.
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 import { HttpsError, onCall, CallableRequest } from "firebase-functions/v2/https";
 import * as L from "./logic";
 
@@ -377,4 +378,37 @@ export const migrationStatus = onCall(async (req) => {
   const total = shards.docs.reduce((sum, d) => sum + (d.get("steps") ?? 0), 0);
   const mine = (await db.doc(`users/${uid}`).get()).get(`migration.${month}`) ?? 0;
   return { month, totalSteps: total, mySteps: mine };
+});
+
+/**
+ * Delete your account (App Store rule 5.1.1(v)): friends both ways, your friend code, open trades (cancelled),
+ * the Wanderkin you own, your user record and your sign-in. World firsts you claimed stay, renamed "A Wanderer".
+ * The shared Great Migration total keeps your anonymous steps. The game saved on the phone is untouched.
+ */
+export const deleteAccount = onCall(async (req) => {
+  const uid = uidOf(req);
+  const userRef = db.doc(`users/${uid}`);
+  const me = (await userRef.get()).data() ?? {};
+  const writer = db.bulkWriter();
+  const friends = await db.collection(`users/${uid}/friends`).get();
+  for (const f of friends.docs) {
+    writer.delete(f.ref);
+    writer.delete(db.doc(`users/${f.id}/friends/${uid}`));
+  }
+  if (me.friendCode) writer.delete(db.doc(`friendCodes/${me.friendCode}`));
+  const trades = await db.collection("trades").where("players", "array-contains", uid).get();
+  for (const t of trades.docs) if (t.get("status") === "open") writer.update(t.ref, { status: "cancelled" });
+  const kin = await db.collection("kin").where("ownerUid", "==", uid).get();
+  for (const k of kin.docs) writer.delete(k.ref);
+  const firsts = await db.collection("firsts").where("uid", "==", uid).get();
+  const renamed: Record<string, { name: string }> = {};
+  for (const f of firsts.docs) {
+    writer.update(f.ref, { name: L.ANONYMOUS_WANDERER, uid: "" });
+    renamed[f.id] = { name: L.ANONYMOUS_WANDERER };
+  }
+  if (Object.keys(renamed).length) writer.set(db.doc("meta/firsts"), { firsts: renamed }, { merge: true });
+  writer.delete(userRef);
+  await writer.close();
+  try { await getAuth().deleteUser(uid); } catch { /* already gone */ }
+  return { ok: true, kinDeleted: kin.size, friendsRemoved: friends.size };
 });

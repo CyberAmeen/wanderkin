@@ -67,6 +67,19 @@ enum Backend {
 
     static func signOut() { try? Auth.auth().signOut() }
 
+    /// Delete the online account: revoke Apple's sign-in for this app (Apple requires it; needs a fresh
+    /// authorization code from signing in again), then the server removes everything and the sign-in itself.
+    /// Returns false if Apple's revoke didn't go through (the account is still deleted).
+    static func deleteAccount(appleAuthorizationCode: String?) async throws -> Bool {
+        var revoked = false
+        if let code = appleAuthorizationCode {
+            do { try await Auth.auth().revokeToken(withAuthorizationCode: code); revoked = true } catch { revoked = false }
+        }
+        _ = try await call("deleteAccount")
+        try? Auth.auth().signOut()
+        return revoked
+    }
+
     // MARK: Server calls (Cloud Functions in backend/functions/src/index.ts)
 
     /// Send walked steps. The server clamps impossible jumps. Returns how many it accepted.

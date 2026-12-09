@@ -287,3 +287,6 @@ export function migrationShard(uid: string): number {
   for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % MIGRATION_SHARDS;
 }
+
+/** Shown instead of a deleted player's name (world firsts, trade history). */
+export const ANONYMOUS_WANDERER = "A Wanderer";
