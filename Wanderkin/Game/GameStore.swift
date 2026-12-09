@@ -123,7 +123,7 @@ final class GameStore {
 
     /// The phone's camera opened a wanderkin://friend/<code> link.
     func handle(url: URL) {
-        if let code = FriendCode.code(from: url) { _ = addFriend(code) }
+        if let code = FriendCode.code(from: url) { Task { _ = await addFriendAnywhere(code) } }
     }
 
     // MARK: Trading
@@ -148,6 +148,13 @@ final class GameStore {
     }
 
     func setMyOffer(_ ids: [UUID]) {
+        if let id = onlineTradeID {
+            Task {
+                do { try await Backend.setTradeOffer(id, kinIDs: ids.map(\.uuidString)) } catch { tradeProblem = error.localizedDescription }
+                await pollOnlineTrade()
+            }
+            return
+        }
         guard var s = trade else { return }
         s.setOffer(ids.compactMap { id in state.kin.first { $0.id == id } }, side: .me)
         trade = s
@@ -155,11 +162,26 @@ final class GameStore {
     }
 
     func say(_ m: TradeMessage.Preset) {
+        if let id = onlineTradeID {
+            Task { try? await Backend.sayInTrade(id, m); await pollOnlineTrade() }
+            return
+        }
         trade?.say(m, from: .me, at: Date())
     }
 
     /// I confirm the trade as shown. The partner then decides; if both confirmed, the trade happens.
     func confirmTrade() -> String? {
+        if let id = onlineTradeID, let s = trade {
+            if let blocked = s.mine.first(where: { untradeable.contains($0.id) }) {
+                return state.buddyID == blocked.id ? "Your walking buddy can't be traded. Pick another buddy first."
+                    : "One of them is busy (on a trip, with an egg, or your First Kin)."
+            }
+            Task {
+                do { try await Backend.confirmTrade(id, revision: s.revision) } catch { tradeProblem = error.localizedDescription }
+                await pollOnlineTrade()
+            }
+            return nil
+        }
         guard var s = trade else { return nil }
         s.confirm(.me, revision: s.revision)
         trade = s
@@ -179,8 +201,95 @@ final class GameStore {
     }
 
     func closeTrade() {
+        if onlineTradeID != nil {
+            // Leaving the window keeps an online trade open; it stays under Trade requests until someone cancels.
+            onlineTradeID = nil
+            trade = nil
+            return
+        }
         if trade?.isComplete != true { trade?.cancel() }
         trade = nil
+    }
+
+    // MARK: Online trades (signed in, with a friend)
+
+    /// The online trade shown in the window, if any.
+    private(set) var onlineTradeID: String?
+    private(set) var tradeInvites: [Backend.TradeInvite] = []
+    private(set) var tradeProblem: String?
+    var isOnlineTrade: Bool { onlineTradeID != nil }
+
+    /// Open a trade with a friend. Their animals and yours are checked by the server.
+    func startOnlineTrade(with friendUID: String) async -> String? {
+        await syncWithServer(force: true) // what you offer must be registered first
+        do {
+            let id = try await Backend.openTrade(with: friendUID)
+            await joinOnlineTrade(id)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func joinOnlineTrade(_ id: String) async {
+        partner = nil
+        trade = nil
+        lastTradeArrivals = []
+        tradeProblem = nil
+        onlineTradeID = id
+        await pollOnlineTrade()
+    }
+
+    func cancelOnlineTrade() {
+        guard let id = onlineTradeID else { return }
+        tradeInvites.removeAll { $0.tradeID == id }
+        onlineTradeID = nil
+        trade = nil
+        Task { try? await Backend.cancelTrade(id) }
+    }
+
+    /// Refresh the open window from the server (the window calls this every couple of seconds).
+    func pollOnlineTrade() async {
+        guard let id = onlineTradeID else { return }
+        do {
+            let snap = try await Backend.trade(id)
+            guard onlineTradeID == id else { return }
+            trade = snap.session
+            if snap.status == "done" { applyOnlineTrade(snap) }
+            tradeProblem = nil
+        } catch {
+            tradeProblem = "Couldn't reach the trade. Check your connection."
+        }
+    }
+
+    /// Fetch trade requests, and carry out any trade that finished while this phone wasn't looking.
+    private func syncTrades() async throws {
+        let all = try await Backend.openTrades()
+        tradeInvites = all.filter { $0.status == "open" }
+        let applied = Set(state.server?.appliedTrades ?? [])
+        for t in all where t.status == "done" && !applied.contains(t.tradeID) {
+            applyOnlineTrade(try await Backend.trade(t.tradeID))
+        }
+    }
+
+    /// The server already swapped owners; make this phone match: your offer leaves, theirs arrives.
+    private func applyOnlineTrade(_ snap: Backend.TradeSnapshot) {
+        guard var sync = state.server, !(sync.appliedTrades ?? []).contains(snap.tradeID) else { return }
+        let leaving = Set(snap.offers[snap.me] ?? [])
+        state.kin.removeAll { leaving.contains($0.id.uuidString) }
+        if let b = state.buddyID, leaving.contains(b.uuidString) { state.buddyID = nil }
+        let have = Set(state.kin.map(\.id))
+        let arrived = snap.offer(snap.partner).filter { !have.contains($0.id) }
+        state.kin += arrived
+        arrived.forEach { state.markDiscovered($0.species) }
+        state.trades = (state.trades ?? 0) + 1
+        leaving.forEach { sync.registered[$0] = nil }
+        arrived.forEach { sync.registered[$0.id.uuidString] = $0.name ?? "" }
+        sync.appliedTrades = (sync.appliedTrades ?? []) + [snap.tradeID]
+        state.server = sync
+        tradeInvites.removeAll { $0.tradeID == snap.tradeID }
+        if onlineTradeID == snap.tradeID { lastTradeArrivals = arrived }
+        save()
     }
 
     private func partnerReacts(confirming: Bool) {
@@ -330,6 +439,10 @@ final class GameStore {
                 let result = try await Backend.registerKin(pending.map(\.serverUpload))
                 sync.apply(accepted: result.accepted, refused: result.refused, kin: kin)
             }
+            try await syncFriends(&sync)
+            state.server = sync
+            try await syncTrades()
+            sync = state.server ?? sync
             syncProblem = nil
         } catch {
             syncProblem = "Couldn't reach the Wanderkin server. It'll try again soon."
@@ -339,6 +452,44 @@ final class GameStore {
             state.server = sync
             save()
         }
+    }
+
+    /// Reserve the friend code, send friends added offline, then take the server's list.
+    private func syncFriends(_ sync: inout ServerSync) async throws {
+        if sync.friendCodeConfirmed != true {
+            let mine = try await Backend.friendCode(preferred: state.friendCode)
+            if !mine.code.isEmpty { state.friendCode = mine.code }
+            sync.friendCodeConfirmed = true
+        }
+        for f in (state.friends ?? []) where f.uid == nil {
+            _ = try? await Backend.addFriend(code: f.code) // not-found codes just stay local
+        }
+        let server = try await Backend.friends()
+        state.friends = Friend.merge(server: server, local: state.friends ?? [])
+    }
+
+    /// Add a friend: on the server when signed in (they see you too), otherwise on this phone for now.
+    func addFriendAnywhere(_ code: String) async -> String? {
+        guard isSignedIn else { return addFriend(code) }
+        guard let normalized = FriendCode.normalize(code) else {
+            return "That code doesn't look right. Check it and try again."
+        }
+        do {
+            let f = try await Backend.addFriend(code: normalized)
+            var list = state.friends ?? []
+            list.removeAll { $0.code == f.code }
+            list.append(f)
+            state.friends = list
+            save()
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func removeFriendAnywhere(_ friend: Friend) {
+        removeFriend(friend.code)
+        if let uid = friend.uid, isSignedIn { Task { try? await Backend.removeFriend(uid: uid) } }
     }
 
     // MARK: Developer tools (prototype only)

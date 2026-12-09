@@ -35,4 +35,30 @@ final class ServerSyncTests: XCTestCase {
         XCTAssertEqual(u["starSeed"] as? String, "42")
         XCTAssertEqual(u["hatchedAt"] as? Int, 1_800_000_000_000)
     }
+
+    func testFriendMergeKeepsUnsentLocalFriends() {
+        let now = Date()
+        let server = [Friend(code: "AAAA-BBBB", name: "Wanderer AAAA", addedAt: now, uid: "u2")]
+        let local = [Friend(code: "AAAA-BBBB", name: "Wanderer AAAA", addedAt: now),
+                     Friend(code: "CCCC-DDDD", name: "Wanderer CCCC", addedAt: now)]
+        XCTAssertEqual(Friend.merge(server: server, local: local).map(\.code), ["AAAA-BBBB", "CCCC-DDDD"])
+    }
+
+    func testServerKinRoundTrips() {
+        var k = kin("Pip")
+        k.morph = .starlit
+        k.starSeed = 7
+        k.coat = "tabby"
+        var d = k.serverUpload
+        d["history"] = [["kind": "hatched", "date": 1_800_000_000_000, "wanderer": "Wanderer WK7Q"]]
+        d["tradeCount"] = 1
+        let back = Wanderkin(server: d)
+        XCTAssertEqual(back?.id, k.id)
+        XCTAssertEqual(back?.morph, .starlit)
+        XCTAssertEqual(back?.starSeed, 7)
+        XCTAssertEqual(back?.coat, "tabby")
+        XCTAssertEqual(back?.history?.first?.wanderer, "Wanderer WK7Q")
+        XCTAssertEqual(back?.tradeCount, 1)
+        XCTAssertNil(Wanderkin(server: ["id": "nope", "species": "fox"]))
+    }
 }

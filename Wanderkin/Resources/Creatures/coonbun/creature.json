@@ -3,39 +3,39 @@
  "displayName": "Coonbun",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 70,
+ "legLength": 105,
  "pivots": {
   "body": [
-   468,
-   880
+   511,
+   810
   ],
   "ears": [
    620,
    430
   ],
   "far_back_leg": [
-   430,
-   880
+   410,
+   810
   ],
   "far_front_leg": [
-   600,
-   880
+   800,
+   810
   ],
   "head": [
    600,
-   725
+   680
   ],
   "near_back_leg": [
-   330,
-   880
+   240,
+   810
   ],
   "near_front_leg": [
-   510,
-   880
+   595,
+   810
   ],
   "tail": [
-   320,
-   720
+   290,
+   600
   ]
  }
 }

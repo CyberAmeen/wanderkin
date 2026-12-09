@@ -3,39 +3,39 @@
  "displayName": "Cooncrow",
  "rig": "bird",
  "canvas": 1024,
- "legLength": 102,
+ "legLength": 137,
  "pivots": {
   "body": [
-   525,
-   835
+   555,
+   800
   ],
   "crest": [
    680,
-   300
+   280
   ],
   "far_leg": [
-   450,
-   835
+   510,
+   800
   ],
   "far_wing": [
    560,
    580
   ],
   "head": [
-   620,
-   510
+   640,
+   450
   ],
   "near_leg": [
    600,
-   835
+   800
   ],
   "near_wing": [
-   580,
-   560
+   560,
+   520
   ],
   "tail": [
-   380,
-   800
+   350,
+   760
   ]
  }
 }

@@ -3,39 +3,39 @@
  "displayName": "Rabbitcoon",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 107,
+ "legLength": 77,
  "pivots": {
   "body": [
-   543,
-   841
+   539,
+   815
   ],
   "ears": [
-   700,
-   445
+   640,
+   480
   ],
   "far_back_leg": [
-   489,
-   841
+   457,
+   815
   ],
   "far_front_leg": [
-   691,
-   841
+   780,
+   815
   ],
   "head": [
-   640,
-   710
+   600,
+   720
   ],
   "near_back_leg": [
-   392,
-   841
+   300,
+   815
   ],
   "near_front_leg": [
-   601,
-   841
+   620,
+   815
   ],
   "tail": [
-   360,
-   700
+   240,
+   640
   ]
  }
 }

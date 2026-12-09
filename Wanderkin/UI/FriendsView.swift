@@ -9,12 +9,32 @@ struct FriendsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var entry = ""
     @State private var message: String?
+    @State private var showTrade = false
+    @State private var tradeMessage: String?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
                     AccountCard()
+
+                    if !store.tradeInvites.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Trades").heading(.title3)
+                            ForEach(store.tradeInvites) { t in
+                                HStack {
+                                    Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title2).foregroundStyle(.tint)
+                                    Text(t.startedByMe ? "Trade with \(t.partnerName)" : "\(t.partnerName) wants to trade")
+                                        .font(.nunito(.headline, .bold))
+                                    Spacer()
+                                    Button("Open") { Task { await store.joinOnlineTrade(t.tradeID); showTrade = true } }
+                                        .buttonStyle(InkButtonStyle(compact: true))
+                                }
+                            }
+                        }
+                        .padding().paperCard()
+                    }
+                    if let tradeMessage { Text(tradeMessage).font(.nunito(.footnote)).foregroundStyle(.red) }
 
                     VStack(spacing: 10) {
                         Text("Your friend code").heading(.title3)
@@ -38,7 +58,7 @@ struct FriendsView: View {
                                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                                 .font(.nunito(.title3, .bold))
                                 .padding(10).background(theme.tile, in: RoundedRectangle(cornerRadius: 10))
-                            Button("Add") { message = store.addFriend(entry); if message == nil { entry = "" } }
+                            Button("Add") { Task { message = await store.addFriendAnywhere(entry); if message == nil { entry = "" } } }
                                 .buttonStyle(InkButtonStyle(compact: true))
                                 .disabled(entry.isEmpty)
                         }
@@ -56,11 +76,19 @@ struct FriendsView: View {
                                 Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.tint)
                                 VStack(alignment: .leading) {
                                     Text(f.name).font(.nunito(.headline, .bold))
-                                    Text("\(f.code) · connects when online").font(.nunito(.caption)).foregroundStyle(theme.muted)
+                                    Text(f.uid != nil ? "\(f.code) · friends online" : "\(f.code) · connects when you sign in").font(.nunito(.caption)).foregroundStyle(theme.muted)
                                 }
                                 Spacer()
                                 Menu {
-                                    Button("Remove friend", role: .destructive) { store.removeFriend(f.code) }
+                                    if let uid = f.uid, store.isSignedIn {
+                                        Button("Trade", systemImage: "arrow.left.arrow.right") {
+                                            Task {
+                                                tradeMessage = await store.startOnlineTrade(with: uid)
+                                                if tradeMessage == nil { showTrade = true }
+                                            }
+                                        }
+                                    }
+                                    Button("Remove friend", role: .destructive) { store.removeFriendAnywhere(f) }
                                 } label: { Image(systemName: "ellipsis.circle") }
                             }
                         }
@@ -72,7 +100,9 @@ struct FriendsView: View {
             .themedPage()
             .navigationTitle("Friends")
             .onAppear { store.ensureFriendCode() }
+            .task { await store.syncWithServer(force: true) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .sheet(isPresented: $showTrade) { TradeView() }
         }
     }
 

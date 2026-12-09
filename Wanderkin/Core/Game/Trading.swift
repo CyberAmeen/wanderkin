@@ -30,6 +30,20 @@ public struct TradeSession: Codable, Equatable, Identifiable {
         self.partnerName = partnerName
     }
 
+    /// A trade window as the server sees it (online trades). The server enforces the same rules.
+    public init(id: UUID, partnerName: String, mine: [Wanderkin], theirs: [Wanderkin], revision: Int,
+                confirmedMine: Int?, confirmedTheirs: Int?, messages: [TradeMessage], cancelled: Bool) {
+        self.id = id
+        self.partnerName = partnerName
+        self.mine = mine
+        self.theirs = theirs
+        self.revision = revision
+        self.confirmedMine = confirmedMine
+        self.confirmedTheirs = confirmedTheirs
+        self.messages = messages
+        self.cancelled = cancelled
+    }
+
     public mutating func setOffer(_ kin: [Wanderkin], side: Side) {
         guard !cancelled, !isComplete else { return }
         let capped = Array(kin.prefix(Self.maxPerSide))

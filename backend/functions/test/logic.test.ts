@@ -74,3 +74,12 @@ test("one animal can only ever belong to one Wanderer", () => {
   assert.equal(L.kinAllowance(0), 40);
   assert.equal(L.kinAllowance(25_500), 65);
 });
+
+test("default Wanderer names come from the friend code", () => {
+  assert.equal(L.defaultWandererName("WK7Q-4MZP"), "Wanderer WK7Q");
+});
+
+test("trade windows never show who owns an animal", () => {
+  const v = L.publicKin("K1", { ownerUid: "secret", species: "fox", name: null, tradeCount: 2 });
+  assert.deepEqual(v, { id: "K1", species: "fox", tradeCount: 2 });
+});
