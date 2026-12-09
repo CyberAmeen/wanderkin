@@ -80,9 +80,11 @@ enum Backend {
     }
 
     /// Register hatched Wanderkin (sent in batches of 50). Returns accepted ids and refused ids with reasons.
-    static func registerKin(_ uploads: [[String: Any]]) async throws -> (accepted: [String], refused: [String: String]) {
+    static func registerKin(_ uploads: [[String: Any]]) async throws
+        -> (accepted: [String], refused: [String: String], firsts: [String]) {
         var accepted: [String] = []
         var refused: [String: String] = [:]
+        var firsts: [String] = []
         var start = 0
         while start < uploads.count {
             let batch = Array(uploads[start..<min(start + 50, uploads.count)])
@@ -90,11 +92,33 @@ enum Backend {
             let result = try await Functions.functions().httpsCallable("registerKin").call(["kin": batch])
             let data = result.data as? [String: Any] ?? [:]
             accepted += data["accepted"] as? [String] ?? []
+            firsts += data["firsts"] as? [String] ?? []
             for r in data["refused"] as? [[String: Any]] ?? [] {
                 if let id = r["id"] as? String { refused[id] = r["reason"] as? String ?? "refused" }
             }
         }
-        return (accepted, refused)
+        return (accepted, refused, firsts)
+    }
+
+    /// Every First Discoverer so far, keyed "fox_normal".
+    static func worldFirsts() async throws -> [String: WorldFirst] {
+        let d = try await call("worldFirsts")
+        var out: [String: WorldFirst] = [:]
+        for (key, v) in d["firsts"] as? [String: Any] ?? [:] {
+            guard let f = v as? [String: Any], let name = f["name"] as? String else { continue }
+            let ms = (f["at"] as? NSNumber)?.doubleValue ?? 0
+            out[key] = WorldFirst(name: name, at: Date(timeIntervalSince1970: ms / 1000))
+        }
+        return out
+    }
+
+    /// This month's Great Migration totals.
+    static func migrationStatus() async throws -> MigrationStatus {
+        let d = try await call("migrationStatus")
+        return MigrationStatus(month: d["month"] as? String ?? "",
+                               totalSteps: (d["totalSteps"] as? NSNumber)?.intValue ?? 0,
+                               mySteps: (d["mySteps"] as? NSNumber)?.intValue ?? 0,
+                               fetchedAt: Date())
     }
 
     // MARK: Friends

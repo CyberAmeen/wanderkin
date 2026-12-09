@@ -125,3 +125,14 @@ test("elder merge: four of one species you own, First Kin can only be the keeper
   assert.equal(L.elderMergeProblem("k", k(), others([k({ isFirstKin: true }), k(), k()]), "u"), "first-kin-must-be-keeper");
   assert.equal(L.elderMergeProblem("k", k(), others([k(), k({ busy: true }), k()]), "u"), "busy");
 });
+
+test("firsts and migration helpers", () => {
+  assert.equal(L.firstKey({ species: "fox" }), "fox_normal");
+  assert.equal(L.firstKey({ species: "fox", morph: "starlit" }), "fox_starlit");
+  assert.equal(L.firstKey({ species: "fox", morph: "weird" }), "fox_normal");
+  assert.equal(L.migrationMonth(Date.UTC(2026, 11, 31, 23, 59)), "2026-12");
+  assert.equal(L.migrationMonth(Date.UTC(2027, 0, 1)), "2027-01");
+  const s = L.migrationShard("abc");
+  assert.ok(s >= 0 && s < L.MIGRATION_SHARDS);
+  assert.equal(L.migrationShard("abc"), s);
+});

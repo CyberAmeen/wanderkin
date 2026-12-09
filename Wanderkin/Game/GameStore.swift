@@ -28,14 +28,19 @@ final class GameStore {
         skyEventsOn ? SkyCalendar.upcoming(after: Date(), count: 3, eclipses: engine.live?.eclipses ?? SkyCalendar.defaultEclipses) : []
     }
 
-    /// Dev tools: try sky events on this phone before the server flag is on (not saved).
-    func devSetSkyEvents(_ on: Bool) {
+    /// A server feature switch ("skyEvents", "kinWeb", "firsts", "migration").
+    func isOn(_ flag: String) -> Bool { engine.live?.isOn(flag) ?? false }
+
+    /// Dev tools: try a flagged feature on this phone before the server switch is on (not saved).
+    func devSetFlag(_ flag: String, _ on: Bool) {
         var live = engine.live ?? LiveConfig()
         var flags = live.flags ?? [:]
-        flags["skyEvents"] = on
+        flags[flag] = on
         live.flags = flags
         engine.live = live
     }
+
+    func devSetSkyEvents(_ on: Bool) { devSetFlag("skyEvents", on) }
 
     /// Ask the server for newer live events; keep and cache them if they're newer than what we have.
     func refreshLiveConfig() async {
@@ -477,11 +482,13 @@ final class GameStore {
             if !pending.isEmpty {
                 let result = try await Backend.registerKin(pending.map(\.serverUpload))
                 sync.apply(accepted: result.accepted, refused: result.refused, kin: kin)
+                newFirsts += result.firsts
             }
             try await syncFriends(&sync)
             state.server = sync
             try await syncTrades()
             sync = state.server ?? sync
+            await refreshCommunity()
             syncProblem = nil
         } catch {
             syncProblem = "Couldn't reach the Wanderkin server. It'll try again soon."
@@ -490,6 +497,33 @@ final class GameStore {
         if state.server?.uid == sync.uid {
             state.server = sync
             save()
+        }
+    }
+
+    // MARK: Community firsts and the Great Migration (flags "firsts", "migration")
+
+    /// Every First Discoverer worldwide, and the ones you just claimed (for the Home banner).
+    private(set) var worldFirsts: [String: WorldFirst] = [:]
+    var newFirsts: [String] = []
+    private var firstsFetchedAt: Date?
+    private(set) var migrationStatus: MigrationStatus?
+
+    var currentMigration: Migration? { isOn("migration") ? engine.live?.migration(at: Date()) : nil }
+
+    /// Firsts at most every 6 hours (sooner after you claim one), Migration at most every 15 minutes.
+    func refreshCommunity(force: Bool = false) async {
+        guard isSignedIn else { return }
+        let now = Date()
+        if isOn("firsts"), force || !newFirsts.isEmpty || firstsFetchedAt.map({ now.timeIntervalSince($0) > 6 * 3600 }) ?? true,
+           let f = try? await Backend.worldFirsts() {
+            worldFirsts = f
+            firstsFetchedAt = now
+        }
+        if let m = currentMigration,
+           force || migrationStatus.map({ now.timeIntervalSince($0.fetchedAt) > 15 * 60 || $0.month != m.month }) ?? true,
+           let status = try? await Backend.migrationStatus() {
+            migrationStatus = status
+            if engine.claimMigrationReward(m, status: status, state: &state) != nil { save() }
         }
     }
 

@@ -22,6 +22,8 @@ public struct LiveConfig: Codable, Equatable {
     public var flags: [String: Bool]?
     /// Solar eclipse dates (UTC days) for sky events; nil = the app's built-in list.
     public var solarEclipses: [Date]?
+    /// Great Migration goals, one per UTC month.
+    public var migrations: [Migration]?
 
     public init(version: Int = 1, events: [Event] = [], flags: [String: Bool]? = nil, solarEclipses: [Date]? = nil) {
         self.version = version

@@ -264,3 +264,26 @@ export const MYTHICS = ["phoenix", "kitsune", "griffin", "dragon", "thunderbird"
 export function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
+
+// MARK: Community firsts and the Great Migration (design doc "Proposed specs" §3)
+
+/** Which "version" of a species an animal is, for First Discoverer: normal, shadow, cloud or starlit. */
+export function firstKey(k: { species: string; morph?: string | null }): string {
+  const version = k.morph && MORPHS.includes(k.morph) ? k.morph : "normal";
+  return `${k.species}_${version}`;
+}
+
+/** The Great Migration runs per UTC calendar month: "2026-12". */
+export function migrationMonth(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+export const MIGRATION_SHARDS = 10;
+
+/** Spread writes over shards so many phones syncing at once don't fight over one document. */
+export function migrationShard(uid: string): number {
+  let h = 0;
+  for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % MIGRATION_SHARDS;
+}

@@ -145,6 +145,8 @@ public struct GameState: Codable, Equatable {
     public var friends: [Friend]?
     /// Every species ever owned (collection book).
     public var discovered: [String]?
+    /// Great Migration months whose reward was already given.
+    public var claimedMigrations: [String]?
     /// Trades completed.
     public var trades: Int?
     /// Wanderkin out exploring (nil in older saves).
