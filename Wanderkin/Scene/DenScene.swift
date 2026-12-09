@@ -277,12 +277,23 @@ final class DenScene: SKScene {
                 r.node.position.x += dir * speed * dt
                 if abs(target - r.node.position.x) < 4 {
                     r.targetX = nil
-                    r.node.play(.idle, at: time)
-                    r.nextDecision = time + Double.random(in: 2...6)
+                    if r.node.animator.current == .fly {
+                        r.nextDecision = max(r.nextDecision, time + 1) // let the flight finish and land
+                    } else {
+                        r.node.play(.idle, at: time)
+                        r.nextDecision = time + Double.random(in: 2...6)
+                    }
                 }
-            } else if time >= r.nextDecision, r.node.animator.current != .happy {
-                // Wander somewhere, or now and then do a happy hop.
-                if Double.random(in: 0...1) < 0.2 {
+            } else if time >= r.nextDecision, r.node.animator.current != .happy, r.node.animator.current != .fly {
+                // Wander somewhere, now and then do a happy hop, and winged ones sometimes take off for a short flight.
+                let roll = Double.random(in: 0...1)
+                let canFly = r.node.animator.rig.clip(.fly) != nil
+                if canFly, roll < 0.18 {
+                    // A short flight that drifts a little way across the den and lands there.
+                    r.node.play(.fly, at: time)
+                    r.targetX = max(-0.4, min(0.4, r.node.position.x / size.width + CGFloat.random(in: -0.25...0.25))) * size.width
+                    r.nextDecision = time + 4.8
+                } else if roll < (canFly ? 0.38 : 0.2) {
                     r.node.play(.happy, at: time)
                     r.nextDecision = time + 3
                 } else {

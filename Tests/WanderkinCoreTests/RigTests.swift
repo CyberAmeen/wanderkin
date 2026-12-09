@@ -21,7 +21,8 @@ final class RigTests: XCTestCase {
         let rig = try loadRig()
         XCTAssertEqual(rig.drawOrder.count, 9)
         XCTAssertTrue(rig.isOptional(.eyesClosed))
-        for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) }
+        for name in AnimationName.core { XCTAssertNotNil(rig.clip(name), name.rawValue) }
+        XCTAssertNil(rig.clip(.fly)) // four-legged animals don't fly
         XCTAssertNil(rig.parent(of: .body))
         XCTAssertEqual(rig.parent(of: .ears), .head)
     }
@@ -126,7 +127,7 @@ final class RigTests: XCTestCase {
         XCTAssertEqual(rig.legs, [.nearLeg, .farLeg])
         XCTAssertEqual(rig.parent(of: .crest), .head)
         XCTAssertEqual(rig.parent(of: .nearWing), .body)
-        for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) }
+        for name in AnimationName.allCases { XCTAssertNotNil(rig.clip(name), name.rawValue) } // birds include fly
         let order = rig.buildOrder
         for part in order {
             if let parent = rig.parent(of: part) {
@@ -153,5 +154,13 @@ final class RigTests: XCTestCase {
         let animator = Animator(rig: try loadRig(), metrics: ["amp:tail.angle": 0.5, "amp:happy:tail.angle": 1.5])
         XCTAssertEqual(animator.metrics(for: .happy)["amp:tail.angle"], 1.5)
         XCTAssertEqual(animator.metrics(for: .walk)["amp:tail.angle"], 0.5)
+    }
+
+    func testFlightWaveRisesHoldsAndLands() {
+        XCTAssertEqual(Waves.value(.flight, u: 0), 0, accuracy: 1e-9)
+        XCTAssertEqual(Waves.value(.flight, u: 0.5), 1, accuracy: 1e-9)
+        XCTAssertEqual(Waves.value(.flight, u: 1), 0, accuracy: 1e-9)
+        XCTAssertEqual(Waves.value(.flight, u: 1.4), 0, accuracy: 1e-9)
+        XCTAssertGreaterThan(Waves.value(.flight, u: 0.2), 0.5)
     }
 }
