@@ -90,3 +90,23 @@ test("names are only ever two preset words", () => {
   assert.equal(L.cleanWandererName("mossy", "Fern"), null);
   assert.equal(L.cleanWandererName(3, "Fern"), null);
 });
+
+test("daily step cap", () => {
+  assert.equal(L.dailyStepCap(10_000, 0), 10_000);
+  assert.equal(L.dailyStepCap(10_000, 55_000), 5_000);
+  assert.equal(L.dailyStepCap(10_000, 70_000), 0);
+});
+
+test("new animal budget: unlimited in the first hour online, then 25 a day", () => {
+  const h = 3_600_000;
+  assert.equal(L.newKinBudget(10 * h, undefined, 0) > 1000, true);
+  assert.equal(L.newKinBudget(10 * h, 10 * h - 60_000, 50) > 1000, true);
+  assert.equal(L.newKinBudget(10 * h, 0, 20), 5);
+  assert.equal(L.newKinBudget(10 * h, 0, 30), 0);
+});
+
+test("implausible animals are refused", () => {
+  assert.equal(L.implausibleKin({ id: "x", species: "phoenix", hatchedAt: 0, fromEgg: "gift" }, L.MYTHICS), "mythic-not-from-pairing");
+  assert.equal(L.implausibleKin({ id: "x", species: "phoenix", hatchedAt: 0, fromEgg: "pairing" }, L.MYTHICS), null);
+  assert.equal(L.implausibleKin({ id: "x", species: "fox", hatchedAt: 0, morph: "starlit" }, L.MYTHICS), "starlit-without-stars");
+});

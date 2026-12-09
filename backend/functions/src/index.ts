@@ -21,8 +21,9 @@ export const syncSteps = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const user = (await tx.get(ref)).data() ?? {};
     const since = Math.max(from, user.stepsThrough ?? 0);
-    const accepted = L.acceptSteps(steps, since, Math.min(to, Date.now()));
-    const day = new Date(to).toISOString().slice(0, 10);
+    const day = L.utcDay(Math.min(to, Date.now()));
+    const today = user.stepDay === day ? user.stepsToday ?? 0 : 0;
+    const accepted = L.dailyStepCap(L.acceptSteps(steps, since, Math.min(to, Date.now())), today);
     const used = user.partyDay === day ? user.partyUsed ?? 0 : 0;
     const party = L.partyBonus(accepted, partySize ?? 1, used);
     tx.set(ref, {
@@ -31,6 +32,8 @@ export const syncSteps = onCall(async (req) => {
       wallet: FieldValue.increment(accepted + party.bonus),
       partyDay: day,
       partyUsed: party.used,
+      stepDay: day,
+      stepsToday: today + accepted,
     }, { merge: true });
     return { accepted, bonus: party.bonus };
   });
@@ -109,6 +112,12 @@ export const tradeOpen = onCall(async (req) => {
   const uid = uidOf(req);
   const partner = String(req.data?.partnerUid ?? "");
   if (!partner || partner === uid) throw new HttpsError("invalid-argument", "Pick someone to trade with.");
+  // Until there's matchmaking, trades are between friends; and only a few open at once (no spam).
+  if (!(await db.doc(`users/${uid}/friends/${partner}`).get()).exists) throw new HttpsError("permission-denied", "You can trade with friends.");
+  const mine = await db.collection("trades").where("players", "array-contains", uid).limit(50).get();
+  if (mine.docs.filter((d) => d.get("status") === "open").length >= L.MAX_OPEN_TRADES) {
+    throw new HttpsError("resource-exhausted", "Finish or cancel an open trade first.");
+  }
   const ref = db.collection("trades").doc();
   await ref.set({ ...L.newTrade(uid, partner), messages: [], createdAt: Date.now() });
   return { tradeId: ref.id };
@@ -217,6 +226,10 @@ export const registerKin = onCall(async (req) => {
     let owned: number = user.kinCount ?? 0;
     let firstKinId: string | undefined = user.firstKinId;
     const allowance = L.kinAllowance(user.totalSteps ?? 0);
+    const day = L.utcDay(now);
+    let registeredToday: number = user.kinDay === day ? user.kinToday ?? 0 : 0;
+    const firstRegisteredAt: number | undefined = user.firstRegisteredAt;
+    let budget = L.newKinBudget(now, firstRegisteredAt, registeredToday);
     const wanderer: string = user.name ?? "A Wanderer";
     const accepted: string[] = [];
     const refused: { id: string; reason: string }[] = [];
@@ -226,6 +239,13 @@ export const registerKin = onCall(async (req) => {
       const before = existing[i]?.exists ? (existing[i]!.data() as L.KinDoc) : undefined;
       const decision = L.registerDecision(before, uid, owned, allowance);
       if (decision === "refuse-taken" || decision === "refuse-cap") { refused.push({ id: k.id, reason: decision }); return; }
+      if (decision === "new") {
+        const odd = L.implausibleKin(k, L.MYTHICS);
+        if (odd) { refused.push({ id: k.id, reason: odd }); return; }
+        if (budget <= 0) { refused.push({ id: k.id, reason: "refuse-daily" }); return; }
+        budget -= 1;
+        registeredToday += 1;
+      }
       if (decision === "rename") {
         tx.set(refs[i]!, { name: k.name ?? null }, { merge: true });
       } else {
@@ -243,7 +263,10 @@ export const registerKin = onCall(async (req) => {
       }
       accepted.push(k.id);
     });
-    tx.set(userRef, { kinCount: owned, ...(firstKinId ? { firstKinId } : {}), lastSeen: now }, { merge: true });
+    tx.set(userRef, {
+      kinCount: owned, ...(firstKinId ? { firstKinId } : {}), lastSeen: now,
+      kinDay: day, kinToday: registeredToday, firstRegisteredAt: firstRegisteredAt ?? now,
+    }, { merge: true });
     return { accepted, refused };
   });
 });

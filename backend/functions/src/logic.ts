@@ -211,3 +211,35 @@ export function cleanWandererName(adjective: unknown, noun: unknown): string | n
   if (!NAMES.adjectives.includes(adjective) || !NAMES.nouns.includes(noun)) return null;
   return `${adjective} ${noun}`;
 }
+
+// ---- Anti-cheat (Dec 9 2026, overnight; numbers are generous first guesses, tune with real data) ----
+/** Most steps the server credits in one UTC day. Ultra-marathon days still count; a shaken phone all day doesn't. */
+export const MAX_STEPS_PER_DAY = 60_000;
+/** After the first hour (moving an existing collection online), at most this many new animals a day. */
+export const MAX_NEW_KIN_PER_DAY = 25;
+export const MIGRATION_WINDOW_MS = 60 * 60 * 1000;
+export const MAX_OPEN_TRADES = 5;
+
+/** Steps to credit today given what was already credited today. */
+export function dailyStepCap(accepted: number, alreadyToday: number): number {
+  return Math.max(0, Math.min(accepted, MAX_STEPS_PER_DAY - Math.max(0, alreadyToday)));
+}
+
+/** How many new animals may be registered right now. */
+export function newKinBudget(now: number, firstRegisteredAt: number | undefined, registeredToday: number): number {
+  if (firstRegisteredAt === undefined || now - firstRegisteredAt < MIGRATION_WINDOW_MS) return Number.MAX_SAFE_INTEGER;
+  return Math.max(0, MAX_NEW_KIN_PER_DAY - registeredToday);
+}
+
+/** Mythics only come from pairing eggs; Starlit needs a star seed. */
+export function implausibleKin(k: KinUpload, mythics: readonly string[]): string | null {
+  if (mythics.includes(k.species) && k.fromEgg !== "pairing") return "mythic-not-from-pairing";
+  if (k.morph === "starlit" && !k.starSeed) return "starlit-without-stars";
+  return null;
+}
+
+export const MYTHICS = ["phoenix", "kitsune", "griffin", "dragon", "thunderbird", "mothman", "nessie", "ahuizotl"] as const;
+
+export function utcDay(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
