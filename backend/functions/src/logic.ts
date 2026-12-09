@@ -108,3 +108,80 @@ export function generateFriendCode(random: () => number = Math.random): string {
   const all = [...body, ALPHABET[sum % ALPHABET.length]];
   return all.slice(0, 4).join("") + "-" + all.slice(4).join("");
 }
+
+// ---- Registering hatched Wanderkin (Dec 9 2026) ----
+// First slice of "the server owns every Wanderkin": the app hatches on the phone, then registers each animal here.
+// The animal's id is its document id, so one animal can never exist twice or belong to two Wanderers.
+// Later the server will roll hatches itself; until then this caps how many a Wanderer can register.
+
+export const KIN_FREE_ALLOWANCE = 40;
+export const STEPS_PER_EXTRA_KIN = 1_000;
+const UUID_RE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
+const SPECIES_RE = /^[a-z][a-z_]{1,39}$/;
+const MORPHS = ["shadow", "cloud", "starlit"];
+
+/** The fields the app sends for one hatched animal. */
+export interface KinUpload {
+  id: string;
+  species: string;
+  name?: string | null;
+  hatchedAt: number;
+  isFirstKin?: boolean;
+  fromEgg?: string;
+  parentSpecies?: string[] | null;
+  morph?: string | null;
+  carried?: string | null;
+  starSeed?: string | null;
+  constellation?: string | null;
+  coat?: string | null;
+  isElder?: boolean;
+}
+
+/** How many animals a Wanderer may own in total, given the steps the server has counted for them. */
+export function kinAllowance(serverTotalSteps: number): number {
+  return KIN_FREE_ALLOWANCE + Math.floor(Math.max(0, serverTotalSteps) / STEPS_PER_EXTRA_KIN);
+}
+
+/** Checks one upload and returns a clean copy, or an error code. */
+export function cleanKinUpload(u: KinUpload, now: number): { kin: KinUpload } | { error: string } {
+  if (!u || typeof u !== "object") return { error: "bad-kin" };
+  const id = String(u.id ?? "").toUpperCase();
+  if (!UUID_RE.test(id)) return { error: "bad-id" };
+  if (!SPECIES_RE.test(String(u.species ?? ""))) return { error: "bad-species" };
+  const hatchedAt = Number(u.hatchedAt);
+  if (!Number.isFinite(hatchedAt) || hatchedAt < Date.UTC(2026, 0, 1) || hatchedAt > now + 5 * 60_000) return { error: "bad-date" };
+  const morph = u.morph && MORPHS.includes(u.morph) ? u.morph : null;
+  const str = (s: unknown, max: number) => (typeof s === "string" && s.length > 0 ? s.slice(0, max) : null);
+  return {
+    kin: {
+      id,
+      species: u.species,
+      name: str(u.name, 24),
+      hatchedAt,
+      isFirstKin: u.isFirstKin === true,
+      fromEgg: str(u.fromEgg, 16) ?? "starter",
+      parentSpecies: Array.isArray(u.parentSpecies) ? u.parentSpecies.filter((s) => SPECIES_RE.test(s)).slice(0, 2) : null,
+      morph,
+      carried: u.carried && ["shadow", "cloud"].includes(u.carried) ? u.carried : null,
+      starSeed: morph === "starlit" ? str(u.starSeed, 24) : null,
+      constellation: morph === "starlit" ? str(u.constellation, 32) : null,
+      coat: str(u.coat, 24),
+      isElder: u.isElder === true,
+    },
+  };
+}
+
+/**
+ * What to do with one registered animal, given what the server already has.
+ * new = create it; rename = it's already yours (only the name may change); refuse = someone else's, or over the cap.
+ */
+export function registerDecision(
+  existing: KinDoc | undefined,
+  uid: string,
+  ownedCount: number,
+  allowance: number,
+): "new" | "rename" | "refuse-taken" | "refuse-cap" {
+  if (existing) return existing.ownerUid === uid ? "rename" : "refuse-taken";
+  if (ownedCount >= allowance) return "refuse-cap";
+  return "new";
+}

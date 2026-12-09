@@ -49,3 +49,28 @@ test("friend codes match the app's format", () => {
   }
   assert.equal(L.normalizeFriendCode("WK7Q-4MZP-X"), null);
 });
+
+test("hatched Wanderkin uploads are cleaned and checked", () => {
+  const now = Date.UTC(2026, 11, 9);
+  const ok = L.cleanKinUpload({ id: "3f2504e0-4f89-11d3-9a0c-0305e82c3301", species: "owlcat", hatchedAt: now - 1000, morph: "starlit", starSeed: "42", name: "Pip" }, now);
+  assert.ok("kin" in ok);
+  if ("kin" in ok) {
+    assert.equal(ok.kin.id, "3F2504E0-4F89-11D3-9A0C-0305E82C3301");
+    assert.equal(ok.kin.starSeed, "42");
+    assert.equal(ok.kin.isFirstKin, false);
+  }
+  assert.deepEqual(L.cleanKinUpload({ id: "nope", species: "fox", hatchedAt: now }, now), { error: "bad-id" });
+  assert.deepEqual(L.cleanKinUpload({ id: "3f2504e0-4f89-11d3-9a0c-0305e82c3301", species: "Fox!", hatchedAt: now }, now), { error: "bad-species" });
+  assert.deepEqual(L.cleanKinUpload({ id: "3f2504e0-4f89-11d3-9a0c-0305e82c3301", species: "fox", hatchedAt: now + 3_600_000 }, now), { error: "bad-date" });
+  const notStarlit = L.cleanKinUpload({ id: "3f2504e0-4f89-11d3-9a0c-0305e82c3301", species: "fox", hatchedAt: now, morph: "shadow", starSeed: "9" }, now);
+  assert.ok("kin" in notStarlit && notStarlit.kin.starSeed === null);
+});
+
+test("one animal can only ever belong to one Wanderer", () => {
+  assert.equal(L.registerDecision(undefined, "a", 0, 40), "new");
+  assert.equal(L.registerDecision({ ownerUid: "a" }, "a", 5, 40), "rename");
+  assert.equal(L.registerDecision({ ownerUid: "b" }, "a", 5, 40), "refuse-taken");
+  assert.equal(L.registerDecision(undefined, "a", 40, 40), "refuse-cap");
+  assert.equal(L.kinAllowance(0), 40);
+  assert.equal(L.kinAllowance(25_500), 65);
+});

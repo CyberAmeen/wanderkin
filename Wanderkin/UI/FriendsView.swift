@@ -14,6 +14,8 @@ struct FriendsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
+                    AccountCard()
+
                     VStack(spacing: 10) {
                         Text("Your friend code").heading(.title3)
                         Text(store.myFriendCode).font(.nunito(.largeTitle, .extraBold)).tracking(3).textSelection(.enabled)

@@ -51,6 +51,10 @@ targets:
         product: FirebaseCore
       - package: Firebase
         product: FirebaseRemoteConfig
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFunctions
     info:
       path: Wanderkin/Info.plist
       properties:
@@ -76,6 +80,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cyberameen.wanderkin
         CODE_SIGN_STYLE: Automatic
+        # Sign in with Apple. The TestFlight workflow stamps these onto the unsigned archive before export signs it.
+        CODE_SIGN_ENTITLEMENTS: Wanderkin/Wanderkin.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1

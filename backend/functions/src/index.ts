@@ -147,6 +147,11 @@ export const tradeConfirm = onCall(async (req) => {
     }
     const now = Date.now();
     for (const m of moves) tx.set(m.ref, L.transfer(m.doc, m.to, names[m.to], now));
+    // Keep each Wanderer's animal count right for the registration cap.
+    for (const p of t.players) {
+      const delta = moves.filter((m) => m.to === p).length - moves.filter((m) => m.doc.ownerUid === p).length;
+      if (delta !== 0) tx.set(db.doc(`users/${p}`), { kinCount: FieldValue.increment(delta) }, { merge: true });
+    }
     tx.set(ref, { ...t, status: "done", doneAt: now }, { merge: true });
     return { done: true };
   });
@@ -159,4 +164,53 @@ export const tradeCancel = onCall(async (req) => {
     return { status: t.status === "open" ? "cancelled" : t.status };
   });
   return { ok: true };
+});
+
+/**
+ * Register hatched Wanderkin with the server (up to 50 per call). Each animal's id becomes its document id, so it
+ * can't be duplicated or claimed by anyone else. Re-sending an animal you own only updates its name.
+ * Returns which ids are now yours and which were refused (with a reason).
+ */
+export const registerKin = onCall(async (req) => {
+  const uid = uidOf(req);
+  const uploads = (Array.isArray(req.data?.kin) ? req.data.kin : []).slice(0, 50) as L.KinUpload[];
+  const now = Date.now();
+  const userRef = db.doc(`users/${uid}`);
+  return db.runTransaction(async (tx) => {
+    const user = (await tx.get(userRef)).data() ?? {};
+    const cleaned = uploads.map((u) => L.cleanKinUpload(u, now));
+    const refs = cleaned.map((c) => ("kin" in c ? db.doc(`kin/${c.kin.id}`) : null));
+    const existing = await Promise.all(refs.map((r) => (r ? tx.get(r) : Promise.resolve(null))));
+    let owned: number = user.kinCount ?? 0;
+    let firstKinId: string | undefined = user.firstKinId;
+    const allowance = L.kinAllowance(user.totalSteps ?? 0);
+    const wanderer: string = user.name ?? "A Wanderer";
+    const accepted: string[] = [];
+    const refused: { id: string; reason: string }[] = [];
+    cleaned.forEach((c, i) => {
+      if ("error" in c) { refused.push({ id: String(uploads[i]?.id ?? ""), reason: c.error }); return; }
+      const k = c.kin;
+      const before = existing[i]?.exists ? (existing[i]!.data() as L.KinDoc) : undefined;
+      const decision = L.registerDecision(before, uid, owned, allowance);
+      if (decision === "refuse-taken" || decision === "refuse-cap") { refused.push({ id: k.id, reason: decision }); return; }
+      if (decision === "rename") {
+        tx.set(refs[i]!, { name: k.name ?? null }, { merge: true });
+      } else {
+        const first = k.isFirstKin === true && !firstKinId;
+        if (first) firstKinId = k.id;
+        tx.set(refs[i]!, {
+          ...k,
+          isFirstKin: first,
+          ownerUid: uid,
+          registeredAt: now,
+          history: [{ kind: "hatched", date: k.hatchedAt, wanderer }],
+          tradeCount: 0,
+        });
+        owned += 1;
+      }
+      accepted.push(k.id);
+    });
+    tx.set(userRef, { kinCount: owned, ...(firstKinId ? { firstKinId } : {}), lastSeen: now }, { merge: true });
+    return { accepted, refused };
+  });
 });
