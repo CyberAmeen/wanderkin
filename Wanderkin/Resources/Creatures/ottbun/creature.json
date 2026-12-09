@@ -1,0 +1,41 @@
+{
+ "name": "ottbun",
+ "displayName": "Ottbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 156,
+ "pivots": {
+  "body": [
+   290,
+   768
+  ],
+  "ears": [
+   560,
+   470
+  ],
+  "far_back_leg": [
+   235,
+   680
+  ],
+  "far_front_leg": [
+   692,
+   700
+  ],
+  "head": [
+   590,
+   590
+  ],
+  "near_back_leg": [
+   290,
+   768
+  ],
+  "near_front_leg": [
+   605,
+   718
+  ],
+  "tail": [
+   345,
+   560
+  ]
+ }
+}

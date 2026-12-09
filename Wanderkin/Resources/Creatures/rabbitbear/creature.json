@@ -1,0 +1,41 @@
+{
+ "name": "rabbitbear",
+ "displayName": "Rabbitbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 132,
+ "pivots": {
+  "body": [
+   433,
+   770
+  ],
+  "ears": [
+   640,
+   460
+  ],
+  "far_back_leg": [
+   350,
+   770
+  ],
+  "far_front_leg": [
+   503,
+   770
+  ],
+  "head": [
+   610,
+   610
+  ],
+  "near_back_leg": [
+   190,
+   770
+  ],
+  "near_front_leg": [
+   690,
+   770
+  ],
+  "tail": [
+   270,
+   520
+  ]
+ }
+}

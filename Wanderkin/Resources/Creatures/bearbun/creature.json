@@ -1,0 +1,41 @@
+{
+ "name": "bearbun",
+ "displayName": "Bearbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 162,
+ "pivots": {
+  "body": [
+   460,
+   695
+  ],
+  "ears": [
+   680,
+   378
+  ],
+  "far_back_leg": [
+   230,
+   630
+  ],
+  "far_front_leg": [
+   770,
+   660
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_back_leg": [
+   300,
+   700
+  ],
+  "near_front_leg": [
+   620,
+   690
+  ],
+  "tail": [
+   250,
+   470
+  ]
+ }
+}
