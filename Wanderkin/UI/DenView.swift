@@ -59,37 +59,70 @@ struct ShopView: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var message: String?
+    @State private var justBought: String?
+
+    private static let tints: [Color] = [Color(hex: 0xFFC93C), Color(hex: 0x5BD16E), Color(hex: 0xFF7EB6), Color(hex: 0x8F7CFF), Color(hex: 0x3DA5FF)]
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Text("Every step you walk lands in your wallet. Steps can't be bought, only walked.")
-                        .font(.nunito(.footnote)).foregroundStyle(theme.muted)
-                    if let message { Text(message).foregroundStyle(.red) }
-                }
-                ForEach(GameStore.decorCatalog.items) { item in
-                    HStack {
-                        DecorIcon(item: item.id).frame(width: 48, height: 48)
-                        Text(item.name)
-                        Spacer()
-                        Button("\(item.price.formatted())") {
-                            message = store.buyDecor(item.id)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ScreenTitle(title: "Den shop", subtitle: "Steps can't be bought, only walked.") {
+                        StickerChip(text: (store.state.wallet ?? 0).formatted(), systemImage: "shoeprints.fill")
+                    }
+                    if let message {
+                        Text(message).font(.nunito(.footnote, .bold)).foregroundStyle(.red)
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
+                        ForEach(Array(GameStore.decorCatalog.items.enumerated()), id: \.element.id) { i, item in
+                            itemCard(item, tint: Self.tints[i % Self.tints.count])
                         }
-                        .buttonStyle(InkButtonStyle(compact: true))
-                        .disabled((store.state.wallet ?? 0) < item.price)
                     }
                 }
+                .padding()
             }
             .themedPage()
-            .navigationTitle("Den shop")
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("\((store.state.wallet ?? 0).formatted()) steps to spend").font(.nunito(.headline, .bold))
-                }
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
+    }
+
+    private func itemCard(_ item: DecorCatalog.Item, tint: Color) -> some View {
+        let affordable = (store.state.wallet ?? 0) >= item.price
+        let bought = justBought == item.id
+        return VStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18).fill(tint.opacity(theme.isAtlas ? 0.22 : 0.3))
+                Circle().fill(.white.opacity(0.35)).frame(width: 90).blur(radius: 10)
+                DecorIcon(item: item.id).padding(14)
+                    .scaleEffect(bought ? 1.15 : 1)
+                if bought {
+                    StickerChip(text: "Yours!", systemImage: "checkmark", fill: Rarity.uncommon.color, foreground: .white)
+                        .frame(maxHeight: .infinity, alignment: .top).padding(.top, 8)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(height: 120)
+            Text(item.name).font(.nunito(.subheadline, .black)).lineLimit(1).minimumScaleFactor(0.8)
+            Button {
+                message = store.buyDecor(item.id)
+                if message == nil {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { justBought = item.id }
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.4))
+                        withAnimation { if justBought == item.id { justBought = nil } }
+                    }
+                }
+            } label: {
+                Label(item.price.formatted(), systemImage: "shoeprints.fill").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(InkButtonStyle(compact: true))
+            .disabled(!affordable)
+            .opacity(affordable ? 1 : 0.6)
+        }
+        .padding(10)
+        .paperCard(radius: 22)
     }
 }
 
