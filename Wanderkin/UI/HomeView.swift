@@ -110,6 +110,10 @@ struct HomeView: View {
             if engineHasOpenTrail { WelcomeTrailCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
             ForEach(store.activeEvents) { event in eventCard(event) }
+            if store.isOn("firsts"), !store.newFirsts.isEmpty {
+                NewFirstBanner(keys: store.newFirsts) { withAnimation { store.newFirsts = [] } }
+            }
+            if let m = store.currentMigration { MigrationCard(migration: m, status: store.migrationStatus) }
             if store.skyEventsOn {
                 let now = Date()
                 if !store.skyNow.isEmpty { SkyEventBanner(kinds: store.skyNow, now: now) }
@@ -267,6 +271,12 @@ struct HomeView: View {
             }
             Button(store.isOn("kinWeb") ? "Turn Kin Web off" : "Turn Kin Web on (preview)") {
                 store.devSetFlag("kinWeb", !store.isOn("kinWeb"))
+            }
+            Button(store.isOn("firsts") ? "Turn world firsts off" : "Turn world firsts + migration on (preview)") {
+                let on = !store.isOn("firsts")
+                store.devSetFlag("firsts", on)
+                store.devSetFlag("migration", on)
+                Task { await store.refreshCommunity(force: true) }
             }
             HStack {
                 Picker("Animal", selection: $giveSpecies) {

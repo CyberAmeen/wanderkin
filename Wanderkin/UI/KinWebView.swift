@@ -58,8 +58,14 @@ struct KinWebView: View {
             }
             .foregroundStyle(Theme.Palette.starlight)
         }
-        .sheet(item: $picked) { star in StarDetail(star: star, progress: progress).presentationDetents([.medium]) }
-        .task { shareImage = renderShare(progress) }
+        .sheet(item: $picked) { star in
+            StarDetail(star: star, progress: progress, firsts: store.isOn("firsts") ? store.worldFirsts : [:])
+                .presentationDetents([.medium])
+        }
+        .task {
+            shareImage = renderShare(progress)
+            await store.refreshCommunity()
+        }
     }
 
     private func hit(_ p: CGPoint, size: CGSize, zoom: CGFloat, offset: CGSize) -> KinWeb.Star? {
@@ -172,6 +178,15 @@ private struct StarDetail: View {
     @Environment(\.theme) private var theme
     let star: KinWeb.Star
     let progress: KinWeb.Progress
+    var firsts: [String: WorldFirst] = [:]
+
+    private var discoverers: [String] {
+        let versions: [Morph?] = [nil, .shadow, .cloud, .starlit]
+        return versions.compactMap { m in
+            guard let f = firsts[WorldFirst.key(species: star.id, morph: m)] else { return nil }
+            return m.map { "First \($0.title) found by \(f.name)" } ?? "First found by \(f.name)"
+        }
+    }
 
     var body: some View {
         let found = progress.discovered.contains(star.id)
@@ -196,6 +211,11 @@ private struct StarDetail: View {
             }
             if let morphs = progress.morphs[star.id], !morphs.isEmpty {
                 Text("Found: " + morphs.map(\.title).sorted().joined(separator: ", ")).font(.nunito(.subheadline, .bold))
+            }
+            // First Discoverers, normal version first.
+            ForEach(discoverers, id: \.self) { line in
+                Label(line, systemImage: "globe.americas.fill")
+                    .font(.nunito(.caption, .bold)).foregroundStyle(Theme.Palette.gold)
             }
         }
         .padding()
