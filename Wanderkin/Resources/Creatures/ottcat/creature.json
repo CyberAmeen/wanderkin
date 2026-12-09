@@ -1,0 +1,41 @@
+{
+ "name": "ottcat",
+ "displayName": "Ottcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 105,
+ "pivots": {
+  "body": [
+   490,
+   695
+  ],
+  "ears": [
+   680,
+   360
+  ],
+  "far_back_leg": [
+   410,
+   700
+  ],
+  "far_front_leg": [
+   730,
+   680
+  ],
+  "head": [
+   660,
+   500
+  ],
+  "near_back_leg": [
+   220,
+   700
+  ],
+  "near_front_leg": [
+   600,
+   700
+  ],
+  "tail": [
+   280,
+   580
+  ]
+ }
+}

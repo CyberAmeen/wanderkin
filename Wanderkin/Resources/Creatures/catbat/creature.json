@@ -1,0 +1,41 @@
+{
+ "name": "catbat",
+ "displayName": "Catbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 76,
+ "pivots": {
+  "body": [
+   435,
+   875
+  ],
+  "crest": [
+   600,
+   350
+  ],
+  "far_leg": [
+   380,
+   875
+  ],
+  "far_wing": [
+   600,
+   600
+  ],
+  "head": [
+   620,
+   510
+  ],
+  "near_leg": [
+   490,
+   875
+  ],
+  "near_wing": [
+   560,
+   570
+  ],
+  "tail": [
+   300,
+   700
+  ]
+ }
+}

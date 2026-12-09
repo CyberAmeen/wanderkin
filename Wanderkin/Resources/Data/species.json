@@ -392,6 +392,17 @@
   "fox>owl": "foxowl",
   "fox>bat": "foxbat",
   "crow>rabbit": "crowbun",
-  "rabbit>squirrel": "rabbitsquirrel"
+  "rabbit>squirrel": "rabbitsquirrel",
+  "cat>owl": "catowl",
+  "cat>bat": "catbat",
+  "cat>otter": "catotter",
+  "cat>hedgehog": "cathog",
+  "cat>deer": "catdeer",
+  "cat>bear": "catbear",
+  "bat>cat": "batcat",
+  "otter>cat": "ottcat",
+  "hedgehog>cat": "hedgecat",
+  "deer>cat": "deercat",
+  "bear>cat": "bearcat"
  }
 }

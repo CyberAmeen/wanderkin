@@ -1,0 +1,41 @@
+{
+ "name": "cathog",
+ "displayName": "Cathog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 62,
+ "pivots": {
+  "body": [
+   502,
+   745
+  ],
+  "ears": [
+   670,
+   450
+  ],
+  "far_back_leg": [
+   445,
+   745
+  ],
+  "far_front_leg": [
+   715,
+   745
+  ],
+  "head": [
+   660,
+   640
+  ],
+  "near_back_leg": [
+   305,
+   745
+  ],
+  "near_front_leg": [
+   545,
+   745
+  ],
+  "tail": [
+   240,
+   580
+  ]
+ }
+}

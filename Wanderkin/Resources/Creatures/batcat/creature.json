@@ -1,0 +1,41 @@
+{
+ "name": "batcat",
+ "displayName": "Batcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   490,
+   735
+  ],
+  "ears": [
+   740,
+   495
+  ],
+  "far_back_leg": [
+   430,
+   740
+  ],
+  "far_front_leg": [
+   730,
+   720
+  ],
+  "head": [
+   690,
+   630
+  ],
+  "near_back_leg": [
+   215,
+   740
+  ],
+  "near_front_leg": [
+   585,
+   740
+  ],
+  "tail": [
+   250,
+   630
+  ]
+ }
+}

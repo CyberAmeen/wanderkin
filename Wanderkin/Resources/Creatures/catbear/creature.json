@@ -1,0 +1,41 @@
+{
+ "name": "catbear",
+ "displayName": "Catbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 133,
+ "pivots": {
+  "body": [
+   394,
+   745
+  ],
+  "ears": [
+   700,
+   360
+  ],
+  "far_back_leg": [
+   390,
+   745
+  ],
+  "far_front_leg": [
+   700,
+   700
+  ],
+  "head": [
+   680,
+   530
+  ],
+  "near_back_leg": [
+   235,
+   745
+  ],
+  "near_front_leg": [
+   556,
+   745
+  ],
+  "tail": [
+   240,
+   500
+  ]
+ }
+}

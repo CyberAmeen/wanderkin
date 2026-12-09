@@ -1,0 +1,41 @@
+{
+ "name": "catotter",
+ "displayName": "Catotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 73,
+ "pivots": {
+  "body": [
+   509,
+   678
+  ],
+  "ears": [
+   670,
+   460
+  ],
+  "far_back_leg": [
+   420,
+   680
+  ],
+  "far_front_leg": [
+   720,
+   670
+  ],
+  "head": [
+   660,
+   600
+  ],
+  "near_back_leg": [
+   295,
+   680
+  ],
+  "near_front_leg": [
+   600,
+   680
+  ],
+  "tail": [
+   290,
+   600
+  ]
+ }
+}
