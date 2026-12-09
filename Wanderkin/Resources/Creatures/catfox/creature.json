@@ -3,39 +3,39 @@
  "displayName": "Catfox",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 125,
+ "legLength": 139,
  "pivots": {
   "body": [
-   521,
-   780
+   454,
+   760
   ],
   "ears": [
-   770,
-   279
+   750,
+   565
   ],
   "far_back_leg": [
-   429,
-   780
+   386,
+   760
   ],
   "far_front_leg": [
-   707,
-   780
+   700,
+   760
   ],
   "head": [
-   556,
-   626
+   720,
+   700
   ],
   "near_back_leg": [
-   327,
-   780
+   200,
+   760
   ],
   "near_front_leg": [
-   622,
-   780
+   532,
+   760
   ],
   "tail": [
-   306,
-   590
+   300,
+   560
   ]
  }
 }

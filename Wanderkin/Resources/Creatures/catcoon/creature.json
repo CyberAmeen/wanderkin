@@ -3,39 +3,39 @@
  "displayName": "Catcoon",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 112,
+ "legLength": 94,
  "pivots": {
   "body": [
-   503,
-   792
+   460,
+   760
   ],
   "ears": [
-   752,
-   312
+   680,
+   425
   ],
   "far_back_leg": [
-   425,
-   792
+   455,
+   760
   ],
   "far_front_leg": [
-   677,
-   792
+   705,
+   680
   ],
   "head": [
-   521,
-   609
+   660,
+   590
   ],
   "near_back_leg": [
-   325,
-   792
+   285,
+   760
   ],
   "near_front_leg": [
-   586,
-   792
+   640,
+   760
   ],
   "tail": [
-   262,
-   585
+   250,
+   560
   ]
  }
 }

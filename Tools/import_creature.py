@@ -37,7 +37,11 @@ def main():
         a = np.array(Image.open(f'{src}/{name}_{p}.png').convert('RGBA'))[:, :, 3] > 128
         if a.any():  # an empty leg image (e.g. hidden far leg) doesn't count
             lengths.append(int(np.where(a)[0].max()) - pv[p][1])
-    pv['body'] = [round(sum(pv[p][0] for p in LEGS) / len(LEGS)), round(sum(pv[p][1] for p in LEGS) / len(LEGS))]
+    # Body pivot between the leg tops. A leg posed off the ground (e.g. a raised batting paw pivoted higher at the
+    # shoulder) is left out so it doesn't pull the body pivot up.
+    top = max(pv[p][1] for p in LEGS)
+    standing = [p for p in LEGS if pv[p][1] >= top - 30]
+    pv['body'] = [round(sum(pv[p][0] for p in standing) / len(standing)), round(sum(pv[p][1] for p in standing) / len(standing))]
     for p in PARTS:
         im = Image.open(f'{src}/{name}_{p}.png')
         assert im.size == (1024, 1024), f'{p} is {im.size}, expected 1024x1024'
