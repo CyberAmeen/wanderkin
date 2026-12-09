@@ -19,6 +19,25 @@ extension GameEngine {
         return Dictionary(grouping: ready, by: \.species).filter { $0.value.count >= 4 }
     }
 
+    /// Species on the way to an Elder: fewer than four Grown, but at least two of that kind
+    /// (Grown + still growing). Closest first. "Busy" ones still count; they'll be back.
+    public struct ElderProgress: Equatable {
+        public var species: String
+        public var grown: Int
+        public var growing: Int
+    }
+
+    public func elderProgress(_ state: GameState) -> [ElderProgress] {
+        let ready = Set(elderCandidates(state).keys)
+        let groups = Dictionary(grouping: state.kin.filter { $0.isElder != true }, by: \.species)
+        return groups.compactMap { species, kin -> ElderProgress? in
+            guard !ready.contains(species), kin.count >= 2 else { return nil }
+            let grown = kin.filter { $0.stage(balance) == .grown }.count
+            return ElderProgress(species: species, grown: min(grown, 4), growing: kin.count - grown)
+        }
+        .sorted { ($0.grown, $0.grown + $0.growing, $1.species) > ($1.grown, $1.grown + $1.growing, $0.species) }
+    }
+
     @discardableResult
     public func mergeIntoElder(keeper: UUID, others: [UUID], state: inout GameState) -> Result<Wanderkin, ElderError> {
         let ids = [keeper] + others
