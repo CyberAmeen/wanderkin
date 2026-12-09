@@ -1,30 +1,41 @@
-# Tests the logic and checks the app compiles (no signing). macOS minutes cost money on a private repo,
-# so this runs once per change: on pushes to main and on pull requests (not on every branch push), and a
-# newer push cancels an older run of the same branch.
+# Keeps costs down (Amin, Dec 9 2026): the game-logic tests run on cheap Linux machines on every change.
+# The Mac (paid minutes) only builds the iOS app when started by hand here, or when a TestFlight upload runs
+# (the TestFlight archive compiles the whole app anyway).
 name: Build
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      ios:
+        description: "Also build the iOS app on a Mac (uses paid macOS minutes)"
+        type: boolean
+        default: false
 concurrency:
   group: build-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 jobs:
   build:
+    # Named "build" so existing checks keep their name.
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test game logic (Linux)
+        run: swift test
+  ios:
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode 27 (iOS 27.1+ SDK fills the iPhone Duo inner display)
         run: |
-          ls -d /Applications/Xcode*.app
           XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
-          echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') SDK $(xcrun --sdk iphoneos --show-sdk-version)"
-      - name: Test animation logic
-        run: swift test
       - name: Generate Xcode project
         run: brew install xcodegen && xcodegen
       - name: Build app for the simulator
