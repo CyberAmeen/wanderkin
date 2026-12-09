@@ -77,6 +77,7 @@ final class GameStore {
         saveURL = dir.appendingPathComponent(DemoMode.isOn ? "game-demo.json" : "game.json")
         if DemoMode.isOn {
             // Screenshot mode: a fixed demo game, never the player's real save.
+            state = GameState(createdAt: Date())   // every stored property set before using the engine
             state = DemoMode.makeState(engine: engine)
             for flag in DemoMode.flags { devSetFlag(flag, true) }
             stepsToday = 7_842
