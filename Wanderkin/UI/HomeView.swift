@@ -190,9 +190,18 @@ struct HomeView: View {
             ForEach(store.state.eggs) { egg in
                 HStack(spacing: 14) {
                     EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75).frame(width: 64)
+                        // Nearly there: a warm glow behind the egg.
+                        .background {
+                            if egg.progress >= 0.75 {
+                                Circle().fill(RadialGradient(colors: [Theme.Palette.gold.opacity(0.55), .clear], center: .center,
+                                                             startRadius: 0, endRadius: 40))
+                                    .frame(width: 84, height: 84)
+                                    .modifier(NeonPulse(color: Theme.Palette.gold, active: true))
+                            }
+                        }
                     VStack(alignment: .leading, spacing: 6) {
                         Text(eggTitle(egg)).font(.nunito(.headline, .black))
-                        ThemedBar(value: egg.progress)
+                        ThemedBar(value: egg.progress, height: 14)
                         Text("\(egg.steps.formatted()) / \(egg.stepsRequired.formatted()) steps")
                             .font(.nunito(.caption)).foregroundStyle(theme.muted)
                         if let lean = pairingLean(egg) {
@@ -204,6 +213,8 @@ struct HomeView: View {
         }
         .padding().paperCard()
     }
+
+    private func rarityOf(_ kin: Wanderkin) -> Rarity { CreatureLibrary.catalog.info(kin.species)?.rarity ?? .common }
 
     private var collectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -231,8 +242,9 @@ struct HomeView: View {
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity)
-                        .background(kin.id == store.state.buddyID ? theme.highlight : theme.tile,
-                                    in: RoundedRectangle(cornerRadius: 14))
+                        .background(rarityOf(kin).color.opacity(kin.id == store.state.buddyID ? 0.28 : 0.14), in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(rarityOf(kin).color.opacity(0.7), lineWidth: 2.5))
+                        .modifier(NeonPulse(color: rarityOf(kin).color, active: kin.morph != nil || rarityOf(kin) == .mythic))
                     }
                     .buttonStyle(.plain)
                 }

@@ -9,6 +9,7 @@ struct TradeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var picked: [UUID] = []
     @State private var error: String?
+    @State private var celebrateAt = Date()
 
     var body: some View {
         NavigationStack {
@@ -66,8 +67,10 @@ struct TradeView: View {
                             Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.caption2, .bold)).lineLimit(1)
                         }
                         .padding(6).frame(maxWidth: .infinity)
-                        .background(on ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(on ? theme.accent : .clear, lineWidth: 2))
+                        .background(rarityColor(k).opacity(on ? 0.3 : 0.12), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(on ? rarityColor(k) : rarityColor(k).opacity(0.35), lineWidth: on ? 3.5 : 2))
+                        .scaleEffect(on ? 1.04 : 1)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: on)
                     }
                     .buttonStyle(.plain)
                 }
@@ -109,16 +112,25 @@ struct TradeView: View {
             HStack {
                 Text(title).heading(.title3)
                 Spacer()
-                if confirmed { Label("Confirmed", systemImage: "checkmark.seal.fill").font(.nunito(.caption, .bold)).foregroundStyle(.tint) }
+                if confirmed {
+                    StickerChip(text: "Confirmed", systemImage: "checkmark.seal.fill", fill: Rarity.uncommon.color, foreground: .white)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             if kin.isEmpty { Text("Nothing yet").font(.nunito(.subheadline)).foregroundStyle(theme.muted) }
             ForEach(kin) { k in
                 HStack(spacing: 12) {
                     CreatureThumbnail(species: k.species, morph: k.morph, coat: k.coat).frame(width: 70, height: 60)
+                        .padding(4)
+                        .background(rarityColor(k).opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(rarityColor(k), lineWidth: 2))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.headline, .bold))
-                        Text("\((CreatureLibrary.catalog.info(k.species)?.rarity ?? .common).title) · \(CreatureLibrary.title(for: k)) · \(k.stage(store.engine.balance).title)")
-                            .font(.nunito(.caption)).foregroundStyle(theme.muted)
+                        HStack(spacing: 6) {
+                            Text(k.name ?? CreatureLibrary.displayName(for: k.species)).font(.nunito(.headline, .black))
+                            RarityChip(rarity: CreatureLibrary.catalog.info(k.species)?.rarity ?? .common)
+                        }
+                        Text("\(CreatureLibrary.title(for: k)) · \(k.stage(store.engine.balance).title)")
+                            .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
                         MorphTags(kin: k)
                         Text("\(k.stepsTogether.formatted()) steps walked · traded \(k.tradeCount ?? 0)×")
                             .font(.nunito(.caption2)).foregroundStyle(theme.muted)
@@ -129,16 +141,21 @@ struct TradeView: View {
         .padding().paperCard()
     }
 
+    private func rarityColor(_ k: Wanderkin) -> Color { (CreatureLibrary.catalog.info(k.species)?.rarity ?? .common).color }
+
     private var done: some View {
         VStack(spacing: 14) {
-            Text("Trade complete!").heading(.title)
+            Text("Trade complete!").heading(.largeTitle)
             ForEach(store.lastTradeArrivals) { k in
                 CreatureView(kin: k, animation: .happy).frame(height: 200)
                 Text("\(CreatureLibrary.title(for: k)) joined you").font(.nunito(.headline, .bold))
             }
             Button("Done") { store.closeTrade(); dismiss() }.buttonStyle(InkButtonStyle())
         }
-        .onAppear { Feedback.play(.tradeComplete) }
         .frame(maxWidth: .infinity)
+        .background { SunRays(color: Theme.Palette.gold).frame(width: 700, height: 700).opacity(0.5).allowsHitTesting(false) }
+        .overlay { ConfettiBurst(start: celebrateAt, colors: [Theme.Palette.gold, Rarity.rare.color, Color(hex: 0xFF7EB6), Rarity.uncommon.color],
+                                 count: 50, originY: 0.25).allowsHitTesting(false).frame(height: 700) }
+        .onAppear { celebrateAt = Date(); Feedback.play(.tradeComplete) }
     }
 }
