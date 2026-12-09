@@ -3,39 +3,39 @@
  "displayName": "Crowcoon",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 93,
+ "legLength": 88,
  "pivots": {
   "body": [
-   516,
-   776
+   546,
+   745
   ],
   "ears": [
-   650,
-   350
+   700,
+   430
   ],
   "far_back_leg": [
-   455,
-   776
+   470,
+   745
   ],
   "far_front_leg": [
-   671,
-   776
+   785,
+   745
   ],
   "head": [
-   620,
-   600
+   660,
+   680
   ],
   "near_back_leg": [
-   358,
-   776
+   325,
+   745
   ],
   "near_front_leg": [
-   578,
-   776
+   605,
+   745
   ],
   "tail": [
-   315,
-   680
+   275,
+   620
   ]
  }
 }
