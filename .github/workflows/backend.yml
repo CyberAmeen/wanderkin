@@ -42,4 +42,4 @@ jobs:
         working-directory: backend/functions
       - name: Deploy functions + Firestore rules
         working-directory: backend
-        run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules --project wanderkin-7496c --non-interactive --force
+        run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules,hosting --project wanderkin-7496c --non-interactive --force

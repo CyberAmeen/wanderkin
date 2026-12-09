@@ -36,7 +36,7 @@ Not collected: location, contacts, photos, health records (we read the step coun
 | Unrestricted web access | No | |
 | User-generated content | No | No free text anywhere; names are preset words |
 | Social media | No (see note) | Friends list + trades with friends only, no feed, no public profiles |
-| Messaging and chat | No (see note) | Only preset messages inside a trade window, between friends |
+| Messaging and chat | No (decided Dec 9, approved overnight: presets only) | Only preset messages inside a trade window, between friends |
 | Shared location | No | |
 | Advertising | No | |
 | Mature themes, sexuality, violence | None | Cozy creatures; dragon/thunderbird are not violent |
@@ -54,7 +54,7 @@ Kids' safety story for the review notes: no free text, friends added only by cod
 no real-money sales, every animal's history travels with it.
 
 ## Before submission (not done, needs Amin)
-- Public privacy policy URL (draft: `privacy-policy.md`) and support URL.
+- Privacy policy and support pages are live on Firebase Hosting (see listing.md). Still needs a support email.
 - App Review notes: a demo account isn't needed (sign-in is optional); explain Motion & Fitness use.
-- Account deletion: Apple requires in-app account deletion when an app offers account creation. Sign in with Apple
-  counts. NOT BUILT YET: needs a `deleteAccount` callable + a button on the account card. (Build thread to-do.)
+- Account deletion: BUILT (deleteAccount callable + Delete account on the account card). For Apple token revocation,
+  Firebase's Apple provider needs its OAuth code-flow settings (Services ID, Team ID, Key ID, private key): Amin.

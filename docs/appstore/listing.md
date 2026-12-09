@@ -50,7 +50,10 @@ Primary: Games > Simulation. Secondary: Health & Fitness.
 (Alternative: Games > Casual. Health & Fitness as primary would put us next to step trackers, not games.)
 
 ## Support URL / Marketing URL / Privacy Policy URL
-NEEDED before submission. The privacy policy must be a public web page. A draft is in `privacy-policy.md`.
+Privacy policy: https://wanderkin-7496c.firebaseapp.com/privacy
+Support: https://wanderkin-7496c.firebaseapp.com/support (needs a support email before submission)
+Marketing: https://wanderkin-7496c.firebaseapp.com
+Hosted on Firebase Hosting from backend/site (deployed with the Backend workflow).
 
 ## Open items for Amin
 - "Wanderkin" alone is taken on the App Store; the name above is what's registered (ASC app id 6844627778).
