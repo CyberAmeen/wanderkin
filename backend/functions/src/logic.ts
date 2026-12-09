@@ -66,8 +66,29 @@ export interface KinDoc {
   isFirstKin?: boolean;
   isBuddy?: boolean;
   busy?: boolean; // on a trip or looking after a pairing egg
-  history?: { kind: "hatched" | "traded"; date: number; wanderer: string }[];
+  history?: { kind: "hatched" | "traded" | "elder"; date: number; wanderer: string }[];
   tradeCount?: number;
+  species?: string;
+  isElder?: boolean;
+  /** Set on the three that joined an Elder: they leave every collection for good. */
+  mergedInto?: string;
+}
+
+/**
+ * Four Grown of one species become one Elder (the app checks "Grown"; the server can't see growth yet).
+ * The keeper stays; the other three join it. Returns why not, or null if the merge is fine.
+ */
+export function elderMergeProblem(keeperId: string, keeper: KinDoc | undefined,
+                                  others: { id: string; doc: KinDoc | undefined }[], uid: string): string | null {
+  const ids = [keeperId, ...others.map((o) => o.id)];
+  if (others.length !== 3 || new Set(ids).size !== 4) return "need-four";
+  const all = [keeper, ...others.map((o) => o.doc)];
+  if (all.some((k) => !k || k.ownerUid !== uid || k.mergedInto)) return "not-owned";
+  if (new Set(all.map((k) => k!.species)).size !== 1) return "mixed-species";
+  if (all.some((k) => k!.isElder)) return "already-elder";
+  if (others.some((o) => o.doc!.isFirstKin)) return "first-kin-must-be-keeper";
+  if (all.some((k) => k!.busy)) return "busy";
+  return null;
 }
 
 /** Why an animal can't be traded right now, or null if it can. */

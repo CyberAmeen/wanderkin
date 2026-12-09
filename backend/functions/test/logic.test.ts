@@ -110,3 +110,18 @@ test("implausible animals are refused", () => {
   assert.equal(L.implausibleKin({ id: "x", species: "phoenix", hatchedAt: 0, fromEgg: "pairing" }, L.MYTHICS), null);
   assert.equal(L.implausibleKin({ id: "x", species: "fox", hatchedAt: 0, morph: "starlit" }, L.MYTHICS), "starlit-without-stars");
 });
+
+test("elder merge: four of one species you own, First Kin can only be the keeper", () => {
+  const k = (over: Partial<L.KinDoc> = {}): L.KinDoc => ({ ownerUid: "u", species: "fox", ...over });
+  const others = (docs: (L.KinDoc | undefined)[]) => docs.map((doc, i) => ({ id: `o${i}`, doc }));
+  assert.equal(L.elderMergeProblem("k", k({ isFirstKin: true }), others([k(), k(), k()]), "u"), null);
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), k()]), "u"), "need-four");
+  assert.equal(L.elderMergeProblem("k", k(), [{ id: "k", doc: k() }, ...others([k(), k()])], "u"), "need-four");
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), k({ ownerUid: "x" }), k()]), "u"), "not-owned");
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), undefined, k()]), "u"), "not-owned");
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), k({ mergedInto: "z" }), k()]), "u"), "not-owned");
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), k({ species: "cat" }), k()]), "u"), "mixed-species");
+  assert.equal(L.elderMergeProblem("k", k({ isElder: true }), others([k(), k(), k()]), "u"), "already-elder");
+  assert.equal(L.elderMergeProblem("k", k(), others([k({ isFirstKin: true }), k(), k()]), "u"), "first-kin-must-be-keeper");
+  assert.equal(L.elderMergeProblem("k", k(), others([k(), k({ busy: true }), k()]), "u"), "busy");
+});

@@ -19,6 +19,8 @@ public struct ServerSync: Codable, Equatable {
     public var name: String?
     /// Online trades already carried out on this phone.
     public var appliedTrades: [String]?
+    /// Elder merges made on this phone that the server hasn't heard about yet (keeper id first).
+    public var pendingMerges: [[String]]?
 
     public init(uid: String) { self.uid = uid }
 
@@ -30,6 +32,21 @@ public struct ServerSync: Codable, Equatable {
             guard let known = registered[key] else { return true }
             return known != (k.name ?? "")
         }
+    }
+
+    /// Remember an Elder merge for the server. Only needed when all four are registered there;
+    /// otherwise the keeper simply registers later as an Elder and the other three never existed online.
+    public mutating func queueElderMerge(keeper: UUID, others: [UUID]) {
+        let ids = ([keeper] + others).map(\.uuidString)
+        guard ids.allSatisfy({ registered[$0] != nil }) else { return }
+        pendingMerges = (pendingMerges ?? []) + [ids]
+    }
+
+    /// The server took (or refused for good) a merge: forget it, and the three that joined the Elder.
+    public mutating func finishMerge(_ ids: [String]) {
+        pendingMerges?.removeAll { $0 == ids }
+        if pendingMerges?.isEmpty == true { pendingMerges = nil }
+        for id in ids.dropFirst() { registered[id] = nil }
     }
 
     /// Steps walked since the last sync (never negative).
