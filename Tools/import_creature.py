@@ -41,6 +41,7 @@ def main():
     # shoulder) is left out so it doesn't pull the body pivot up.
     top = max(pv[p][1] for p in LEGS)
     standing = [p for p in LEGS if pv[p][1] >= top - 30]
+    if len(standing) < len(LEGS) - 1: standing = LEGS  # mid-leap poses: no single raised leg, use all legs
     pv['body'] = [round(sum(pv[p][0] for p in standing) / len(standing)), round(sum(pv[p][1] for p in standing) / len(standing))]
     for p in PARTS:
         im = Image.open(f'{src}/{name}_{p}.png')
