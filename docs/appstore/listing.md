@@ -50,9 +50,9 @@ Primary: Games > Simulation. Secondary: Health & Fitness.
 (Alternative: Games > Casual. Health & Fitness as primary would put us next to step trackers, not games.)
 
 ## Support URL / Marketing URL / Privacy Policy URL
-Privacy policy: https://wanderkin-7496c.web.app/privacy
-Support: https://wanderkin-7496c.web.app/support (needs a support email before submission)
-Marketing: https://wanderkin-7496c.web.app
+Privacy policy: https://wanderkin-7496c.firebaseapp.com/privacy
+Support: https://wanderkin-7496c.firebaseapp.com/support (needs a support email before submission)
+Marketing: https://wanderkin-7496c.firebaseapp.com
 Hosted on Firebase Hosting from backend/site (deployed with the Backend workflow).
 
 ## Open items for Amin
