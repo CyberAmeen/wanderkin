@@ -3,6 +3,12 @@ import SwiftUI
 
 /// Sign in with Apple. Signing in backs your Wanderkin up on the server, which owns each one from then on
 /// (no copies, no double claims) and is what trades and friends will run through.
+/// The hosted pages (Firebase Hosting, backend/site). App Review wants the privacy policy reachable in the app.
+enum SiteLinks {
+    static let privacy = URL(string: "https://wanderkin-7496c.firebaseapp.com/privacy")!
+    static let support = URL(string: "https://wanderkin-7496c.firebaseapp.com/support")!
+}
+
 struct AccountCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var colorScheme
@@ -63,6 +69,12 @@ struct AccountCard: View {
                 if working { ProgressView() }
                 if let problem { Text(problem).font(.nunito(.footnote)).foregroundStyle(.red) }
             }
+            HStack(spacing: 16) {
+                Link("Privacy policy", destination: SiteLinks.privacy)
+                Link("Help & support", destination: SiteLinks.support)
+            }
+            .font(.nunito(.footnote, .bold))
+            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding().paperCard()
