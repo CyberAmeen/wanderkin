@@ -1,0 +1,41 @@
+{
+ "name": "crowhog",
+ "displayName": "Crowhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 77,
+ "pivots": {
+  "body": [
+   483,
+   760
+  ],
+  "ears": [
+   635,
+   565
+  ],
+  "far_back_leg": [
+   403,
+   760
+  ],
+  "far_front_leg": [
+   738,
+   760
+  ],
+  "head": [
+   640,
+   700
+  ],
+  "near_back_leg": [
+   262,
+   760
+  ],
+  "near_front_leg": [
+   530,
+   760
+  ],
+  "tail": [
+   250,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "ottcrow",
+ "displayName": "Ottcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 122,
+ "pivots": {
+  "body": [
+   545,
+   805
+  ],
+  "crest": [
+   660,
+   280
+  ],
+  "far_leg": [
+   480,
+   805
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   640,
+   430
+  ],
+  "near_leg": [
+   610,
+   805
+  ],
+  "near_wing": [
+   540,
+   480
+  ],
+  "tail": [
+   380,
+   740
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "bearcrow",
+ "displayName": "Bearcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 118,
+ "pivots": {
+  "body": [
+   515,
+   795
+  ],
+  "crest": [
+   650,
+   310
+  ],
+  "far_leg": [
+   430,
+   795
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   620,
+   460
+  ],
+  "near_leg": [
+   600,
+   795
+  ],
+  "near_wing": [
+   600,
+   500
+  ],
+  "tail": [
+   400,
+   760
+  ]
+ }
+}

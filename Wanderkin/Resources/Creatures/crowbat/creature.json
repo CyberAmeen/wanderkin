@@ -1,0 +1,41 @@
+{
+ "name": "crowbat",
+ "displayName": "Crowbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 84,
+ "pivots": {
+  "body": [
+   380,
+   835
+  ],
+  "crest": [
+   560,
+   330
+  ],
+  "far_leg": [
+   280,
+   835
+  ],
+  "far_wing": [
+   500,
+   600
+  ],
+  "head": [
+   600,
+   530
+  ],
+  "near_leg": [
+   480,
+   835
+  ],
+  "near_wing": [
+   500,
+   520
+  ],
+  "tail": [
+   220,
+   780
+  ]
+ }
+}

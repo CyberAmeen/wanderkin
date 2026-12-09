@@ -1,0 +1,41 @@
+{
+ "name": "deercrow",
+ "displayName": "Deercrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 141,
+ "pivots": {
+  "body": [
+   535,
+   805
+  ],
+  "crest": [
+   600,
+   380
+  ],
+  "far_leg": [
+   460,
+   805
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   600,
+   480
+  ],
+  "near_leg": [
+   610,
+   805
+  ],
+  "near_wing": [
+   600,
+   540
+  ],
+  "tail": [
+   420,
+   790
+  ]
+ }
+}

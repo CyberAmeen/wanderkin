@@ -433,6 +433,18 @@
   "squirrel>deer": "squirreldeer",
   "deer>squirrel": "deersquirrel",
   "squirrel>bear": "squirrelbear",
-  "bear>squirrel": "bearsquirrel"
+  "bear>squirrel": "bearsquirrel",
+  "crow>owl": "crowowl",
+  "owl>crow": "owlcrow",
+  "crow>bat": "crowbat",
+  "bat>crow": "batcrow",
+  "otter>crow": "ottcrow",
+  "hedgehog>crow": "hedgecrow",
+  "deer>crow": "deercrow",
+  "bear>crow": "bearcrow",
+  "crow>otter": "crowotter",
+  "crow>hedgehog": "crowhog",
+  "crow>deer": "crowdeer",
+  "crow>bear": "crowbear"
  }
 }
