@@ -1,0 +1,41 @@
+{
+ "name": "squirrelowl",
+ "displayName": "Squirrelowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 105,
+ "pivots": {
+  "body": [
+   594,
+   846
+  ],
+  "crest": [
+   684,
+   304
+  ],
+  "far_leg": [
+   524,
+   846
+  ],
+  "far_wing": [
+   604,
+   624
+  ],
+  "head": [
+   704,
+   574
+  ],
+  "near_leg": [
+   664,
+   846
+  ],
+  "near_wing": [
+   614,
+   564
+  ],
+  "tail": [
+   444,
+   654
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "rabbithog",
+ "displayName": "Rabbithog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   490,
+   805
+  ],
+  "ears": [
+   640,
+   530
+  ],
+  "far_back_leg": [
+   400,
+   805
+  ],
+  "far_front_leg": [
+   556,
+   805
+  ],
+  "head": [
+   600,
+   700
+  ],
+  "near_back_leg": [
+   270,
+   805
+  ],
+  "near_front_leg": [
+   735,
+   805
+  ],
+  "tail": [
+   250,
+   680
+  ]
+ }
+}

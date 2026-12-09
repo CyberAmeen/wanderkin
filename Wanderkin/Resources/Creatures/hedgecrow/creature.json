@@ -1,0 +1,41 @@
+{
+ "name": "hedgecrow",
+ "displayName": "Hedgecrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 120,
+ "pivots": {
+  "body": [
+   555,
+   800
+  ],
+  "crest": [
+   680,
+   420
+  ],
+  "far_leg": [
+   470,
+   800
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   680,
+   540
+  ],
+  "near_leg": [
+   640,
+   800
+  ],
+  "near_wing": [
+   580,
+   540
+  ],
+  "tail": [
+   400,
+   780
+  ]
+ }
+}

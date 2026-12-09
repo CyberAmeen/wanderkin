@@ -18,6 +18,8 @@ final class DenScene: SKScene {
         var napUntil: TimeInterval?
         /// Walking over to say hi to this friend.
         var visiting: UUID?
+        /// On a short flight (bird rig) to `target`.
+        var flying = false
     }
 
     // MARK: Canvas geometry (art pixels, y down from the top of the 2160×2340 canvas)
@@ -420,18 +422,24 @@ final class DenScene: SKScene {
                 let dist = hypot(dx, screenDY)
                 if dist < 3 {
                     r.target = nil
+                    if r.flying {
+                        // Arrived mid-air: keep flapping until the flight clip lands on its own.
+                        r.flying = false
+                        r.nextDecision = max(r.nextDecision, time + 1)
+                        continue
+                    }
                     r.node.play(.idle, at: time)
                     r.node.bounce(-0.05) // settle on arrival
                     r.nextDecision = time + Double.random(in: 1.5...4)
                     if let friendID = r.visiting { r.visiting = nil; residents[i] = r; greet(i, friendID, at: time); r = residents[i] }
                 } else {
-                    let step = min(1, speed * dt / dist)
+                    let step = min(1, speed * (r.flying ? 1.6 : 1) * dt / dist)
                     if abs(dx) > 6 { r.node.turn(to: dx > 0 ? 1 : -1) }
                     r.node.position.x += dx * step
                     r.depth += dDepth * step
                     place(r)
                 }
-            } else if time >= r.nextDecision, r.node.animator.current != .happy {
+            } else if time >= r.nextDecision, r.node.animator.current != .happy, r.node.animator.current != .fly {
                 decide(&r, index: i, at: time)
             }
         }
@@ -440,6 +448,16 @@ final class DenScene: SKScene {
     /// What an idle animal does next. Mostly small things in place (that's what makes them feel alive),
     /// sometimes a wander, a visit to a friend, a hop, or a short nap in the sun.
     private func decide(_ r: inout Resident, index i: Int, at time: TimeInterval) {
+        // Winged ones (bird rig) sometimes take a short flight to a new spot and land there (Amin).
+        if r.node.animator.rig.clip(.fly) != nil, Double.random(in: 0...1) < 0.18 {
+            var x = CGFloat.random(in: walkRange), d = CGFloat.random(in: 0.05...1)
+            for _ in 0..<8 where inPond(x: x, depth: d) { x = .random(in: walkRange); d = .random(in: 0.05...1) }
+            r.target = (x, d)
+            r.flying = true
+            r.node.play(.fly, at: time)
+            r.nextDecision = time + 4.8
+            return
+        }
         let roll = Double.random(in: 0...1)
         switch roll {
         case ..<0.36:

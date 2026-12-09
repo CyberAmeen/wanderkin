@@ -1,0 +1,41 @@
+{
+ "name": "rabbitbat",
+ "displayName": "Rabbitbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 111,
+ "pivots": {
+  "body": [
+   510,
+   740
+  ],
+  "crest": [
+   560,
+   340
+  ],
+  "far_leg": [
+   400,
+   740
+  ],
+  "far_wing": [
+   500,
+   560
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_leg": [
+   620,
+   740
+  ],
+  "near_wing": [
+   440,
+   520
+  ],
+  "tail": [
+   250,
+   640
+  ]
+ }
+}

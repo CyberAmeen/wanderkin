@@ -1,0 +1,41 @@
+{
+ "name": "crowbear",
+ "displayName": "Crowbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "body": [
+   455,
+   690
+  ],
+  "ears": [
+   740,
+   390
+  ],
+  "far_back_leg": [
+   370,
+   690
+  ],
+  "far_front_leg": [
+   735,
+   690
+  ],
+  "head": [
+   680,
+   520
+  ],
+  "near_back_leg": [
+   206,
+   690
+  ],
+  "near_front_leg": [
+   510,
+   690
+  ],
+  "tail": [
+   230,
+   470
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "ottsquirrel",
+ "displayName": "Ottsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   515,
+   760
+  ],
+  "ears": [
+   620,
+   398
+  ],
+  "far_back_leg": [
+   440,
+   760
+  ],
+  "far_front_leg": [
+   730,
+   760
+  ],
+  "head": [
+   560,
+   520
+  ],
+  "near_back_leg": [
+   290,
+   760
+  ],
+  "near_front_leg": [
+   600,
+   760
+  ],
+  "tail": [
+   400,
+   560
+  ]
+ }
+}

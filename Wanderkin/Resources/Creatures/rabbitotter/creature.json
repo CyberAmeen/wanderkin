@@ -1,0 +1,41 @@
+{
+ "name": "rabbitotter",
+ "displayName": "Rabbitotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 68,
+ "pivots": {
+  "body": [
+   532,
+   685
+  ],
+  "ears": [
+   620,
+   470
+  ],
+  "far_back_leg": [
+   445,
+   685
+  ],
+  "far_front_leg": [
+   735,
+   685
+  ],
+  "head": [
+   610,
+   570
+  ],
+  "near_back_leg": [
+   350,
+   685
+  ],
+  "near_front_leg": [
+   600,
+   685
+  ],
+  "tail": [
+   300,
+   640
+  ]
+ }
+}

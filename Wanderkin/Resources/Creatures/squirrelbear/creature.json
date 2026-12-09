@@ -1,0 +1,41 @@
+{
+ "name": "squirrelbear",
+ "displayName": "Squirrelbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 181,
+ "pivots": {
+  "body": [
+   491,
+   745
+  ],
+  "ears": [
+   680,
+   420
+  ],
+  "far_back_leg": [
+   405,
+   745
+  ],
+  "far_front_leg": [
+   740,
+   745
+  ],
+  "head": [
+   650,
+   580
+  ],
+  "near_back_leg": [
+   240,
+   745
+  ],
+  "near_front_leg": [
+   580,
+   745
+  ],
+  "tail": [
+   380,
+   520
+  ]
+ }
+}

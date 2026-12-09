@@ -1,0 +1,41 @@
+{
+ "name": "rabbitdeer",
+ "displayName": "Rabbitdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 231,
+ "pivots": {
+  "body": [
+   434,
+   720
+  ],
+  "ears": [
+   620,
+   440
+  ],
+  "far_back_leg": [
+   262,
+   710
+  ],
+  "far_front_leg": [
+   722,
+   690
+  ],
+  "head": [
+   620,
+   540
+  ],
+  "near_back_leg": [
+   420,
+   720
+  ],
+  "near_front_leg": [
+   620,
+   730
+  ],
+  "tail": [
+   360,
+   560
+  ]
+ }
+}

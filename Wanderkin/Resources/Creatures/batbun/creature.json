@@ -1,0 +1,41 @@
+{
+ "name": "batbun",
+ "displayName": "Batbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 114,
+ "pivots": {
+  "body": [
+   505,
+   785
+  ],
+  "ears": [
+   660,
+   500
+  ],
+  "far_back_leg": [
+   433,
+   785
+  ],
+  "far_front_leg": [
+   606,
+   785
+  ],
+  "head": [
+   600,
+   690
+  ],
+  "near_back_leg": [
+   250,
+   785
+  ],
+  "near_front_leg": [
+   730,
+   785
+  ],
+  "tail": [
+   290,
+   640
+  ]
+ }
+}

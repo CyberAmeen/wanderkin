@@ -72,6 +72,11 @@ public enum Waves {
         case .blink:
             let f = u - u.rounded(.down)
             return f < 0.05 ? 1 : 0
+        case .flight:
+            // One flight over one period: rise (first 25%), hold, come down (last 25%). 0 before and after.
+            let f = min(max(u, 0), 1)
+            let e = f < 0.25 ? f / 0.25 : f > 0.75 ? (1 - f) / 0.25 : 1
+            return e * e * (3 - 2 * e)
         }
     }
 }

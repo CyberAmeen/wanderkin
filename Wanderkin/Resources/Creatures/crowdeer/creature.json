@@ -1,0 +1,41 @@
+{
+ "name": "crowdeer",
+ "displayName": "Crowdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 246,
+ "pivots": {
+  "body": [
+   478,
+   711
+  ],
+  "ears": [
+   600,
+   350
+  ],
+  "far_back_leg": [
+   380,
+   720
+  ],
+  "far_front_leg": [
+   595,
+   705
+  ],
+  "head": [
+   600,
+   480
+  ],
+  "near_back_leg": [
+   275,
+   720
+  ],
+  "near_front_leg": [
+   662,
+   700
+  ],
+  "tail": [
+   235,
+   570
+  ]
+ }
+}

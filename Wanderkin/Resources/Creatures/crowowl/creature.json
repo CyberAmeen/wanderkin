@@ -1,0 +1,41 @@
+{
+ "name": "crowowl",
+ "displayName": "Crowowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 100,
+ "pivots": {
+  "body": [
+   530,
+   850
+  ],
+  "crest": [
+   560,
+   270
+  ],
+  "far_leg": [
+   460,
+   850
+  ],
+  "far_wing": [
+   500,
+   560
+  ],
+  "head": [
+   580,
+   490
+  ],
+  "near_leg": [
+   600,
+   850
+  ],
+  "near_wing": [
+   480,
+   490
+  ],
+  "tail": [
+   320,
+   780
+  ]
+ }
+}

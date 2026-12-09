@@ -29,6 +29,11 @@ public struct Part: RawRepresentable, Hashable, Codable, CustomStringConvertible
 /// The four shared animations every Wanderkin has.
 public enum AnimationName: String, CaseIterable, Codable, Hashable {
     case idle, walk, happy, sleep
+    /// Winged animals only (bird rig): take off, flap, land. Rigs without it simply never fly.
+    case fly
+
+    /// The clips every rig must have.
+    public static let core: [AnimationName] = [.idle, .walk, .happy, .sleep]
 }
 
 /// One animal: which rig it uses and where each part pivots on its 1024×1024 canvas.
@@ -116,7 +121,7 @@ public struct AnimationClip: Codable, Equatable {
 /// One moving value: `base + amp * wave(t / period + phase)`, times a creature metric if `scale` is set.
 public struct Channel: Codable, Equatable {
     public enum Prop: String, Codable { case angle, dx, dy, sx, sy, alpha }
-    public enum Wave: String, Codable { case const, sin, abssin, hop, twitch, blink }
+    public enum Wave: String, Codable { case const, sin, abssin, hop, twitch, blink, flight }
 
     /// A `Part` raw value, or "root" for the whole creature.
     public var part: String

@@ -19,6 +19,10 @@ def wave(kind, t, period, phase):
     if kind == 'twitch':
         f = u - math.floor(u); w = 0.12
         return math.sin(math.pi * f / w) if f < w else 0.0
+    if kind == 'flight':
+        f = min(max(u, 0.0), 1.0)
+        e = f / 0.25 if f < 0.25 else ((1 - f) / 0.25 if f > 0.75 else 1.0)
+        return e * e * (3 - 2 * e)
     raise ValueError(kind)
 
 DEFAULT = {'angle': 0.0, 'dx': 0.0, 'dy': 0.0, 'sx': 1.0, 'sy': 1.0, 'alpha': 1.0}

@@ -1,0 +1,41 @@
+{
+ "name": "owlbun",
+ "displayName": "Owlbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 196,
+ "pivots": {
+  "body": [
+   490,
+   741
+  ],
+  "ears": [
+   640,
+   450
+  ],
+  "far_back_leg": [
+   380,
+   740
+  ],
+  "far_front_leg": [
+   720,
+   740
+  ],
+  "head": [
+   590,
+   660
+  ],
+  "near_back_leg": [
+   260,
+   740
+  ],
+  "near_front_leg": [
+   600,
+   745
+  ],
+  "tail": [
+   310,
+   540
+  ]
+ }
+}

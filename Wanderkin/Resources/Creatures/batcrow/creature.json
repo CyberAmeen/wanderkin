@@ -1,0 +1,41 @@
+{
+ "name": "batcrow",
+ "displayName": "Batcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   555,
+   825
+  ],
+  "crest": [
+   660,
+   370
+  ],
+  "far_leg": [
+   480,
+   825
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   620,
+   550
+  ],
+  "near_leg": [
+   630,
+   825
+  ],
+  "near_wing": [
+   560,
+   520
+  ],
+  "tail": [
+   360,
+   780
+  ]
+ }
+}

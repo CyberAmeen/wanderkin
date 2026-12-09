@@ -1,0 +1,41 @@
+{
+ "name": "squirrelotter",
+ "displayName": "Squirrelotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   499,
+   720
+  ],
+  "ears": [
+   660,
+   495
+  ],
+  "far_back_leg": [
+   420,
+   720
+  ],
+  "far_front_leg": [
+   605,
+   720
+  ],
+  "head": [
+   640,
+   620
+  ],
+  "near_back_leg": [
+   255,
+   720
+  ],
+  "near_front_leg": [
+   715,
+   720
+  ],
+  "tail": [
+   300,
+   540
+  ]
+ }
+}

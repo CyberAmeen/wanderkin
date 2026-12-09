@@ -1,0 +1,41 @@
+{
+ "name": "crowotter",
+ "displayName": "Crowotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 91,
+ "pivots": {
+  "body": [
+   595,
+   650
+  ],
+  "ears": [
+   720,
+   450
+  ],
+  "far_back_leg": [
+   530,
+   650
+  ],
+  "far_front_leg": [
+   660,
+   650
+  ],
+  "head": [
+   690,
+   570
+  ],
+  "near_back_leg": [
+   400,
+   650
+  ],
+  "near_front_leg": [
+   790,
+   650
+  ],
+  "tail": [
+   320,
+   640
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "rabbitowl",
+ "displayName": "Rabbitowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   525,
+   855
+  ],
+  "crest": [
+   610,
+   380
+  ],
+  "far_leg": [
+   470,
+   855
+  ],
+  "far_wing": [
+   560,
+   620
+  ],
+  "head": [
+   620,
+   590
+  ],
+  "near_leg": [
+   580,
+   855
+  ],
+  "near_wing": [
+   540,
+   590
+  ],
+  "tail": [
+   330,
+   760
+  ]
+ }
+}

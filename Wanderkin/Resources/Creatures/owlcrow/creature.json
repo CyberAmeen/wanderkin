@@ -1,0 +1,41 @@
+{
+ "name": "owlcrow",
+ "displayName": "Owlcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 152,
+ "pivots": {
+  "body": [
+   540,
+   795
+  ],
+  "crest": [
+   700,
+   280
+  ],
+  "far_leg": [
+   480,
+   795
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   640,
+   480
+  ],
+  "near_leg": [
+   600,
+   795
+  ],
+  "near_wing": [
+   560,
+   470
+  ],
+  "tail": [
+   400,
+   760
+  ]
+ }
+}
