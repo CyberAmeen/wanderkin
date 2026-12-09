@@ -1,0 +1,41 @@
+{
+ "name": "foxbear",
+ "displayName": "Foxbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   515,
+   698
+  ],
+  "ears": [
+   750,
+   465
+  ],
+  "far_back_leg": [
+   440,
+   700
+  ],
+  "far_front_leg": [
+   760,
+   690
+  ],
+  "head": [
+   700,
+   590
+  ],
+  "near_back_leg": [
+   270,
+   700
+  ],
+  "near_front_leg": [
+   590,
+   700
+  ],
+  "tail": [
+   250,
+   600
+  ]
+ }
+}

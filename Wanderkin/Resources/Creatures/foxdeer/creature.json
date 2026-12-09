@@ -1,0 +1,41 @@
+{
+ "name": "foxdeer",
+ "displayName": "Foxdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 189,
+ "pivots": {
+  "body": [
+   548,
+   760
+  ],
+  "ears": [
+   700,
+   400
+  ],
+  "far_back_leg": [
+   465,
+   760
+  ],
+  "far_front_leg": [
+   712,
+   760
+  ],
+  "head": [
+   700,
+   530
+  ],
+  "near_back_leg": [
+   365,
+   760
+  ],
+  "near_front_leg": [
+   650,
+   760
+  ],
+  "tail": [
+   310,
+   600
+  ]
+ }
+}

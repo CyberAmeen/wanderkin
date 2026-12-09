@@ -1,0 +1,41 @@
+{
+ "name": "deerfox",
+ "displayName": "Deerfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 208,
+ "pivots": {
+  "body": [
+   566,
+   715
+  ],
+  "ears": [
+   680,
+   400
+  ],
+  "far_back_leg": [
+   490,
+   720
+  ],
+  "far_front_leg": [
+   790,
+   700
+  ],
+  "head": [
+   690,
+   510
+  ],
+  "near_back_leg": [
+   320,
+   720
+  ],
+  "near_front_leg": [
+   665,
+   720
+  ],
+  "tail": [
+   320,
+   600
+  ]
+ }
+}

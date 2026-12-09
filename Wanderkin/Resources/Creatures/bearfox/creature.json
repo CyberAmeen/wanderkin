@@ -1,0 +1,41 @@
+{
+ "name": "bearfox",
+ "displayName": "Bearfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   560,
+   685
+  ],
+  "ears": [
+   740,
+   425
+  ],
+  "far_back_leg": [
+   485,
+   690
+  ],
+  "far_front_leg": [
+   810,
+   670
+  ],
+  "head": [
+   690,
+   570
+  ],
+  "near_back_leg": [
+   285,
+   690
+  ],
+  "near_front_leg": [
+   660,
+   690
+  ],
+  "tail": [
+   320,
+   540
+  ]
+ }
+}

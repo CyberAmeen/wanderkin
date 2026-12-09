@@ -1,0 +1,41 @@
+{
+ "name": "hedgefox",
+ "displayName": "Hedgefox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 63,
+ "pivots": {
+  "body": [
+   544,
+   700
+  ],
+  "ears": [
+   730,
+   585
+  ],
+  "far_back_leg": [
+   480,
+   700
+  ],
+  "far_front_leg": [
+   740,
+   700
+  ],
+  "head": [
+   700,
+   680
+  ],
+  "near_back_leg": [
+   330,
+   700
+  ],
+  "near_front_leg": [
+   625,
+   700
+  ],
+  "tail": [
+   310,
+   620
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "crowbun",
+ "displayName": "Crowbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 97,
+ "pivots": {
+  "body": [
+   484,
+   853
+  ],
+  "ears": [
+   570,
+   460
+  ],
+  "far_back_leg": [
+   400,
+   853
+  ],
+  "far_front_leg": [
+   690,
+   853
+  ],
+  "head": [
+   640,
+   740
+  ],
+  "near_back_leg": [
+   272,
+   853
+  ],
+  "near_front_leg": [
+   576,
+   853
+  ],
+  "tail": [
+   330,
+   540
+  ]
+ }
+}

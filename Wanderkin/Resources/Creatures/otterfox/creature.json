@@ -1,0 +1,41 @@
+{
+ "name": "otterfox",
+ "displayName": "Otterfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 74,
+ "pivots": {
+  "body": [
+   521,
+   638
+  ],
+  "ears": [
+   820,
+   450
+  ],
+  "far_back_leg": [
+   445,
+   640
+  ],
+  "far_front_leg": [
+   730,
+   630
+  ],
+  "head": [
+   720,
+   550
+  ],
+  "near_back_leg": [
+   300,
+   640
+  ],
+  "near_front_leg": [
+   610,
+   640
+  ],
+  "tail": [
+   320,
+   520
+  ]
+ }
+}
