@@ -1,0 +1,41 @@
+{
+ "name": "deersquirrel",
+ "displayName": "Deersquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 153,
+ "pivots": {
+  "body": [
+   505,
+   775
+  ],
+  "ears": [
+   650,
+   460
+  ],
+  "far_back_leg": [
+   410,
+   775
+  ],
+  "far_front_leg": [
+   690,
+   775
+  ],
+  "head": [
+   690,
+   580
+  ],
+  "near_back_leg": [
+   310,
+   775
+  ],
+  "near_front_leg": [
+   610,
+   775
+  ],
+  "tail": [
+   420,
+   600
+  ]
+ }
+}

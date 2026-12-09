@@ -1,0 +1,41 @@
+{
+ "name": "bearsquirrel",
+ "displayName": "Bearsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 84,
+ "pivots": {
+  "body": [
+   605,
+   860
+  ],
+  "ears": [
+   640,
+   320
+  ],
+  "far_back_leg": [
+   450,
+   870
+  ],
+  "far_front_leg": [
+   740,
+   850
+  ],
+  "head": [
+   640,
+   540
+  ],
+  "near_back_leg": [
+   470,
+   870
+  ],
+  "near_front_leg": [
+   760,
+   850
+  ],
+  "tail": [
+   370,
+   600
+  ]
+ }
+}

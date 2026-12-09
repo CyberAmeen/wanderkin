@@ -423,6 +423,16 @@
   "rabbit>hedgehog": "rabbithog",
   "rabbit>deer": "rabbitdeer",
   "rabbit>bear": "rabbitbear",
-  "bear>rabbit": "bearbun"
+  "bear>rabbit": "bearbun",
+  "squirrel>owl": "squirrelowl",
+  "owl>squirrel": "owlsquirrel",
+  "squirrel>otter": "squirrelotter",
+  "otter>squirrel": "ottsquirrel",
+  "squirrel>hedgehog": "squirrelhog",
+  "hedgehog>squirrel": "hedgesquirrel",
+  "squirrel>deer": "squirreldeer",
+  "deer>squirrel": "deersquirrel",
+  "squirrel>bear": "squirrelbear",
+  "bear>squirrel": "bearsquirrel"
  }
 }

@@ -1,0 +1,41 @@
+{
+ "name": "squirrelhog",
+ "displayName": "Squirrelhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   528,
+   785
+  ],
+  "ears": [
+   700,
+   475
+  ],
+  "far_back_leg": [
+   450,
+   785
+  ],
+  "far_front_leg": [
+   740,
+   785
+  ],
+  "head": [
+   650,
+   700
+  ],
+  "near_back_leg": [
+   310,
+   785
+  ],
+  "near_front_leg": [
+   610,
+   785
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "hedgesquirrel",
+ "displayName": "Hedgesquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 124,
+ "pivots": {
+  "body": [
+   505,
+   805
+  ],
+  "ears": [
+   615,
+   578
+  ],
+  "far_back_leg": [
+   425,
+   805
+  ],
+  "far_front_leg": [
+   695,
+   805
+  ],
+  "head": [
+   640,
+   650
+  ],
+  "near_back_leg": [
+   300,
+   805
+  ],
+  "near_front_leg": [
+   600,
+   805
+  ],
+  "tail": [
+   400,
+   600
+  ]
+ }
+}

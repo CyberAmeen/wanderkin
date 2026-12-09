@@ -1,0 +1,41 @@
+{
+ "name": "squirreldeer",
+ "displayName": "Squirreldeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 249,
+ "pivots": {
+  "body": [
+   498,
+   703
+  ],
+  "ears": [
+   650,
+   410
+  ],
+  "far_back_leg": [
+   380,
+   700
+  ],
+  "far_front_leg": [
+   645,
+   705
+  ],
+  "head": [
+   640,
+   520
+  ],
+  "near_back_leg": [
+   470,
+   705
+  ],
+  "near_front_leg": [
+   710,
+   640
+  ],
+  "tail": [
+   430,
+   580
+  ]
+ }
+}

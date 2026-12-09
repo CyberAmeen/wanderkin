@@ -1,0 +1,41 @@
+{
+ "name": "owlsquirrel",
+ "displayName": "Owlsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 68,
+ "pivots": {
+  "body": [
+   608,
+   875
+  ],
+  "ears": [
+   700,
+   320
+  ],
+  "far_back_leg": [
+   480,
+   890
+  ],
+  "far_front_leg": [
+   700,
+   860
+  ],
+  "head": [
+   640,
+   550
+  ],
+  "near_back_leg": [
+   520,
+   890
+  ],
+  "near_front_leg": [
+   730,
+   860
+  ],
+  "tail": [
+   470,
+   640
+  ]
+ }
+}
