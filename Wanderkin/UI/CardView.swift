@@ -72,17 +72,20 @@ struct WanderkinCard: View {
                         CardBackground(morph: kin.morph, starSeed: kin.starSeed, animated: animated)
                     }
                 }
+                // A soft pool of light the animal stands in (a stage, not a sticker).
+                CardSpotlight(color: foil.glow)
                 if animated {
-                    CreatureView(kin: kin, animation: .idle, widthShare: 0.78, groundShare: 0.12)
-                        .shadow(color: Theme.Palette.gold.opacity(0.35), radius: 16)
+                    // Feet near the bottom and sized by height, so the animal fills the frame.
+                    CreatureView(kin: kin, animation: .idle, widthShare: 1.0, groundShare: 0.36)
+                        .shadow(color: Theme.Palette.gold.opacity(0.3), radius: 14)
                 } else if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph, coat: kin.coat) {
                     // Drawn synchronously so the share picture isn't blank.
-                    Image(uiImage: img).resizable().scaledToFit().padding(.horizontal, 26).padding(.top, 30)
+                    Image(uiImage: img).resizable().scaledToFit().padding(.horizontal, 6).padding(.top, 34).padding(.bottom, 4)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
                 RarityChip(rarity: rarity).padding(14)
             }
-            .frame(height: 290)
+            .frame(height: 340)
             .clipped()
             .overlay(alignment: .bottom) { Rectangle().fill(foil.gradient).frame(height: 1.5) }
 
@@ -120,7 +123,6 @@ struct WanderkinCard: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(hex: 0x10122E))
-        .overlay { if animated { HoloSheen().allowsHitTesting(false) } }
         .clipShape(shape)
         .overlay {
             if rarity == .mythic && animated {
@@ -134,6 +136,8 @@ struct WanderkinCard: View {
             }
         }
         .overlay(shape.inset(by: 6).strokeBorder(foil.accent.opacity(0.35), lineWidth: 0.75))
+        // A glint of light that travels slowly around the foil edge (replaces the old diagonal sweep).
+        .overlay { if animated { FoilGlint(shape: shape).allowsHitTesting(false) } }
         // Morphs and mythics glow like neon; the rest get a soft foil glow.
         .modifier(NeonPulse(color: foil.glow, active: kin.morph != nil || rarity == .mythic))
         .shadow(color: foil.glow.opacity(0.35), radius: 16)
@@ -199,19 +203,42 @@ struct Foil {
 }
 
 /// A slow diagonal shine that drifts across the card, like a holographic trading card.
-struct HoloSheen: View {
+/// A bright glint gliding around the card's foil border, like light catching a real foil edge.
+struct FoilGlint: View {
+    let shape: RoundedRectangle
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { t in
-            let p = (t.date.timeIntervalSinceReferenceDate / 5).truncatingRemainder(dividingBy: 1)
-            GeometryReader { geo in
-                LinearGradient(colors: [.clear, Color(hex: 0xFFE6A3).opacity(0.18), Color(hex: 0xAAC8FF).opacity(0.14), .clear],
-                               startPoint: .leading, endPoint: .trailing)
-                    .frame(width: geo.size.width * 0.6)
-                    .rotationEffect(.degrees(20))
-                    .offset(x: (p * 2.2 - 0.8) * geo.size.width)
-                    .blendMode(.screen)
+            let turn = (t.date.timeIntervalSinceReferenceDate / 7).truncatingRemainder(dividingBy: 1)
+            let glint = AngularGradient(
+                stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.40),
+                        .init(color: Color(hex: 0xFFF1C9).opacity(0.95), location: 0.5),
+                        .init(color: .clear, location: 0.60), .init(color: .clear, location: 1)],
+                center: .center, angle: .degrees(turn * 360))
+            ZStack {
+                shape.strokeBorder(glint, lineWidth: 3)
+                shape.strokeBorder(glint, lineWidth: 8).blur(radius: 6).opacity(0.6)
+            }
+            .blendMode(.plusLighter)
+        }
+    }
+}
+
+/// A soft radial pool of light behind the animal, in the card's foil colour.
+struct CardSpotlight: View {
+    var color: Color
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                RadialGradient(colors: [color.opacity(0.32), color.opacity(0.1), .clear], center: .init(x: 0.5, y: 0.6),
+                               startRadius: 0, endRadius: geo.size.width * 0.5)
+                // The ground the animal stands on: a faint lit ellipse.
+                Ellipse().fill(RadialGradient(colors: [Color.white.opacity(0.16), .clear], center: .center,
+                                              startRadius: 0, endRadius: geo.size.width * 0.3))
+                    .frame(width: geo.size.width * 0.66, height: 34)
+                    .position(x: geo.size.width / 2, y: geo.size.height * 0.86)
             }
         }
+        .allowsHitTesting(false)
     }
 }
 
