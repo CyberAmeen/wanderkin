@@ -1,0 +1,41 @@
+{
+ "name": "coonlotl",
+ "displayName": "Coonlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   541,
+   656
+  ],
+  "ears": [
+   640,
+   540
+  ],
+  "far_back_leg": [
+   370,
+   650
+  ],
+  "far_front_leg": [
+   610,
+   685
+  ],
+  "head": [
+   660,
+   590
+  ],
+  "near_back_leg": [
+   470,
+   660
+  ],
+  "near_front_leg": [
+   715,
+   630
+  ],
+  "tail": [
+   335,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "rabbiteagle",
+ "displayName": "Rabbiteagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 139,
+ "pivots": {
+  "body": [
+   578,
+   806
+  ],
+  "crest": [
+   600,
+   262
+  ],
+  "far_leg": [
+   500,
+   808
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   590,
+   465
+  ],
+  "near_leg": [
+   655,
+   805
+  ],
+  "near_wing": [
+   590,
+   480
+  ],
+  "tail": [
+   335,
+   770
+  ]
+ }
+}

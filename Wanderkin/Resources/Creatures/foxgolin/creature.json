@@ -1,0 +1,41 @@
+{
+ "name": "foxgolin",
+ "displayName": "Foxgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 89,
+ "pivots": {
+  "body": [
+   533,
+   755
+  ],
+  "ears": [
+   760,
+   475
+  ],
+  "far_back_leg": [
+   452,
+   755
+  ],
+  "far_front_leg": [
+   810,
+   755
+  ],
+  "head": [
+   660,
+   640
+  ],
+  "near_back_leg": [
+   265,
+   755
+  ],
+  "near_front_leg": [
+   605,
+   755
+  ],
+  "tail": [
+   310,
+   600
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "crowshell",
+ "displayName": "Crowshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 185,
+ "pivots": {
+  "body": [
+   480,
+   648
+  ],
+  "ears": [
+   690,
+   385
+  ],
+  "far_back_leg": [
+   400,
+   655
+  ],
+  "far_front_leg": [
+   740,
+   640
+  ],
+  "head": [
+   680,
+   520
+  ],
+  "near_back_leg": [
+   300,
+   648
+  ],
+  "near_front_leg": [
+   590,
+   600
+  ],
+  "tail": [
+   285,
+   560
+  ]
+ }
+}

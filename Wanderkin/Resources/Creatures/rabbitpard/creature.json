@@ -1,0 +1,41 @@
+{
+ "name": "rabbitpard",
+ "displayName": "Rabbitpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 101,
+ "pivots": {
+  "body": [
+   596,
+   683
+  ],
+  "ears": [
+   760,
+   465
+  ],
+  "far_back_leg": [
+   540,
+   682
+  ],
+  "far_front_leg": [
+   790,
+   668
+  ],
+  "head": [
+   730,
+   560
+  ],
+  "near_back_leg": [
+   390,
+   690
+  ],
+  "near_front_leg": [
+   665,
+   692
+  ],
+  "tail": [
+   345,
+   620
+  ]
+ }
+}

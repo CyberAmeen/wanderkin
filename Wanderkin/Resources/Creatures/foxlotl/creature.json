@@ -1,0 +1,41 @@
+{
+ "name": "foxlotl",
+ "displayName": "Foxlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 80,
+ "pivots": {
+  "body": [
+   472,
+   655
+  ],
+  "ears": [
+   610,
+   500
+  ],
+  "far_back_leg": [
+   372,
+   655
+  ],
+  "far_front_leg": [
+   690,
+   655
+  ],
+  "head": [
+   630,
+   600
+  ],
+  "near_back_leg": [
+   268,
+   655
+  ],
+  "near_front_leg": [
+   560,
+   655
+  ],
+  "tail": [
+   325,
+   590
+  ]
+ }
+}

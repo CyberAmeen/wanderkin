@@ -1,0 +1,41 @@
+{
+ "name": "catshell",
+ "displayName": "Catshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 217,
+ "pivots": {
+  "body": [
+   506,
+   662
+  ],
+  "ears": [
+   700,
+   410
+  ],
+  "far_back_leg": [
+   410,
+   690
+  ],
+  "far_front_leg": [
+   715,
+   650
+  ],
+  "head": [
+   660,
+   480
+  ],
+  "near_back_leg": [
+   300,
+   665
+  ],
+  "near_front_leg": [
+   600,
+   645
+  ],
+  "tail": [
+   230,
+   520
+  ]
+ }
+}

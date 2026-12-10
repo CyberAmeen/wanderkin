@@ -1,0 +1,41 @@
+{
+ "name": "coonpard",
+ "displayName": "Coonpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 66,
+ "pivots": {
+  "body": [
+   611,
+   640
+  ],
+  "ears": [
+   800,
+   455
+  ],
+  "far_back_leg": [
+   540,
+   640
+  ],
+  "far_front_leg": [
+   845,
+   640
+  ],
+  "head": [
+   730,
+   560
+  ],
+  "near_back_leg": [
+   370,
+   640
+  ],
+  "near_front_leg": [
+   690,
+   640
+  ],
+  "tail": [
+   375,
+   520
+  ]
+ }
+}

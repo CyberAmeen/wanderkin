@@ -1,0 +1,41 @@
+{
+ "name": "squirrelshell",
+ "displayName": "Squirrelshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 220,
+ "pivots": {
+  "body": [
+   516,
+   708
+  ],
+  "ears": [
+   680,
+   430
+  ],
+  "far_back_leg": [
+   420,
+   750
+  ],
+  "far_front_leg": [
+   760,
+   700
+  ],
+  "head": [
+   680,
+   550
+  ],
+  "near_back_leg": [
+   290,
+   710
+  ],
+  "near_front_leg": [
+   595,
+   672
+  ],
+  "tail": [
+   320,
+   500
+  ]
+ }
+}

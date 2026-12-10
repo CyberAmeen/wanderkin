@@ -1,0 +1,41 @@
+{
+ "name": "croweagle",
+ "displayName": "Croweagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 145,
+ "pivots": {
+  "body": [
+   595,
+   805
+  ],
+  "crest": [
+   740,
+   280
+  ],
+  "far_leg": [
+   510,
+   805
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   680,
+   470
+  ],
+  "near_leg": [
+   680,
+   805
+  ],
+  "near_wing": [
+   560,
+   500
+  ],
+  "tail": [
+   300,
+   800
+  ]
+ }
+}

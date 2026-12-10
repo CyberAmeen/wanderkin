@@ -1,0 +1,41 @@
+{
+ "name": "crowgolin",
+ "displayName": "Crowgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 77,
+ "pivots": {
+  "body": [
+   599,
+   668
+  ],
+  "ears": [
+   790,
+   410
+  ],
+  "far_back_leg": [
+   520,
+   668
+  ],
+  "far_front_leg": [
+   835,
+   668
+  ],
+  "head": [
+   760,
+   575
+  ],
+  "near_back_leg": [
+   395,
+   668
+  ],
+  "near_front_leg": [
+   645,
+   668
+  ],
+  "tail": [
+   330,
+   610
+  ]
+ }
+}

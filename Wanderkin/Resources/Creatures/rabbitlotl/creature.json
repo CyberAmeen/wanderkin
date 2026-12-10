@@ -1,0 +1,41 @@
+{
+ "name": "rabbitlotl",
+ "displayName": "Rabbitlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 79,
+ "pivots": {
+  "body": [
+   568,
+   705
+  ],
+  "ears": [
+   690,
+   520
+  ],
+  "far_back_leg": [
+   495,
+   705
+  ],
+  "far_front_leg": [
+   760,
+   705
+  ],
+  "head": [
+   690,
+   640
+  ],
+  "near_back_leg": [
+   385,
+   705
+  ],
+  "near_front_leg": [
+   630,
+   705
+  ],
+  "tail": [
+   370,
+   640
+  ]
+ }
+}

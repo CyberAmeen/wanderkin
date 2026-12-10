@@ -1,0 +1,41 @@
+{
+ "name": "foxpard",
+ "displayName": "Foxpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 87,
+ "pivots": {
+  "body": [
+   537,
+   625
+  ],
+  "ears": [
+   720,
+   430
+  ],
+  "far_back_leg": [
+   458,
+   625
+  ],
+  "far_front_leg": [
+   742,
+   625
+  ],
+  "head": [
+   660,
+   540
+  ],
+  "near_back_leg": [
+   370,
+   625
+  ],
+  "near_front_leg": [
+   578,
+   625
+  ],
+  "tail": [
+   330,
+   520
+  ]
+ }
+}
