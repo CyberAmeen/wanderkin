@@ -1,0 +1,41 @@
+{
+ "name": "coonpanda",
+ "displayName": "Coonpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 87,
+ "pivots": {
+  "body": [
+   505,
+   800
+  ],
+  "ears": [
+   760,
+   610
+  ],
+  "far_back_leg": [
+   426,
+   800
+  ],
+  "far_front_leg": [
+   748,
+   800
+  ],
+  "head": [
+   670,
+   750
+  ],
+  "near_back_leg": [
+   265,
+   800
+  ],
+  "near_front_leg": [
+   582,
+   800
+  ],
+  "tail": [
+   320,
+   640
+  ]
+ }
+}

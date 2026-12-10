@@ -1,0 +1,41 @@
+{
+ "name": "pandacrow",
+ "displayName": "Pandacrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 116,
+ "pivots": {
+  "body": [
+   485,
+   780
+  ],
+  "crest": [
+   580,
+   320
+  ],
+  "far_leg": [
+   450,
+   780
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   560,
+   450
+  ],
+  "near_leg": [
+   520,
+   780
+  ],
+  "near_wing": [
+   560,
+   480
+  ],
+  "tail": [
+   400,
+   720
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "pandacoon",
+ "displayName": "Pandacoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 95,
+ "pivots": {
+  "body": [
+   538,
+   705
+  ],
+  "ears": [
+   750,
+   470
+  ],
+  "far_back_leg": [
+   465,
+   705
+  ],
+  "far_front_leg": [
+   740,
+   705
+  ],
+  "head": [
+   660,
+   600
+  ],
+  "near_back_leg": [
+   345,
+   705
+  ],
+  "near_front_leg": [
+   600,
+   705
+  ],
+  "tail": [
+   320,
+   600
+  ]
+ }
+}

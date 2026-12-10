@@ -1,0 +1,41 @@
+{
+ "name": "pandasquirrel",
+ "displayName": "Pandasquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 64,
+ "pivots": {
+  "body": [
+   460,
+   881
+  ],
+  "ears": [
+   650,
+   345
+  ],
+  "far_back_leg": [
+   400,
+   880
+  ],
+  "far_front_leg": [
+   520,
+   880
+  ],
+  "head": [
+   560,
+   540
+  ],
+  "near_back_leg": [
+   380,
+   885
+  ],
+  "near_front_leg": [
+   540,
+   880
+  ],
+  "tail": [
+   330,
+   650
+  ]
+ }
+}

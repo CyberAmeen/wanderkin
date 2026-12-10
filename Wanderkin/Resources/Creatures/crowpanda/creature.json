@@ -1,0 +1,41 @@
+{
+ "name": "crowpanda",
+ "displayName": "Crowpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   456,
+   780
+  ],
+  "ears": [
+   690,
+   385
+  ],
+  "far_back_leg": [
+   378,
+   780
+  ],
+  "far_front_leg": [
+   690,
+   780
+  ],
+  "head": [
+   650,
+   560
+  ],
+  "near_back_leg": [
+   228,
+   780
+  ],
+  "near_front_leg": [
+   528,
+   780
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}
