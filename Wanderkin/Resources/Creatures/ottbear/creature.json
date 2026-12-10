@@ -1,0 +1,41 @@
+{
+ "name": "ottbear",
+ "displayName": "Ottbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "body": [
+   512,
+   685
+  ],
+  "ears": [
+   690,
+   400
+  ],
+  "far_back_leg": [
+   425,
+   692
+  ],
+  "far_front_leg": [
+   740,
+   665
+  ],
+  "head": [
+   690,
+   510
+  ],
+  "near_back_leg": [
+   310,
+   692
+  ],
+  "near_front_leg": [
+   575,
+   692
+  ],
+  "tail": [
+   250,
+   640
+  ]
+ }
+}

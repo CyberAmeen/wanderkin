@@ -1,0 +1,41 @@
+{
+ "name": "hedgebat",
+ "displayName": "Hedgebat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 126,
+ "pivots": {
+  "body": [
+   440,
+   796
+  ],
+  "crest": [
+   590,
+   405
+  ],
+  "far_leg": [
+   330,
+   800
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   680,
+   560
+  ],
+  "near_leg": [
+   550,
+   792
+  ],
+  "near_wing": [
+   500,
+   470
+  ],
+  "tail": [
+   140,
+   570
+  ]
+ }
+}

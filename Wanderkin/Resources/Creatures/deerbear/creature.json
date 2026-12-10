@@ -1,0 +1,41 @@
+{
+ "name": "deerbear",
+ "displayName": "Deerbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 149,
+ "pivots": {
+  "body": [
+   412,
+   785
+  ],
+  "ears": [
+   680,
+   460
+  ],
+  "far_back_leg": [
+   335,
+   795
+  ],
+  "far_front_leg": [
+   485,
+   795
+  ],
+  "head": [
+   680,
+   650
+  ],
+  "near_back_leg": [
+   180,
+   785
+  ],
+  "near_front_leg": [
+   650,
+   765
+  ],
+  "tail": [
+   135,
+   608
+  ]
+ }
+}

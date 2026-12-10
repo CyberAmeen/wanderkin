@@ -1,0 +1,41 @@
+{
+ "name": "hedgeotter",
+ "displayName": "Hedgeotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 79,
+ "pivots": {
+  "body": [
+   508,
+   680
+  ],
+  "ears": [
+   688,
+   540
+  ],
+  "far_back_leg": [
+   432,
+   687
+  ],
+  "far_front_leg": [
+   580,
+   687
+  ],
+  "head": [
+   690,
+   630
+  ],
+  "near_back_leg": [
+   305,
+   682
+  ],
+  "near_front_leg": [
+   715,
+   665
+  ],
+  "tail": [
+   292,
+   650
+  ]
+ }
+}

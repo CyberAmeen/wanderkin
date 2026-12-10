@@ -1,0 +1,41 @@
+{
+ "name": "bearotter",
+ "displayName": "Bearotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 81,
+ "pivots": {
+  "body": [
+   538,
+   684
+  ],
+  "ears": [
+   700,
+   470
+  ],
+  "far_back_leg": [
+   480,
+   692
+  ],
+  "far_front_leg": [
+   600,
+   688
+  ],
+  "head": [
+   680,
+   615
+  ],
+  "near_back_leg": [
+   350,
+   692
+  ],
+  "near_front_leg": [
+   720,
+   665
+  ],
+  "tail": [
+   290,
+   680
+  ]
+ }
+}

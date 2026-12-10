@@ -1,0 +1,41 @@
+{
+ "name": "bearowl",
+ "displayName": "Bearowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 100,
+ "pivots": {
+  "body": [
+   505,
+   850
+  ],
+  "crest": [
+   640,
+   310
+  ],
+  "far_leg": [
+   410,
+   850
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   550
+  ],
+  "near_leg": [
+   600,
+   850
+  ],
+  "near_wing": [
+   500,
+   500
+  ],
+  "tail": [
+   230,
+   830
+  ]
+ }
+}

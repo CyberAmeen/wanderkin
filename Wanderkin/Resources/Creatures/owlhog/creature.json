@@ -1,0 +1,41 @@
+{
+ "name": "owlhog",
+ "displayName": "Owlhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 92,
+ "pivots": {
+  "body": [
+   505,
+   794
+  ],
+  "ears": [
+   700,
+   390
+  ],
+  "far_back_leg": [
+   405,
+   802
+  ],
+  "far_front_leg": [
+   760,
+   782
+  ],
+  "head": [
+   660,
+   740
+  ],
+  "near_back_leg": [
+   290,
+   792
+  ],
+  "near_front_leg": [
+   565,
+   802
+  ],
+  "tail": [
+   220,
+   680
+  ]
+ }
+}

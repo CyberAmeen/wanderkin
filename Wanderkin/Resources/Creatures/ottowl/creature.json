@@ -1,0 +1,41 @@
+{
+ "name": "ottowl",
+ "displayName": "Ottowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   490,
+   815
+  ],
+  "crest": [
+   545,
+   295
+  ],
+  "far_leg": [
+   415,
+   815
+  ],
+  "far_wing": [
+   460,
+   620
+  ],
+  "head": [
+   620,
+   510
+  ],
+  "near_leg": [
+   565,
+   815
+  ],
+  "near_wing": [
+   450,
+   500
+  ],
+  "tail": [
+   190,
+   860
+  ]
+ }
+}

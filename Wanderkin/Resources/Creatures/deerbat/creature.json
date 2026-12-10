@@ -1,0 +1,41 @@
+{
+ "name": "deerbat",
+ "displayName": "Deerbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 136,
+ "pivots": {
+  "body": [
+   440,
+   852
+  ],
+  "crest": [
+   600,
+   420
+  ],
+  "far_leg": [
+   440,
+   852
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   630,
+   610
+  ],
+  "near_leg": [
+   590,
+   808
+  ],
+  "near_wing": [
+   500,
+   640
+  ],
+  "tail": [
+   250,
+   690
+  ]
+ }
+}

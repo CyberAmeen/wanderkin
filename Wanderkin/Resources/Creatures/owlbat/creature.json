@@ -1,0 +1,41 @@
+{
+ "name": "owlbat",
+ "displayName": "Owlbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   585,
+   850
+  ],
+  "crest": [
+   690,
+   330
+  ],
+  "far_leg": [
+   520,
+   855
+  ],
+  "far_wing": [
+   540,
+   650
+  ],
+  "head": [
+   680,
+   590
+  ],
+  "near_leg": [
+   650,
+   845
+  ],
+  "near_wing": [
+   520,
+   610
+  ],
+  "tail": [
+   400,
+   860
+  ]
+ }
+}

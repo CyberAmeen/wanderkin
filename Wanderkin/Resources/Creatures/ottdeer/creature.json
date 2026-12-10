@@ -1,0 +1,41 @@
+{
+ "name": "ottdeer",
+ "displayName": "Ottdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 271,
+ "pivots": {
+  "body": [
+   441,
+   682
+  ],
+  "ears": [
+   680,
+   325
+  ],
+  "far_back_leg": [
+   345,
+   670
+  ],
+  "far_front_leg": [
+   630,
+   690
+  ],
+  "head": [
+   660,
+   470
+  ],
+  "near_back_leg": [
+   250,
+   680
+  ],
+  "near_front_leg": [
+   540,
+   690
+  ],
+  "tail": [
+   270,
+   540
+  ]
+ }
+}

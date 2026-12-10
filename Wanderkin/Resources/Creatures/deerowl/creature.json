@@ -1,0 +1,41 @@
+{
+ "name": "deerowl",
+ "displayName": "Deerowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 100,
+ "pivots": {
+  "body": [
+   470,
+   850
+  ],
+  "crest": [
+   600,
+   350
+  ],
+  "far_leg": [
+   400,
+   850
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   600,
+   560
+  ],
+  "near_leg": [
+   540,
+   850
+  ],
+  "near_wing": [
+   500,
+   560
+  ],
+  "tail": [
+   262,
+   862
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "deerhog",
+ "displayName": "Deerhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 101,
+ "pivots": {
+  "body": [
+   470,
+   810
+  ],
+  "ears": [
+   640,
+   480
+  ],
+  "far_back_leg": [
+   410,
+   818
+  ],
+  "far_front_leg": [
+   540,
+   818
+  ],
+  "head": [
+   650,
+   650
+  ],
+  "near_back_leg": [
+   230,
+   815
+  ],
+  "near_front_leg": [
+   700,
+   790
+  ],
+  "tail": [
+   135,
+   708
+  ]
+ }
+}

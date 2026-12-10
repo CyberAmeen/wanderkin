@@ -1,0 +1,41 @@
+{
+ "name": "bearhog",
+ "displayName": "Bearhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 91,
+ "pivots": {
+  "body": [
+   468,
+   806
+  ],
+  "ears": [
+   700,
+   460
+  ],
+  "far_back_leg": [
+   390,
+   815
+  ],
+  "far_front_leg": [
+   530,
+   810
+  ],
+  "head": [
+   690,
+   680
+  ],
+  "near_back_leg": [
+   250,
+   815
+  ],
+  "near_front_leg": [
+   700,
+   785
+  ],
+  "tail": [
+   135,
+   708
+  ]
+ }
+}
