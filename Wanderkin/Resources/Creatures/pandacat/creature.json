@@ -1,0 +1,41 @@
+{
+ "name": "pandacat",
+ "displayName": "Pandacat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 129,
+ "pivots": {
+  "body": [
+   466,
+   785
+  ],
+  "ears": [
+   700,
+   390
+  ],
+  "far_back_leg": [
+   366,
+   785
+  ],
+  "far_front_leg": [
+   738,
+   785
+  ],
+  "head": [
+   640,
+   540
+  ],
+  "near_back_leg": [
+   212,
+   785
+  ],
+  "near_front_leg": [
+   549,
+   785
+  ],
+  "tail": [
+   280,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "foxpanda",
+ "displayName": "Foxpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   512,
+   760
+  ],
+  "ears": [
+   740,
+   495
+  ],
+  "far_back_leg": [
+   432,
+   760
+  ],
+  "far_front_leg": [
+   758,
+   760
+  ],
+  "head": [
+   660,
+   640
+  ],
+  "near_back_leg": [
+   264,
+   760
+  ],
+  "near_front_leg": [
+   594,
+   760
+  ],
+  "tail": [
+   330,
+   640
+  ]
+ }
+}

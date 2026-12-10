@@ -1,0 +1,41 @@
+{
+ "name": "squirrelpanda",
+ "displayName": "Squirrelpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   431,
+   820
+  ],
+  "ears": [
+   700,
+   400
+  ],
+  "far_back_leg": [
+   370,
+   820
+  ],
+  "far_front_leg": [
+   595,
+   820
+  ],
+  "head": [
+   660,
+   620
+  ],
+  "near_back_leg": [
+   270,
+   820
+  ],
+  "near_front_leg": [
+   490,
+   820
+  ],
+  "tail": [
+   320,
+   520
+  ]
+ }
+}

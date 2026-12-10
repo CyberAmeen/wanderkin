@@ -445,6 +445,17 @@
   "crow>otter": "crowotter",
   "crow>hedgehog": "crowhog",
   "crow>deer": "crowdeer",
-  "crow>bear": "crowbear"
+  "crow>bear": "crowbear",
+  "fox>redpanda": "foxpanda",
+  "redpanda>raccoon": "pandacoon",
+  "raccoon>redpanda": "coonpanda",
+  "rabbit>redpanda": "rabbitpanda",
+  "squirrel>redpanda": "squirrelpanda",
+  "cat>redpanda": "catpanda",
+  "redpanda>cat": "pandacat",
+  "crow>redpanda": "crowpanda",
+  "redpanda>rabbit": "pandabun",
+  "redpanda>squirrel": "pandasquirrel",
+  "redpanda>crow": "pandacrow"
  }
 }

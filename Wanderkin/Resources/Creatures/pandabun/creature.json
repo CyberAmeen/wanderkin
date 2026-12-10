@@ -1,0 +1,41 @@
+{
+ "name": "pandabun",
+ "displayName": "Pandabun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 65,
+ "pivots": {
+  "body": [
+   485,
+   882
+  ],
+  "ears": [
+   480,
+   370
+  ],
+  "far_back_leg": [
+   400,
+   880
+  ],
+  "far_front_leg": [
+   560,
+   880
+  ],
+  "head": [
+   520,
+   550
+  ],
+  "near_back_leg": [
+   380,
+   885
+  ],
+  "near_front_leg": [
+   600,
+   885
+  ],
+  "tail": [
+   255,
+   830
+  ]
+ }
+}

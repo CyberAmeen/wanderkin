@@ -1,0 +1,41 @@
+{
+ "name": "rabbitpanda",
+ "displayName": "Rabbitpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 63,
+ "pivots": {
+  "body": [
+   531,
+   735
+  ],
+  "ears": [
+   640,
+   440
+  ],
+  "far_back_leg": [
+   464,
+   735
+  ],
+  "far_front_leg": [
+   766,
+   735
+  ],
+  "head": [
+   690,
+   560
+  ],
+  "near_back_leg": [
+   300,
+   735
+  ],
+  "near_front_leg": [
+   594,
+   735
+  ],
+  "tail": [
+   255,
+   560
+  ]
+ }
+}

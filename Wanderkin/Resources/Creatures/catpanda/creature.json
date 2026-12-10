@@ -1,0 +1,41 @@
+{
+ "name": "catpanda",
+ "displayName": "Catpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 109,
+ "pivots": {
+  "body": [
+   473,
+   790
+  ],
+  "ears": [
+   720,
+   425
+  ],
+  "far_back_leg": [
+   392,
+   790
+  ],
+  "far_front_leg": [
+   712,
+   790
+  ],
+  "head": [
+   650,
+   630
+  ],
+  "near_back_leg": [
+   232,
+   790
+  ],
+  "near_front_leg": [
+   555,
+   790
+  ],
+  "tail": [
+   290,
+   560
+  ]
+ }
+}
