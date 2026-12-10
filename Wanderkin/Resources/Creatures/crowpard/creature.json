@@ -1,0 +1,41 @@
+{
+ "name": "crowpard",
+ "displayName": "Crowpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 109,
+ "pivots": {
+  "body": [
+   499,
+   722
+  ],
+  "ears": [
+   800,
+   440
+  ],
+  "far_back_leg": [
+   405,
+   722
+  ],
+  "far_front_leg": [
+   762,
+   722
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   235,
+   722
+  ],
+  "near_front_leg": [
+   593,
+   722
+  ],
+  "tail": [
+   300,
+   520
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "coongolin",
+ "displayName": "Coongolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 100,
+ "pivots": {
+  "body": [
+   547,
+   770
+  ],
+  "ears": [
+   740,
+   455
+  ],
+  "far_back_leg": [
+   467,
+   770
+  ],
+  "far_front_leg": [
+   858,
+   770
+  ],
+  "head": [
+   690,
+   600
+  ],
+  "near_back_leg": [
+   242,
+   770
+  ],
+  "near_front_leg": [
+   620,
+   770
+  ],
+  "tail": [
+   310,
+   600
+  ]
+ }
+}

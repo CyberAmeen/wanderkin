@@ -1,0 +1,41 @@
+{
+ "name": "rabbitshell",
+ "displayName": "Rabbitshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 201,
+ "pivots": {
+  "body": [
+   501,
+   717
+  ],
+  "ears": [
+   660,
+   412
+  ],
+  "far_back_leg": [
+   405,
+   750
+  ],
+  "far_front_leg": [
+   725,
+   712
+  ],
+  "head": [
+   680,
+   540
+  ],
+  "near_back_leg": [
+   285,
+   735
+  ],
+  "near_front_leg": [
+   590,
+   670
+  ],
+  "tail": [
+   205,
+   690
+  ]
+ }
+}

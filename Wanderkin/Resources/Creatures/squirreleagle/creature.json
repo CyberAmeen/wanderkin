@@ -1,0 +1,41 @@
+{
+ "name": "squirreleagle",
+ "displayName": "Squirreleagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 126,
+ "pivots": {
+  "body": [
+   438,
+   811
+  ],
+  "crest": [
+   690,
+   330
+  ],
+  "far_leg": [
+   360,
+   812
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   650,
+   450
+  ],
+  "near_leg": [
+   515,
+   810
+  ],
+  "near_wing": [
+   580,
+   530
+  ],
+  "tail": [
+   420,
+   520
+  ]
+ }
+}

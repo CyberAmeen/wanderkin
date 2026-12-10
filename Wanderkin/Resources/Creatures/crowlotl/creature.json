@@ -1,0 +1,41 @@
+{
+ "name": "crowlotl",
+ "displayName": "Crowlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 65,
+ "pivots": {
+  "body": [
+   525,
+   680
+  ],
+  "ears": [
+   700,
+   520
+  ],
+  "far_back_leg": [
+   330,
+   680
+  ],
+  "far_front_leg": [
+   780,
+   680
+  ],
+  "head": [
+   720,
+   600
+  ],
+  "near_back_leg": [
+   400,
+   680
+  ],
+  "near_front_leg": [
+   590,
+   680
+  ],
+  "tail": [
+   310,
+   590
+  ]
+ }
+}

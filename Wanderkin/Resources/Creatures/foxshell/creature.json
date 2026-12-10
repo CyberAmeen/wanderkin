@@ -1,0 +1,41 @@
+{
+ "name": "foxshell",
+ "displayName": "Foxshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 205,
+ "pivots": {
+  "body": [
+   465,
+   636
+  ],
+  "ears": [
+   730,
+   410
+  ],
+  "far_back_leg": [
+   370,
+   668
+  ],
+  "far_front_leg": [
+   650,
+   615
+  ],
+  "head": [
+   620,
+   560
+  ],
+  "near_back_leg": [
+   280,
+   650
+  ],
+  "near_front_leg": [
+   560,
+   610
+  ],
+  "tail": [
+   232,
+   612
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "catlotl",
+ "displayName": "Catlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   542,
+   690
+  ],
+  "ears": [
+   690,
+   500
+  ],
+  "far_back_leg": [
+   475,
+   690
+  ],
+  "far_front_leg": [
+   725,
+   690
+  ],
+  "head": [
+   700,
+   580
+  ],
+  "near_back_leg": [
+   360,
+   690
+  ],
+  "near_front_leg": [
+   610,
+   690
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

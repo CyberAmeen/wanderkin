@@ -1,0 +1,41 @@
+{
+ "name": "rabbitgolin",
+ "displayName": "Rabbitgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "body": [
+   560,
+   745
+  ],
+  "ears": [
+   590,
+   410
+  ],
+  "far_back_leg": [
+   490,
+   748
+  ],
+  "far_front_leg": [
+   752,
+   735
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_back_leg": [
+   360,
+   742
+  ],
+  "near_front_leg": [
+   640,
+   754
+  ],
+  "tail": [
+   285,
+   620
+  ]
+ }
+}

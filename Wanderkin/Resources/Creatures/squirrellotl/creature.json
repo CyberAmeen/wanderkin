@@ -1,0 +1,41 @@
+{
+ "name": "squirrellotl",
+ "displayName": "Squirrellotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 93,
+ "pivots": {
+  "body": [
+   528,
+   735
+  ],
+  "ears": [
+   650,
+   470
+  ],
+  "far_back_leg": [
+   435,
+   735
+  ],
+  "far_front_leg": [
+   725,
+   735
+  ],
+  "head": [
+   640,
+   600
+  ],
+  "near_back_leg": [
+   355,
+   735
+  ],
+  "near_front_leg": [
+   598,
+   735
+  ],
+  "tail": [
+   300,
+   600
+  ]
+ }
+}

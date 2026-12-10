@@ -1,0 +1,41 @@
+{
+ "name": "squirrelgolin",
+ "displayName": "Squirrelgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   542,
+   765
+  ],
+  "ears": [
+   700,
+   450
+  ],
+  "far_back_leg": [
+   465,
+   765
+  ],
+  "far_front_leg": [
+   797,
+   765
+  ],
+  "head": [
+   690,
+   570
+  ],
+  "near_back_leg": [
+   278,
+   765
+  ],
+  "near_front_leg": [
+   629,
+   765
+  ],
+  "tail": [
+   300,
+   520
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "catpard",
+ "displayName": "Catpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 125,
+ "pivots": {
+  "body": [
+   522,
+   722
+  ],
+  "ears": [
+   730,
+   450
+  ],
+  "far_back_leg": [
+   440,
+   722
+  ],
+  "far_front_leg": [
+   790,
+   722
+  ],
+  "head": [
+   700,
+   590
+  ],
+  "near_back_leg": [
+   245,
+   722
+  ],
+  "near_front_leg": [
+   615,
+   722
+  ],
+  "tail": [
+   290,
+   540
+  ]
+ }
+}

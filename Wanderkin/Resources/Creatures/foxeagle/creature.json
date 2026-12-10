@@ -1,0 +1,41 @@
+{
+ "name": "foxeagle",
+ "displayName": "Foxeagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 146,
+ "pivots": {
+  "body": [
+   580,
+   785
+  ],
+  "crest": [
+   720,
+   295
+  ],
+  "far_leg": [
+   520,
+   785
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   620,
+   450
+  ],
+  "near_leg": [
+   640,
+   785
+  ],
+  "near_wing": [
+   590,
+   480
+  ],
+  "tail": [
+   420,
+   760
+  ]
+ }
+}

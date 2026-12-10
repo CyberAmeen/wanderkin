@@ -1,0 +1,41 @@
+{
+ "name": "coonshell",
+ "displayName": "Coonshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 176,
+ "pivots": {
+  "body": [
+   520,
+   618
+  ],
+  "ears": [
+   760,
+   425
+  ],
+  "far_back_leg": [
+   400,
+   655
+  ],
+  "far_front_leg": [
+   720,
+   595
+  ],
+  "head": [
+   680,
+   540
+  ],
+  "near_back_leg": [
+   320,
+   620
+  ],
+  "near_front_leg": [
+   640,
+   600
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "squirrelpard",
+ "displayName": "Squirrelpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 111,
+ "pivots": {
+  "body": [
+   492,
+   760
+  ],
+  "ears": [
+   720,
+   470
+  ],
+  "far_back_leg": [
+   394,
+   760
+  ],
+  "far_front_leg": [
+   751,
+   760
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   240,
+   760
+  ],
+  "near_front_leg": [
+   581,
+   760
+  ],
+  "tail": [
+   420,
+   520
+  ]
+ }
+}

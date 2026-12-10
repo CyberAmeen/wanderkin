@@ -1,0 +1,41 @@
+{
+ "name": "cateagle",
+ "displayName": "Cateagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 130,
+ "pivots": {
+  "body": [
+   572,
+   805
+  ],
+  "crest": [
+   700,
+   295
+  ],
+  "far_leg": [
+   505,
+   805
+  ],
+  "far_wing": [
+   540,
+   600
+  ],
+  "head": [
+   650,
+   440
+  ],
+  "near_leg": [
+   640,
+   805
+  ],
+  "near_wing": [
+   600,
+   520
+  ],
+  "tail": [
+   330,
+   790
+  ]
+ }
+}

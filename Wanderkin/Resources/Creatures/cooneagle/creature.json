@@ -1,0 +1,41 @@
+{
+ "name": "cooneagle",
+ "displayName": "Cooneagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 130,
+ "pivots": {
+  "body": [
+   575,
+   795
+  ],
+  "crest": [
+   750,
+   240
+  ],
+  "far_leg": [
+   500,
+   795
+  ],
+  "far_wing": [
+   540,
+   560
+  ],
+  "head": [
+   660,
+   400
+  ],
+  "near_leg": [
+   650,
+   795
+  ],
+  "near_wing": [
+   600,
+   460
+  ],
+  "tail": [
+   380,
+   770
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "catgolin",
+ "displayName": "Catgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 98,
+ "pivots": {
+  "body": [
+   495,
+   745
+  ],
+  "ears": [
+   700,
+   420
+  ],
+  "far_back_leg": [
+   408,
+   745
+  ],
+  "far_front_leg": [
+   796,
+   745
+  ],
+  "head": [
+   700,
+   570
+  ],
+  "near_back_leg": [
+   220,
+   745
+  ],
+  "near_front_leg": [
+   555,
+   745
+  ],
+  "tail": [
+   255,
+   560
+  ]
+ }
+}
