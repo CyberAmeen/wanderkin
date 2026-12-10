@@ -1,0 +1,41 @@
+{
+ "name": "owldeer",
+ "displayName": "Owldeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 250,
+ "pivots": {
+  "body": [
+   462,
+   701
+  ],
+  "ears": [
+   700,
+   310
+  ],
+  "far_back_leg": [
+   350,
+   705
+  ],
+  "far_front_leg": [
+   665,
+   700
+  ],
+  "head": [
+   690,
+   510
+  ],
+  "near_back_leg": [
+   265,
+   700
+  ],
+  "near_front_leg": [
+   570,
+   700
+  ],
+  "tail": [
+   240,
+   600
+  ]
+ }
+}

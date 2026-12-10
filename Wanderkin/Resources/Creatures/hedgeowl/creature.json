@@ -1,0 +1,41 @@
+{
+ "name": "hedgeowl",
+ "displayName": "Hedgeowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   510,
+   840
+  ],
+  "crest": [
+   640,
+   295
+  ],
+  "far_leg": [
+   430,
+   840
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   500
+  ],
+  "near_leg": [
+   590,
+   840
+  ],
+  "near_wing": [
+   440,
+   520
+  ],
+  "tail": [
+   235,
+   820
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "batotter",
+ "displayName": "Batotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 119,
+ "pivots": {
+  "body": [
+   536,
+   695
+  ],
+  "ears": [
+   740,
+   470
+  ],
+  "far_back_leg": [
+   475,
+   705
+  ],
+  "far_front_leg": [
+   720,
+   675
+  ],
+  "head": [
+   700,
+   615
+  ],
+  "near_back_leg": [
+   335,
+   705
+  ],
+  "near_front_leg": [
+   615,
+   695
+  ],
+  "tail": [
+   310,
+   660
+  ]
+ }
+}

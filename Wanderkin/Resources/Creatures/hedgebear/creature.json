@@ -1,0 +1,41 @@
+{
+ "name": "hedgebear",
+ "displayName": "Hedgebear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 124,
+ "pivots": {
+  "body": [
+   441,
+   719
+  ],
+  "ears": [
+   668,
+   438
+  ],
+  "far_back_leg": [
+   355,
+   725
+  ],
+  "far_front_leg": [
+   550,
+   725
+  ],
+  "head": [
+   660,
+   575
+  ],
+  "near_back_leg": [
+   190,
+   720
+  ],
+  "near_front_leg": [
+   670,
+   705
+  ],
+  "tail": [
+   140,
+   610
+  ]
+ }
+}

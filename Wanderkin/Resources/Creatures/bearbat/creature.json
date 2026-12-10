@@ -1,0 +1,41 @@
+{
+ "name": "bearbat",
+ "displayName": "Bearbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   495,
+   852
+  ],
+  "crest": [
+   660,
+   330
+  ],
+  "far_leg": [
+   400,
+   855
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   660,
+   550
+  ],
+  "near_leg": [
+   590,
+   850
+  ],
+  "near_wing": [
+   500,
+   470
+  ],
+  "tail": [
+   165,
+   608
+  ]
+ }
+}

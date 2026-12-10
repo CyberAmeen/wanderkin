@@ -1,0 +1,41 @@
+{
+ "name": "batdeer",
+ "displayName": "Batdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 251,
+ "pivots": {
+  "body": [
+   464,
+   705
+  ],
+  "ears": [
+   700,
+   335
+  ],
+  "far_back_leg": [
+   355,
+   710
+  ],
+  "far_front_leg": [
+   670,
+   700
+  ],
+  "head": [
+   680,
+   470
+  ],
+  "near_back_leg": [
+   250,
+   710
+  ],
+  "near_front_leg": [
+   580,
+   700
+  ],
+  "tail": [
+   270,
+   560
+  ]
+ }
+}

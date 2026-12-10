@@ -1,0 +1,41 @@
+{
+ "name": "deerotter",
+ "displayName": "Deerotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 97,
+ "pivots": {
+  "body": [
+   478,
+   731
+  ],
+  "ears": [
+   640,
+   500
+  ],
+  "far_back_leg": [
+   490,
+   738
+  ],
+  "far_front_leg": [
+   600,
+   728
+  ],
+  "head": [
+   650,
+   630
+  ],
+  "near_back_leg": [
+   345,
+   728
+  ],
+  "near_front_leg": [
+   720,
+   705
+  ],
+  "tail": [
+   300,
+   700
+  ]
+ }
+}

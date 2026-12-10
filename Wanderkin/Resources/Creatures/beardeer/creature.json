@@ -1,0 +1,41 @@
+{
+ "name": "beardeer",
+ "displayName": "Beardeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 250,
+ "pivots": {
+  "body": [
+   452,
+   702
+  ],
+  "ears": [
+   680,
+   370
+  ],
+  "far_back_leg": [
+   342,
+   710
+  ],
+  "far_front_leg": [
+   545,
+   700
+  ],
+  "head": [
+   660,
+   512
+  ],
+  "near_back_leg": [
+   260,
+   700
+  ],
+  "near_front_leg": [
+   660,
+   700
+  ],
+  "tail": [
+   272,
+   560
+  ]
+ }
+}

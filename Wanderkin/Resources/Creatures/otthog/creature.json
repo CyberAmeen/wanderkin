@@ -1,0 +1,41 @@
+{
+ "name": "otthog",
+ "displayName": "Otthog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 80,
+ "pivots": {
+  "body": [
+   515,
+   704
+  ],
+  "ears": [
+   610,
+   505
+  ],
+  "far_back_leg": [
+   425,
+   712
+  ],
+  "far_front_leg": [
+   730,
+   692
+  ],
+  "head": [
+   640,
+   630
+  ],
+  "near_back_leg": [
+   325,
+   712
+  ],
+  "near_front_leg": [
+   580,
+   702
+  ],
+  "tail": [
+   260,
+   660
+  ]
+ }
+}

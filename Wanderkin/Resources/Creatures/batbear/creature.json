@@ -1,0 +1,41 @@
+{
+ "name": "batbear",
+ "displayName": "Batbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 170,
+ "pivots": {
+  "body": [
+   460,
+   720
+  ],
+  "ears": [
+   730,
+   410
+  ],
+  "far_back_leg": [
+   370,
+   725
+  ],
+  "far_front_leg": [
+   720,
+   705
+  ],
+  "head": [
+   680,
+   565
+  ],
+  "near_back_leg": [
+   200,
+   725
+  ],
+  "near_front_leg": [
+   550,
+   725
+  ],
+  "tail": [
+   165,
+   630
+  ]
+ }
+}

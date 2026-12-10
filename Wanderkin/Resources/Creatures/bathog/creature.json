@@ -1,0 +1,41 @@
+{
+ "name": "bathog",
+ "displayName": "Bathog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   489,
+   760
+  ],
+  "ears": [
+   700,
+   515
+  ],
+  "far_back_leg": [
+   405,
+   762
+  ],
+  "far_front_leg": [
+   730,
+   752
+  ],
+  "head": [
+   660,
+   710
+  ],
+  "near_back_leg": [
+   270,
+   762
+  ],
+  "near_front_leg": [
+   550,
+   762
+  ],
+  "tail": [
+   190,
+   650
+  ]
+ }
+}

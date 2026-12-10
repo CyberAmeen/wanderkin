@@ -1,0 +1,41 @@
+{
+ "name": "owlotter",
+ "displayName": "Owlotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 131,
+ "pivots": {
+  "body": [
+   470,
+   691
+  ],
+  "ears": [
+   740,
+   410
+  ],
+  "far_back_leg": [
+   465,
+   695
+  ],
+  "far_front_leg": [
+   760,
+   655
+  ],
+  "head": [
+   700,
+   585
+  ],
+  "near_back_leg": [
+   315,
+   692
+  ],
+  "near_front_leg": [
+   630,
+   685
+  ],
+  "tail": [
+   300,
+   640
+  ]
+ }
+}

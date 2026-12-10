@@ -1,0 +1,41 @@
+{
+ "name": "ottbat",
+ "displayName": "Ottbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   440,
+   795
+  ],
+  "crest": [
+   505,
+   335
+  ],
+  "far_leg": [
+   330,
+   795
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   600,
+   510
+  ],
+  "near_leg": [
+   550,
+   795
+  ],
+  "near_wing": [
+   470,
+   500
+  ],
+  "tail": [
+   150,
+   830
+  ]
+ }
+}
