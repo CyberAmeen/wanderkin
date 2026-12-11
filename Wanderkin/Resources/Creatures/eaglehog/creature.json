@@ -1,0 +1,41 @@
+{
+ "name": "eaglehog",
+ "displayName": "Eaglehog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 73,
+ "pivots": {
+  "body": [
+   484,
+   755
+  ],
+  "ears": [
+   117,
+   325
+  ],
+  "far_back_leg": [
+   420,
+   755
+  ],
+  "far_front_leg": [
+   555,
+   755
+  ],
+  "head": [
+   700,
+   700
+  ],
+  "near_back_leg": [
+   250,
+   755
+  ],
+  "near_front_leg": [
+   710,
+   755
+  ],
+  "tail": [
+   117,
+   305
+  ]
+ }
+}

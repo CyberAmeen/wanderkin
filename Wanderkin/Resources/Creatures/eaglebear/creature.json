@@ -1,0 +1,41 @@
+{
+ "name": "eaglebear",
+ "displayName": "Eaglebear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 146,
+ "pivots": {
+  "body": [
+   452,
+   700
+  ],
+  "ears": [
+   137,
+   310
+  ],
+  "far_back_leg": [
+   210,
+   700
+  ],
+  "far_front_leg": [
+   520,
+   700
+  ],
+  "head": [
+   620,
+   560
+  ],
+  "near_back_leg": [
+   360,
+   700
+  ],
+  "near_front_leg": [
+   720,
+   700
+  ],
+  "tail": [
+   117,
+   310
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "eaglefox",
+ "displayName": "Eaglefox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 144,
+ "pivots": {
+  "body": [
+   594,
+   658
+  ],
+  "ears": [
+   700,
+   445
+  ],
+  "far_back_leg": [
+   545,
+   660
+  ],
+  "far_front_leg": [
+   680,
+   660
+  ],
+  "head": [
+   690,
+   590
+  ],
+  "near_back_leg": [
+   390,
+   660
+  ],
+  "near_front_leg": [
+   760,
+   650
+  ],
+  "tail": [
+   330,
+   580
+  ]
+ }
+}

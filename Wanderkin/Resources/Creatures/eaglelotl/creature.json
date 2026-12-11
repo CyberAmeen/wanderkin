@@ -1,0 +1,41 @@
+{
+ "name": "eaglelotl",
+ "displayName": "Eaglelotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 91,
+ "pivots": {
+  "body": [
+   552,
+   675
+  ],
+  "ears": [
+   660,
+   560
+  ],
+  "far_back_leg": [
+   360,
+   675
+  ],
+  "far_front_leg": [
+   630,
+   675
+  ],
+  "head": [
+   740,
+   600
+  ],
+  "near_back_leg": [
+   480,
+   675
+  ],
+  "near_front_leg": [
+   740,
+   675
+  ],
+  "tail": [
+   420,
+   560
+  ]
+ }
+}

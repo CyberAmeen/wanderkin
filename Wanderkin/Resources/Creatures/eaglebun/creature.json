@@ -1,0 +1,41 @@
+{
+ "name": "eaglebun",
+ "displayName": "Eaglebun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 155,
+ "pivots": {
+  "body": [
+   445,
+   622
+  ],
+  "ears": [
+   540,
+   360
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   625,
+   800
+  ],
+  "head": [
+   620,
+   540
+  ],
+  "near_back_leg": [
+   440,
+   900
+  ],
+  "near_front_leg": [
+   715,
+   790
+  ],
+  "tail": [
+   270,
+   760
+  ]
+ }
+}

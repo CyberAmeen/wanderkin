@@ -1,0 +1,41 @@
+{
+ "name": "eaglecoon",
+ "displayName": "Eaglecoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 107,
+ "pivots": {
+  "body": [
+   519,
+   668
+  ],
+  "ears": [
+   690,
+   445
+  ],
+  "far_back_leg": [
+   460,
+   670
+  ],
+  "far_front_leg": [
+   575,
+   670
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   340,
+   670
+  ],
+  "near_front_leg": [
+   700,
+   660
+  ],
+  "tail": [
+   300,
+   600
+  ]
+ }
+}
