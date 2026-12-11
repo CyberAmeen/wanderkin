@@ -1,0 +1,41 @@
+{
+ "name": "axocoon",
+ "displayName": "Axocoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 105,
+ "pivots": {
+  "body": [
+   552,
+   646
+  ],
+  "ears": [
+   690,
+   455
+  ],
+  "far_back_leg": [
+   335,
+   646
+  ],
+  "far_front_leg": [
+   640,
+   646
+  ],
+  "head": [
+   662,
+   562
+  ],
+  "near_back_leg": [
+   490,
+   646
+  ],
+  "near_front_leg": [
+   742,
+   648
+  ],
+  "tail": [
+   288,
+   560
+  ]
+ }
+}

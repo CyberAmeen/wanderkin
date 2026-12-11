@@ -544,6 +544,23 @@
     "redpanda>seaturtle": "pandashell",
     "redpanda>eagle": "pandaeagle",
     "redpanda>snowleopard": "pandapard",
-    "redpanda>pangolin": "pandagolin"
+    "redpanda>pangolin": "pandagolin",
+    "axolotl>fox": "axofox",
+    "axolotl>raccoon": "axocoon",
+    "axolotl>rabbit": "axobun",
+    "axolotl>squirrel": "axosquirrel",
+    "axolotl>cat": "axocat",
+    "axolotl>crow": "axocrow",
+    "axolotl>owl": "axoowl",
+    "axolotl>bat": "axobat",
+    "axolotl>otter": "axootter",
+    "axolotl>hedgehog": "axohog",
+    "axolotl>deer": "axodeer",
+    "axolotl>bear": "axobear",
+    "axolotl>redpanda": "axopanda",
+    "axolotl>seaturtle": "axoshell",
+    "axolotl>eagle": "axoeagle",
+    "axolotl>snowleopard": "axopard",
+    "axolotl>pangolin": "axogolin"
  }
 }

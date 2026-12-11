@@ -1,0 +1,41 @@
+{
+ "name": "axobun",
+ "displayName": "Axobun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 219,
+ "pivots": {
+  "body": [
+   402,
+   592
+  ],
+  "ears": [
+   620,
+   420
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   550,
+   730
+  ],
+  "head": [
+   600,
+   590
+  ],
+  "near_back_leg": [
+   400,
+   906
+  ],
+  "near_front_leg": [
+   660,
+   730
+  ],
+  "tail": [
+   285,
+   840
+  ]
+ }
+}

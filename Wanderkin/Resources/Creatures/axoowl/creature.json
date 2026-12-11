@@ -1,0 +1,41 @@
+{
+ "name": "axoowl",
+ "displayName": "Axoowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   505,
+   840
+  ],
+  "crest": [
+   640,
+   300
+  ],
+  "far_leg": [
+   420,
+   840
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   490
+  ],
+  "near_leg": [
+   590,
+   840
+  ],
+  "near_wing": [
+   560,
+   500
+  ],
+  "tail": [
+   380,
+   780
+  ]
+ }
+}

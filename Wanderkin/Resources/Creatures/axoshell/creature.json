@@ -1,0 +1,41 @@
+{
+ "name": "axoshell",
+ "displayName": "Axoshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 213,
+ "pivots": {
+  "body": [
+   500,
+   634
+  ],
+  "ears": [
+   760,
+   378
+  ],
+  "far_back_leg": [
+   380,
+   665
+  ],
+  "far_front_leg": [
+   700,
+   600
+  ],
+  "head": [
+   640,
+   580
+  ],
+  "near_back_leg": [
+   300,
+   640
+  ],
+  "near_front_leg": [
+   620,
+   630
+  ],
+  "tail": [
+   175,
+   568
+  ]
+ }
+}

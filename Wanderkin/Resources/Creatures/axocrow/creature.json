@@ -1,0 +1,41 @@
+{
+ "name": "axocrow",
+ "displayName": "Axocrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 134,
+ "pivots": {
+  "body": [
+   520,
+   792
+  ],
+  "crest": [
+   690,
+   335
+  ],
+  "far_leg": [
+   450,
+   785
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   650,
+   500
+  ],
+  "near_leg": [
+   590,
+   800
+  ],
+  "near_wing": [
+   610,
+   520
+  ],
+  "tail": [
+   420,
+   760
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "axodeer",
+ "displayName": "Axodeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 251,
+ "pivots": {
+  "body": [
+   458,
+   700
+  ],
+  "ears": [
+   650,
+   340
+  ],
+  "far_back_leg": [
+   250,
+   700
+  ],
+  "far_front_leg": [
+   540,
+   700
+  ],
+  "head": [
+   660,
+   490
+  ],
+  "near_back_leg": [
+   360,
+   700
+  ],
+  "near_front_leg": [
+   680,
+   700
+  ],
+  "tail": [
+   320,
+   520
+  ]
+ }
+}

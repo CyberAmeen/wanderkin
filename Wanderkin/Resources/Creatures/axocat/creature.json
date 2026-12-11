@@ -1,0 +1,41 @@
+{
+ "name": "axocat",
+ "displayName": "Axocat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 148,
+ "pivots": {
+  "body": [
+   515,
+   655
+  ],
+  "ears": [
+   730,
+   452
+  ],
+  "far_back_leg": [
+   320,
+   655
+  ],
+  "far_front_leg": [
+   600,
+   655
+  ],
+  "head": [
+   680,
+   575
+  ],
+  "near_back_leg": [
+   420,
+   655
+  ],
+  "near_front_leg": [
+   720,
+   655
+  ],
+  "tail": [
+   395,
+   580
+  ]
+ }
+}
