@@ -1,0 +1,41 @@
+{
+ "name": "bearpard",
+ "displayName": "Bearpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 114,
+ "pivots": {
+  "body": [
+   592,
+   648
+  ],
+  "ears": [
+   748,
+   398
+  ],
+  "far_back_leg": [
+   510,
+   655
+  ],
+  "far_front_leg": [
+   680,
+   645
+  ],
+  "head": [
+   745,
+   570
+  ],
+  "near_back_leg": [
+   380,
+   645
+  ],
+  "near_front_leg": [
+   800,
+   645
+  ],
+  "tail": [
+   310,
+   580
+  ]
+ }
+}

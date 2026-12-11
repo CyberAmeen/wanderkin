@@ -1,0 +1,41 @@
+{
+ "name": "owllotl",
+ "displayName": "Owllotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 91,
+ "pivots": {
+  "body": [
+   565,
+   658
+  ],
+  "ears": [
+   690,
+   500
+  ],
+  "far_back_leg": [
+   515,
+   665
+  ],
+  "far_front_leg": [
+   625,
+   665
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   390,
+   655
+  ],
+  "near_front_leg": [
+   730,
+   645
+  ],
+  "tail": [
+   350,
+   590
+  ]
+ }
+}

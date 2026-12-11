@@ -1,0 +1,41 @@
+{
+ "name": "deergolin",
+ "displayName": "Deergolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 104,
+ "pivots": {
+  "body": [
+   578,
+   696
+  ],
+  "ears": [
+   700,
+   486
+  ],
+  "far_back_leg": [
+   515,
+   695
+  ],
+  "far_front_leg": [
+   655,
+   685
+  ],
+  "head": [
+   690,
+   560
+  ],
+  "near_back_leg": [
+   380,
+   695
+  ],
+  "near_front_leg": [
+   760,
+   707
+  ],
+  "tail": [
+   330,
+   660
+  ]
+ }
+}

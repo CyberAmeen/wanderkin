@@ -1,0 +1,41 @@
+{
+ "name": "bearlotl",
+ "displayName": "Bearlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 83,
+ "pivots": {
+  "body": [
+   569,
+   675
+  ],
+  "ears": [
+   694,
+   474
+  ],
+  "far_back_leg": [
+   520,
+   685
+  ],
+  "far_front_leg": [
+   638,
+   677
+  ],
+  "head": [
+   680,
+   620
+  ],
+  "near_back_leg": [
+   392,
+   677
+  ],
+  "near_front_leg": [
+   725,
+   660
+  ],
+  "tail": [
+   350,
+   600
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "hedgepard",
+ "displayName": "Hedgepard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 99,
+ "pivots": {
+  "body": [
+   574,
+   648
+  ],
+  "ears": [
+   750,
+   503
+  ],
+  "far_back_leg": [
+   515,
+   655
+  ],
+  "far_front_leg": [
+   650,
+   655
+  ],
+  "head": [
+   732,
+   600
+  ],
+  "near_back_leg": [
+   388,
+   645
+  ],
+  "near_front_leg": [
+   742,
+   635
+  ],
+  "tail": [
+   338,
+   580
+  ]
+ }
+}

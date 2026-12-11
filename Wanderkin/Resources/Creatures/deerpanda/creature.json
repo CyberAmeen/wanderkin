@@ -1,0 +1,41 @@
+{
+ "name": "deerpanda",
+ "displayName": "Deerpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 186,
+ "pivots": {
+  "body": [
+   567,
+   696
+  ],
+  "ears": [
+   636,
+   468
+  ],
+  "far_back_leg": [
+   488,
+   705
+  ],
+  "far_front_leg": [
+   655,
+   695
+  ],
+  "head": [
+   660,
+   580
+  ],
+  "near_back_leg": [
+   355,
+   695
+  ],
+  "near_front_leg": [
+   770,
+   690
+  ],
+  "tail": [
+   325,
+   600
+  ]
+ }
+}

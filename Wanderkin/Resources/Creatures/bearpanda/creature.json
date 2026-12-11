@@ -1,0 +1,41 @@
+{
+ "name": "bearpanda",
+ "displayName": "Bearpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 130,
+ "pivots": {
+  "body": [
+   562,
+   670
+  ],
+  "ears": [
+   690,
+   420
+  ],
+  "far_back_leg": [
+   502,
+   667
+  ],
+  "far_front_leg": [
+   630,
+   667
+  ],
+  "head": [
+   690,
+   550
+  ],
+  "near_back_leg": [
+   370,
+   665
+  ],
+  "near_front_leg": [
+   745,
+   680
+  ],
+  "tail": [
+   325,
+   580
+  ]
+ }
+}

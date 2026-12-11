@@ -1,0 +1,41 @@
+{
+ "name": "deerlotl",
+ "displayName": "Deerlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 95,
+ "pivots": {
+  "body": [
+   542,
+   683
+  ],
+  "ears": [
+   690,
+   540
+  ],
+  "far_back_leg": [
+   500,
+   673
+  ],
+  "far_front_leg": [
+   620,
+   667
+  ],
+  "head": [
+   720,
+   600
+  ],
+  "near_back_leg": [
+   390,
+   673
+  ],
+  "near_front_leg": [
+   735,
+   702
+  ],
+  "tail": [
+   355,
+   610
+  ]
+ }
+}

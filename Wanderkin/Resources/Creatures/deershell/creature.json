@@ -1,0 +1,41 @@
+{
+ "name": "deershell",
+ "displayName": "Deershell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 190,
+ "pivots": {
+  "body": [
+   530,
+   680
+  ],
+  "ears": [
+   690,
+   492
+  ],
+  "far_back_leg": [
+   410,
+   705
+  ],
+  "far_front_leg": [
+   732,
+   672
+  ],
+  "head": [
+   700,
+   640
+  ],
+  "near_back_leg": [
+   330,
+   682
+  ],
+  "near_front_leg": [
+   650,
+   662
+  ],
+  "tail": [
+   245,
+   670
+  ]
+ }
+}
