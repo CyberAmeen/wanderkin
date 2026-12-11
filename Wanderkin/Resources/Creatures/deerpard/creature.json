@@ -1,0 +1,41 @@
+{
+ "name": "deerpard",
+ "displayName": "Deerpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 143,
+ "pivots": {
+  "body": [
+   570,
+   669
+  ],
+  "ears": [
+   698,
+   450
+  ],
+  "far_back_leg": [
+   515,
+   670
+  ],
+  "far_front_leg": [
+   650,
+   665
+  ],
+  "head": [
+   700,
+   500
+  ],
+  "near_back_leg": [
+   370,
+   665
+  ],
+  "near_front_leg": [
+   745,
+   677
+  ],
+  "tail": [
+   325,
+   610
+  ]
+ }
+}

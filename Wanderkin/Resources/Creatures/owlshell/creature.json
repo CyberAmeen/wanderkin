@@ -1,0 +1,41 @@
+{
+ "name": "owlshell",
+ "displayName": "Owlshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 142,
+ "pivots": {
+  "body": [
+   544,
+   652
+  ],
+  "ears": [
+   780,
+   398
+  ],
+  "far_back_leg": [
+   370,
+   665
+  ],
+  "far_front_leg": [
+   815,
+   660
+  ],
+  "head": [
+   700,
+   620
+  ],
+  "near_back_leg": [
+   300,
+   640
+  ],
+  "near_front_leg": [
+   690,
+   645
+  ],
+  "tail": [
+   175,
+   568
+  ]
+ }
+}

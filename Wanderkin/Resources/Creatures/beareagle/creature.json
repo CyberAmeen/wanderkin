@@ -1,0 +1,41 @@
+{
+ "name": "beareagle",
+ "displayName": "Beareagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 104,
+ "pivots": {
+  "body": [
+   570,
+   788
+  ],
+  "crest": [
+   690,
+   290
+  ],
+  "far_leg": [
+   465,
+   795
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   680,
+   480
+  ],
+  "near_leg": [
+   675,
+   780
+  ],
+  "near_wing": [
+   620,
+   470
+  ],
+  "tail": [
+   300,
+   760
+  ]
+ }
+}

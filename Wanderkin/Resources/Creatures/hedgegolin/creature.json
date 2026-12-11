@@ -1,0 +1,41 @@
+{
+ "name": "hedgegolin",
+ "displayName": "Hedgegolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 114,
+ "pivots": {
+  "body": [
+   660,
+   640
+  ],
+  "ears": [
+   787,
+   540
+  ],
+  "far_back_leg": [
+   630,
+   645
+  ],
+  "far_front_leg": [
+   735,
+   635
+  ],
+  "head": [
+   790,
+   612
+  ],
+  "near_back_leg": [
+   455,
+   650
+  ],
+  "near_front_leg": [
+   820,
+   630
+  ],
+  "tail": [
+   430,
+   620
+  ]
+ }
+}

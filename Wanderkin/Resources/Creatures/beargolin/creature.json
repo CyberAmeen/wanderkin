@@ -1,0 +1,41 @@
+{
+ "name": "beargolin",
+ "displayName": "Beargolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 115,
+ "pivots": {
+  "body": [
+   589,
+   661
+  ],
+  "ears": [
+   730,
+   408
+  ],
+  "far_back_leg": [
+   525,
+   665
+  ],
+  "far_front_leg": [
+   650,
+   655
+  ],
+  "head": [
+   730,
+   520
+  ],
+  "near_back_leg": [
+   410,
+   655
+  ],
+  "near_front_leg": [
+   770,
+   670
+  ],
+  "tail": [
+   345,
+   620
+  ]
+ }
+}

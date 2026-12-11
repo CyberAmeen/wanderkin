@@ -514,6 +514,25 @@
   "bear>bat": "bearbat",
   "bear>otter": "bearotter",
   "bear>hedgehog": "bearhog",
-  "bear>deer": "beardeer"
+  "bear>deer": "beardeer",
+    "hedgehog>snowleopard": "hedgepard",
+    "hedgehog>pangolin": "hedgegolin",
+    "deer>redpanda": "deerpanda",
+    "deer>axolotl": "deerlotl",
+    "deer>seaturtle": "deershell",
+    "deer>eagle": "deereagle",
+    "deer>snowleopard": "deerpard",
+    "deer>pangolin": "deergolin",
+    "bear>redpanda": "bearpanda",
+    "bear>axolotl": "bearlotl",
+    "bear>seaturtle": "bearshell",
+    "bear>eagle": "beareagle",
+    "bear>snowleopard": "bearpard",
+    "bear>pangolin": "beargolin",
+    "owl>pangolin": "owlgolin",
+    "owl>axolotl": "owllotl",
+    "owl>seaturtle": "owlshell",
+    "owl>eagle": "owleagle",
+    "owl>snowleopard": "owlpard"
  }
 }

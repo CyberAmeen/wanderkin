@@ -1,0 +1,41 @@
+{
+ "name": "bearshell",
+ "displayName": "Bearshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 180,
+ "pivots": {
+  "body": [
+   500,
+   676
+  ],
+  "ears": [
+   685,
+   438
+  ],
+  "far_back_leg": [
+   390,
+   705
+  ],
+  "far_front_leg": [
+   690,
+   675
+  ],
+  "head": [
+   680,
+   640
+  ],
+  "near_back_leg": [
+   300,
+   665
+  ],
+  "near_front_leg": [
+   620,
+   660
+  ],
+  "tail": [
+   175,
+   648
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "owleagle",
+ "displayName": "Owleagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 108,
+ "pivots": {
+  "body": [
+   600,
+   838
+  ],
+  "crest": [
+   720,
+   280
+  ],
+  "far_leg": [
+   500,
+   838
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   700,
+   450
+  ],
+  "near_leg": [
+   700,
+   838
+  ],
+  "near_wing": [
+   600,
+   430
+  ],
+  "tail": [
+   320,
+   780
+  ]
+ }
+}

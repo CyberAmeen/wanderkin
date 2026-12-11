@@ -1,0 +1,41 @@
+{
+ "name": "owlgolin",
+ "displayName": "Owlgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   610,
+   664
+  ],
+  "ears": [
+   760,
+   430
+  ],
+  "far_back_leg": [
+   550,
+   670
+  ],
+  "far_front_leg": [
+   665,
+   665
+  ],
+  "head": [
+   720,
+   570
+  ],
+  "near_back_leg": [
+   445,
+   665
+  ],
+  "near_front_leg": [
+   780,
+   655
+  ],
+  "tail": [
+   390,
+   640
+  ]
+ }
+}

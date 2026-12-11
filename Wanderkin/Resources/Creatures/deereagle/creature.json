@@ -1,0 +1,41 @@
+{
+ "name": "deereagle",
+ "displayName": "Deereagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 128,
+ "pivots": {
+  "body": [
+   545,
+   802
+  ],
+  "crest": [
+   700,
+   320
+  ],
+  "far_leg": [
+   395,
+   805
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   660,
+   490
+  ],
+  "near_leg": [
+   695,
+   800
+  ],
+  "near_wing": [
+   640,
+   540
+  ],
+  "tail": [
+   352,
+   742
+  ]
+ }
+}
