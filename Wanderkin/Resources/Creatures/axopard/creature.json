@@ -1,0 +1,41 @@
+{
+ "name": "axopard",
+ "displayName": "Axopard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 117,
+ "pivots": {
+  "body": [
+   551,
+   649
+  ],
+  "ears": [
+   700,
+   450
+  ],
+  "far_back_leg": [
+   285,
+   652
+  ],
+  "far_front_leg": [
+   655,
+   650
+  ],
+  "head": [
+   650,
+   560
+  ],
+  "near_back_leg": [
+   505,
+   650
+  ],
+  "near_front_leg": [
+   760,
+   645
+  ],
+  "tail": [
+   370,
+   560
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "axobear",
+ "displayName": "Axobear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 133,
+ "pivots": {
+  "body": [
+   444,
+   756
+  ],
+  "ears": [
+   700,
+   392
+  ],
+  "far_back_leg": [
+   375,
+   760
+  ],
+  "far_front_leg": [
+   660,
+   755
+  ],
+  "head": [
+   660,
+   540
+  ],
+  "near_back_leg": [
+   200,
+   755
+  ],
+  "near_front_leg": [
+   540,
+   755
+  ],
+  "tail": [
+   180,
+   560
+  ]
+ }
+}

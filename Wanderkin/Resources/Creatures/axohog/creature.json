@@ -1,0 +1,41 @@
+{
+ "name": "axohog",
+ "displayName": "Axohog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   474,
+   783
+  ],
+  "ears": [
+   790,
+   450
+  ],
+  "far_back_leg": [
+   390,
+   785
+  ],
+  "far_front_leg": [
+   680,
+   782
+  ],
+  "head": [
+   680,
+   660
+  ],
+  "near_back_leg": [
+   255,
+   782
+  ],
+  "near_front_leg": [
+   570,
+   782
+  ],
+  "tail": [
+   180,
+   600
+  ]
+ }
+}

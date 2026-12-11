@@ -1,0 +1,41 @@
+{
+ "name": "axosquirrel",
+ "displayName": "Axosquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 83,
+ "pivots": {
+  "body": [
+   292,
+   412
+  ],
+  "ears": [
+   620,
+   335
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   620,
+   535
+  ],
+  "near_back_leg": [
+   500,
+   836
+  ],
+  "near_front_leg": [
+   670,
+   810
+  ],
+  "tail": [
+   400,
+   700
+  ]
+ }
+}

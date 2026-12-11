@@ -1,0 +1,41 @@
+{
+ "name": "axopanda",
+ "displayName": "Axopanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   511,
+   720
+  ],
+  "ears": [
+   680,
+   440
+  ],
+  "far_back_leg": [
+   310,
+   722
+  ],
+  "far_front_leg": [
+   585,
+   722
+  ],
+  "head": [
+   650,
+   560
+  ],
+  "near_back_leg": [
+   450,
+   722
+  ],
+  "near_front_leg": [
+   700,
+   712
+  ],
+  "tail": [
+   350,
+   620
+  ]
+ }
+}

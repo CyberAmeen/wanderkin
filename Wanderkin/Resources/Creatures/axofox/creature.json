@@ -1,0 +1,41 @@
+{
+ "name": "axofox",
+ "displayName": "Axofox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 147,
+ "pivots": {
+  "body": [
+   520,
+   648
+  ],
+  "ears": [
+   700,
+   470
+  ],
+  "far_back_leg": [
+   350,
+   650
+  ],
+  "far_front_leg": [
+   620,
+   650
+  ],
+  "head": [
+   700,
+   590
+  ],
+  "near_back_leg": [
+   420,
+   650
+  ],
+  "near_front_leg": [
+   690,
+   640
+  ],
+  "tail": [
+   330,
+   560
+  ]
+ }
+}

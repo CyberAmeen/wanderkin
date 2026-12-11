@@ -1,0 +1,41 @@
+{
+ "name": "axootter",
+ "displayName": "Axootter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   510,
+   694
+  ],
+  "ears": [
+   700,
+   440
+  ],
+  "far_back_leg": [
+   320,
+   695
+  ],
+  "far_front_leg": [
+   595,
+   695
+  ],
+  "head": [
+   640,
+   560
+  ],
+  "near_back_leg": [
+   440,
+   695
+  ],
+  "near_front_leg": [
+   685,
+   690
+  ],
+  "tail": [
+   360,
+   600
+  ]
+ }
+}

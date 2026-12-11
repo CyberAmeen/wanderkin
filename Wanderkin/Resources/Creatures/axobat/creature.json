@@ -1,0 +1,41 @@
+{
+ "name": "axobat",
+ "displayName": "Axobat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 88,
+ "pivots": {
+  "body": [
+   450,
+   842
+  ],
+  "crest": [
+   660,
+   345
+  ],
+  "far_leg": [
+   370,
+   845
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   545
+  ],
+  "near_leg": [
+   530,
+   840
+  ],
+  "near_wing": [
+   560,
+   610
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

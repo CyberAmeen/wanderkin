@@ -1,0 +1,41 @@
+{
+ "name": "axoeagle",
+ "displayName": "Axoeagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 166,
+ "pivots": {
+  "body": [
+   575,
+   785
+  ],
+  "crest": [
+   700,
+   310
+  ],
+  "far_leg": [
+   500,
+   785
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   680,
+   460
+  ],
+  "near_leg": [
+   650,
+   785
+  ],
+  "near_wing": [
+   640,
+   490
+  ],
+  "tail": [
+   420,
+   790
+  ]
+ }
+}

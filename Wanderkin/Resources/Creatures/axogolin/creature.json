@@ -1,0 +1,41 @@
+{
+ "name": "axogolin",
+ "displayName": "Axogolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 101,
+ "pivots": {
+  "body": [
+   544,
+   660
+  ],
+  "ears": [
+   700,
+   378
+  ],
+  "far_back_leg": [
+   350,
+   658
+  ],
+  "far_front_leg": [
+   615,
+   658
+  ],
+  "head": [
+   660,
+   530
+  ],
+  "near_back_leg": [
+   475,
+   658
+  ],
+  "near_front_leg": [
+   735,
+   668
+  ],
+  "tail": [
+   300,
+   600
+  ]
+ }
+}
