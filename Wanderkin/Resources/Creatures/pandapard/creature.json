@@ -1,0 +1,41 @@
+{
+ "name": "pandapard",
+ "displayName": "Pandapard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 143,
+ "pivots": {
+  "body": [
+   532,
+   570
+  ],
+  "ears": [
+   760,
+   418
+  ],
+  "far_back_leg": [
+   460,
+   575
+  ],
+  "far_front_leg": [
+   590,
+   575
+  ],
+  "head": [
+   740,
+   530
+  ],
+  "near_back_leg": [
+   350,
+   565
+  ],
+  "near_front_leg": [
+   730,
+   565
+  ],
+  "tail": [
+   290,
+   560
+  ]
+ }
+}

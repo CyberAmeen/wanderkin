@@ -1,0 +1,41 @@
+{
+ "name": "pandaowl",
+ "displayName": "Pandaowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 84,
+ "pivots": {
+  "body": [
+   555,
+   842
+  ],
+  "crest": [
+   730,
+   298
+  ],
+  "far_leg": [
+   465,
+   845
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   700,
+   500
+  ],
+  "near_leg": [
+   645,
+   840
+  ],
+  "near_wing": [
+   560,
+   500
+  ],
+  "tail": [
+   300,
+   770
+  ]
+ }
+}

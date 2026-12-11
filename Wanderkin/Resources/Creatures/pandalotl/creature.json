@@ -1,0 +1,41 @@
+{
+ "name": "pandalotl",
+ "displayName": "Pandalotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 82,
+ "pivots": {
+  "body": [
+   542,
+   654
+  ],
+  "ears": [
+   690,
+   520
+  ],
+  "far_back_leg": [
+   485,
+   660
+  ],
+  "far_front_leg": [
+   605,
+   655
+  ],
+  "head": [
+   710,
+   610
+  ],
+  "near_back_leg": [
+   375,
+   655
+  ],
+  "near_front_leg": [
+   705,
+   645
+  ],
+  "tail": [
+   335,
+   590
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "pandaeagle",
+ "displayName": "Pandaeagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 131,
+ "pivots": {
+  "body": [
+   578,
+   795
+  ],
+  "crest": [
+   730,
+   252
+  ],
+  "far_leg": [
+   495,
+   800
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   700,
+   400
+  ],
+  "near_leg": [
+   660,
+   790
+  ],
+  "near_wing": [
+   600,
+   460
+  ],
+  "tail": [
+   400,
+   740
+  ]
+ }
+}

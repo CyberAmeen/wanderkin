@@ -1,0 +1,41 @@
+{
+ "name": "pandashell",
+ "displayName": "Pandashell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 182,
+ "pivots": {
+  "body": [
+   427,
+   652
+  ],
+  "ears": [
+   700,
+   428
+  ],
+  "far_back_leg": [
+   370,
+   665
+  ],
+  "far_front_leg": [
+   740,
+   615
+  ],
+  "head": [
+   690,
+   580
+  ],
+  "near_back_leg": [
+   300,
+   650
+  ],
+  "near_front_leg": [
+   610,
+   640
+  ],
+  "tail": [
+   175,
+   568
+  ]
+ }
+}

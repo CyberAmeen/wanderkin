@@ -1,0 +1,41 @@
+{
+ "name": "pandabear",
+ "displayName": "Pandabear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 134,
+ "pivots": {
+  "body": [
+   514,
+   685
+  ],
+  "ears": [
+   700,
+   428
+  ],
+  "far_back_leg": [
+   450,
+   695
+  ],
+  "far_front_leg": [
+   575,
+   695
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   310,
+   685
+  ],
+  "near_front_leg": [
+   720,
+   665
+  ],
+  "tail": [
+   240,
+   620
+  ]
+ }
+}
