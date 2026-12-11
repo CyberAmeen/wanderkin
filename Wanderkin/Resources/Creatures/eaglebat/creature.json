@@ -1,0 +1,41 @@
+{
+ "name": "eaglebat",
+ "displayName": "Eaglebat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   452,
+   850
+  ],
+  "crest": [
+   640,
+   390
+  ],
+  "far_leg": [
+   340,
+   850
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   660,
+   600
+  ],
+  "near_leg": [
+   565,
+   850
+  ],
+  "near_wing": [
+   600,
+   560
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

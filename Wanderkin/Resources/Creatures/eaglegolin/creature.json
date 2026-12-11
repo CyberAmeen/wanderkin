@@ -1,0 +1,41 @@
+{
+ "name": "eaglegolin",
+ "displayName": "Eaglegolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   570,
+   650
+  ],
+  "ears": [
+   137,
+   310
+  ],
+  "far_back_leg": [
+   510,
+   650
+  ],
+  "far_front_leg": [
+   630,
+   650
+  ],
+  "head": [
+   720,
+   600
+  ],
+  "near_back_leg": [
+   400,
+   650
+  ],
+  "near_front_leg": [
+   740,
+   650
+  ],
+  "tail": [
+   360,
+   560
+  ]
+ }
+}

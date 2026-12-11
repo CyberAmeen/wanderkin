@@ -1,0 +1,41 @@
+{
+ "name": "eaglesquirrel",
+ "displayName": "Eaglesquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 118,
+ "pivots": {
+  "body": [
+   262,
+   418
+  ],
+  "ears": [
+   620,
+   330
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   600,
+   560
+  ],
+  "near_back_leg": [
+   440,
+   872
+  ],
+  "near_front_leg": [
+   610,
+   800
+  ],
+  "tail": [
+   330,
+   640
+  ]
+ }
+}

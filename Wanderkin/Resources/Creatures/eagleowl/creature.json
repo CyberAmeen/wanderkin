@@ -1,0 +1,41 @@
+{
+ "name": "eagleowl",
+ "displayName": "Eagleowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 98,
+ "pivots": {
+  "body": [
+   495,
+   860
+  ],
+  "crest": [
+   640,
+   305
+  ],
+  "far_leg": [
+   420,
+   870
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   510
+  ],
+  "near_leg": [
+   570,
+   850
+  ],
+  "near_wing": [
+   520,
+   560
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

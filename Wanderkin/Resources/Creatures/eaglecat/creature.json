@@ -1,0 +1,41 @@
+{
+ "name": "eaglecat",
+ "displayName": "Eaglecat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 142,
+ "pivots": {
+  "body": [
+   518,
+   659
+  ],
+  "ears": [
+   710,
+   445
+  ],
+  "far_back_leg": [
+   470,
+   660
+  ],
+  "far_front_leg": [
+   610,
+   660
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   290,
+   660
+  ],
+  "near_front_leg": [
+   700,
+   655
+  ],
+  "tail": [
+   300,
+   580
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "eagleshell",
+ "displayName": "Eagleshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 156,
+ "pivots": {
+  "body": [
+   440,
+   637
+  ],
+  "ears": [
+   137,
+   310
+  ],
+  "far_back_leg": [
+   400,
+   640
+  ],
+  "far_front_leg": [
+   720,
+   600
+  ],
+  "head": [
+   680,
+   570
+  ],
+  "near_back_leg": [
+   300,
+   630
+  ],
+  "near_front_leg": [
+   620,
+   640
+  ],
+  "tail": [
+   117,
+   310
+  ]
+ }
+}

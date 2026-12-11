@@ -1,0 +1,41 @@
+{
+ "name": "eagledeer",
+ "displayName": "Eagledeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 250,
+ "pivots": {
+  "body": [
+   448,
+   700
+  ],
+  "ears": [
+   610,
+   345
+  ],
+  "far_back_leg": [
+   220,
+   700
+  ],
+  "far_front_leg": [
+   540,
+   700
+  ],
+  "head": [
+   640,
+   520
+  ],
+  "near_back_leg": [
+   380,
+   700
+  ],
+  "near_front_leg": [
+   650,
+   700
+  ],
+  "tail": [
+   280,
+   560
+  ]
+ }
+}

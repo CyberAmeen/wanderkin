@@ -1,0 +1,41 @@
+{
+ "name": "eagleotter",
+ "displayName": "Eagleotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 77,
+ "pivots": {
+  "body": [
+   542,
+   658
+  ],
+  "ears": [
+   708,
+   404
+  ],
+  "far_back_leg": [
+   320,
+   660
+  ],
+  "far_front_leg": [
+   640,
+   660
+  ],
+  "head": [
+   700,
+   580
+  ],
+  "near_back_leg": [
+   480,
+   650
+  ],
+  "near_front_leg": [
+   730,
+   660
+  ],
+  "tail": [
+   290,
+   600
+  ]
+ }
+}

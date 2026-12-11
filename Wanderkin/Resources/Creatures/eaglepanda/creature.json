@@ -1,0 +1,41 @@
+{
+ "name": "eaglepanda",
+ "displayName": "Eaglepanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 111,
+ "pivots": {
+  "body": [
+   552,
+   636
+  ],
+  "ears": [
+   137,
+   310
+  ],
+  "far_back_leg": [
+   360,
+   635
+  ],
+  "far_front_leg": [
+   610,
+   635
+  ],
+  "head": [
+   730,
+   560
+  ],
+  "near_back_leg": [
+   490,
+   635
+  ],
+  "near_front_leg": [
+   750,
+   640
+  ],
+  "tail": [
+   350,
+   560
+  ]
+ }
+}
