@@ -1,0 +1,41 @@
+{
+ "name": "shellsquirrel",
+ "displayName": "Shellsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 76,
+ "pivots": {
+  "body": [
+   248,
+   439
+  ],
+  "ears": [
+   640,
+   335
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   620,
+   530
+  ],
+  "near_back_leg": [
+   400,
+   888
+  ],
+  "near_front_leg": [
+   590,
+   868
+  ],
+  "tail": [
+   310,
+   700
+  ]
+ }
+}

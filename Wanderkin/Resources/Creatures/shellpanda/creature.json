@@ -1,0 +1,41 @@
+{
+ "name": "shellpanda",
+ "displayName": "Shellpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 96,
+ "pivots": {
+  "body": [
+   576,
+   670
+  ],
+  "ears": [
+   750,
+   440
+  ],
+  "far_back_leg": [
+   375,
+   675
+  ],
+  "far_front_leg": [
+   680,
+   675
+  ],
+  "head": [
+   700,
+   630
+  ],
+  "near_back_leg": [
+   500,
+   670
+  ],
+  "near_front_leg": [
+   750,
+   660
+  ],
+  "tail": [
+   390,
+   540
+  ]
+ }
+}

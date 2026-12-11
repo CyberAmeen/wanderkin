@@ -1,0 +1,41 @@
+{
+ "name": "shellcoon",
+ "displayName": "Shellcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 118,
+ "pivots": {
+  "body": [
+   498,
+   637
+  ],
+  "ears": [
+   720,
+   385
+  ],
+  "far_back_leg": [
+   495,
+   630
+  ],
+  "far_front_leg": [
+   640,
+   650
+  ],
+  "head": [
+   690,
+   560
+  ],
+  "near_back_leg": [
+   360,
+   630
+  ],
+  "near_front_leg": [
+   715,
+   615
+  ],
+  "tail": [
+   300,
+   580
+  ]
+ }
+}

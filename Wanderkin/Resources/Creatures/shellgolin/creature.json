@@ -1,0 +1,41 @@
+{
+ "name": "shellgolin",
+ "displayName": "Shellgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 77,
+ "pivots": {
+  "body": [
+   595,
+   664
+  ],
+  "ears": [
+   720,
+   485
+  ],
+  "far_back_leg": [
+   530,
+   670
+  ],
+  "far_front_leg": [
+   650,
+   665
+  ],
+  "head": [
+   730,
+   620
+  ],
+  "near_back_leg": [
+   430,
+   670
+  ],
+  "near_front_leg": [
+   770,
+   650
+  ],
+  "tail": [
+   330,
+   650
+  ]
+ }
+}

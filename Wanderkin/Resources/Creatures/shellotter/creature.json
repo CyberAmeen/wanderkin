@@ -1,0 +1,41 @@
+{
+ "name": "shellotter",
+ "displayName": "Shellotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 94,
+ "pivots": {
+  "body": [
+   568,
+   655
+  ],
+  "ears": [
+   708,
+   386
+  ],
+  "far_back_leg": [
+   345,
+   660
+  ],
+  "far_front_leg": [
+   685,
+   660
+  ],
+  "head": [
+   690,
+   585
+  ],
+  "near_back_leg": [
+   480,
+   660
+  ],
+  "near_front_leg": [
+   760,
+   640
+  ],
+  "tail": [
+   300,
+   640
+  ]
+ }
+}

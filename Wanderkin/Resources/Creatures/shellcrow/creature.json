@@ -1,0 +1,41 @@
+{
+ "name": "shellcrow",
+ "displayName": "Shellcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 139,
+ "pivots": {
+  "body": [
+   500,
+   748
+  ],
+  "crest": [
+   660,
+   288
+  ],
+  "far_leg": [
+   420,
+   748
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   630,
+   545
+  ],
+  "near_leg": [
+   580,
+   748
+  ],
+  "near_wing": [
+   600,
+   565
+  ],
+  "tail": [
+   330,
+   725
+  ]
+ }
+}

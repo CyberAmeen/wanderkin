@@ -1,0 +1,41 @@
+{
+ "name": "shellbun",
+ "displayName": "Shellbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 177,
+ "pivots": {
+  "body": [
+   418,
+   616
+  ],
+  "ears": [
+   560,
+   395
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   560,
+   800
+  ],
+  "head": [
+   600,
+   550
+  ],
+  "near_back_leg": [
+   450,
+   895
+  ],
+  "near_front_leg": [
+   660,
+   770
+  ],
+  "tail": [
+   300,
+   820
+  ]
+ }
+}
