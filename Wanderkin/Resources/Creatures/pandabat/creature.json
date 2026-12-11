@@ -1,0 +1,41 @@
+{
+ "name": "pandabat",
+ "displayName": "Pandabat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 74,
+ "pivots": {
+  "body": [
+   515,
+   795
+  ],
+  "crest": [
+   720,
+   330
+  ],
+  "far_leg": [
+   440,
+   795
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   700,
+   510
+  ],
+  "near_leg": [
+   590,
+   795
+  ],
+  "near_wing": [
+   640,
+   540
+  ],
+  "tail": [
+   300,
+   700
+  ]
+ }
+}

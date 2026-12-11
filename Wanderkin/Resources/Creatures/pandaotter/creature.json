@@ -1,0 +1,41 @@
+{
+ "name": "pandaotter",
+ "displayName": "Pandaotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 109,
+ "pivots": {
+  "body": [
+   520,
+   648
+  ],
+  "ears": [
+   740,
+   430
+  ],
+  "far_back_leg": [
+   520,
+   655
+  ],
+  "far_front_leg": [
+   660,
+   645
+  ],
+  "head": [
+   700,
+   580
+  ],
+  "near_back_leg": [
+   380,
+   645
+  ],
+  "near_front_leg": [
+   765,
+   610
+  ],
+  "tail": [
+   320,
+   620
+  ]
+ }
+}

@@ -533,6 +533,17 @@
     "owl>axolotl": "owllotl",
     "owl>seaturtle": "owlshell",
     "owl>eagle": "owleagle",
-    "owl>snowleopard": "owlpard"
+    "owl>snowleopard": "owlpard",
+    "redpanda>owl": "pandaowl",
+    "redpanda>bat": "pandabat",
+    "redpanda>otter": "pandaotter",
+    "redpanda>hedgehog": "pandahog",
+    "redpanda>deer": "pandadeer",
+    "redpanda>bear": "pandabear",
+    "redpanda>axolotl": "pandalotl",
+    "redpanda>seaturtle": "pandashell",
+    "redpanda>eagle": "pandaeagle",
+    "redpanda>snowleopard": "pandapard",
+    "redpanda>pangolin": "pandagolin"
  }
 }

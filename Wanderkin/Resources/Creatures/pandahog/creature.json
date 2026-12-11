@@ -1,0 +1,41 @@
+{
+ "name": "pandahog",
+ "displayName": "Pandahog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 92,
+ "pivots": {
+  "body": [
+   486,
+   744
+  ],
+  "ears": [
+   600,
+   518
+  ],
+  "far_back_leg": [
+   415,
+   750
+  ],
+  "far_front_leg": [
+   550,
+   750
+  ],
+  "head": [
+   660,
+   690
+  ],
+  "near_back_leg": [
+   265,
+   740
+  ],
+  "near_front_leg": [
+   715,
+   735
+  ],
+  "tail": [
+   155,
+   568
+  ]
+ }
+}

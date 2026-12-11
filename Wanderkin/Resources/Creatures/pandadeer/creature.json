@@ -1,0 +1,41 @@
+{
+ "name": "pandadeer",
+ "displayName": "Pandadeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 237,
+ "pivots": {
+  "body": [
+   518,
+   691
+  ],
+  "ears": [
+   680,
+   345
+  ],
+  "far_back_leg": [
+   340,
+   700
+  ],
+  "far_front_leg": [
+   690,
+   690
+  ],
+  "head": [
+   660,
+   510
+  ],
+  "near_back_leg": [
+   430,
+   685
+  ],
+  "near_front_leg": [
+   610,
+   690
+  ],
+  "tail": [
+   290,
+   600
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "pandagolin",
+ "displayName": "Pandagolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 94,
+ "pivots": {
+  "body": [
+   564,
+   655
+  ],
+  "ears": [
+   730,
+   498
+  ],
+  "far_back_leg": [
+   512,
+   660
+  ],
+  "far_front_leg": [
+   620,
+   660
+  ],
+  "head": [
+   720,
+   595
+  ],
+  "near_back_leg": [
+   395,
+   655
+  ],
+  "near_front_leg": [
+   730,
+   645
+  ],
+  "tail": [
+   340,
+   600
+  ]
+ }
+}
