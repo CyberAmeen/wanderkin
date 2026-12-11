@@ -1,0 +1,41 @@
+{
+ "name": "shelleagle",
+ "displayName": "Shelleagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 119,
+ "pivots": {
+  "body": [
+   590,
+   775
+  ],
+  "crest": [
+   700,
+   305
+  ],
+  "far_leg": [
+   500,
+   780
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   690,
+   490
+  ],
+  "near_leg": [
+   680,
+   770
+  ],
+  "near_wing": [
+   620,
+   440
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

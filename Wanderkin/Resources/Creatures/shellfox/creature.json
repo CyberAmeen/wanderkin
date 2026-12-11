@@ -1,0 +1,41 @@
+{
+ "name": "shellfox",
+ "displayName": "Shellfox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 153,
+ "pivots": {
+  "body": [
+   536,
+   700
+  ],
+  "ears": [
+   740,
+   395
+  ],
+  "far_back_leg": [
+   320,
+   700
+  ],
+  "far_front_leg": [
+   640,
+   700
+  ],
+  "head": [
+   700,
+   540
+  ],
+  "near_back_leg": [
+   455,
+   700
+  ],
+  "near_front_leg": [
+   730,
+   700
+  ],
+  "tail": [
+   320,
+   580
+  ]
+ }
+}

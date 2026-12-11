@@ -1,0 +1,41 @@
+{
+ "name": "shelldeer",
+ "displayName": "Shelldeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 279,
+ "pivots": {
+  "body": [
+   488,
+   680
+  ],
+  "ears": [
+   720,
+   330
+  ],
+  "far_back_leg": [
+   380,
+   680
+  ],
+  "far_front_leg": [
+   600,
+   690
+  ],
+  "head": [
+   680,
+   520
+  ],
+  "near_back_leg": [
+   270,
+   672
+  ],
+  "near_front_leg": [
+   700,
+   678
+  ],
+  "tail": [
+   240,
+   580
+  ]
+ }
+}

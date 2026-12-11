@@ -1,0 +1,41 @@
+{
+ "name": "shellbear",
+ "displayName": "Shellbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 134,
+ "pivots": {
+  "body": [
+   472,
+   745
+  ],
+  "ears": [
+   750,
+   400
+  ],
+  "far_back_leg": [
+   375,
+   750
+  ],
+  "far_front_leg": [
+   570,
+   750
+  ],
+  "head": [
+   680,
+   590
+  ],
+  "near_back_leg": [
+   215,
+   750
+  ],
+  "near_front_leg": [
+   730,
+   730
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

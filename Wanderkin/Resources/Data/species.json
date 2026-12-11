@@ -561,6 +561,21 @@
     "axolotl>seaturtle": "axoshell",
     "axolotl>eagle": "axoeagle",
     "axolotl>snowleopard": "axopard",
-    "axolotl>pangolin": "axogolin"
+    "axolotl>pangolin": "axogolin",
+    "seaturtle>fox": "shellfox",
+    "seaturtle>raccoon": "shellcoon",
+    "seaturtle>rabbit": "shellbun",
+    "seaturtle>squirrel": "shellsquirrel",
+    "seaturtle>cat": "shellcat",
+    "seaturtle>crow": "shellcrow",
+    "seaturtle>owl": "shellowl",
+    "seaturtle>bat": "shellbat",
+    "seaturtle>otter": "shellotter",
+    "seaturtle>deer": "shelldeer",
+    "seaturtle>bear": "shellbear",
+    "seaturtle>redpanda": "shellpanda",
+    "seaturtle>eagle": "shelleagle",
+    "seaturtle>snowleopard": "shellpard",
+    "seaturtle>pangolin": "shellgolin"
  }
 }

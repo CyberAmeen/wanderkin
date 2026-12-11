@@ -1,0 +1,41 @@
+{
+ "name": "shellcat",
+ "displayName": "Shellcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 181,
+ "pivots": {
+  "body": [
+   520,
+   666
+  ],
+  "ears": [
+   730,
+   385
+  ],
+  "far_back_leg": [
+   310,
+   665
+  ],
+  "far_front_leg": [
+   625,
+   660
+  ],
+  "head": [
+   680,
+   550
+  ],
+  "near_back_leg": [
+   430,
+   670
+  ],
+  "near_front_leg": [
+   715,
+   668
+  ],
+  "tail": [
+   290,
+   600
+  ]
+ }
+}

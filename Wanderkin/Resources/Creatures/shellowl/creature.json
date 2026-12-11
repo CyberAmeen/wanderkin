@@ -1,0 +1,41 @@
+{
+ "name": "shellowl",
+ "displayName": "Shellowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 111,
+ "pivots": {
+  "body": [
+   555,
+   840
+  ],
+  "crest": [
+   680,
+   285
+  ],
+  "far_leg": [
+   460,
+   840
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   470
+  ],
+  "near_leg": [
+   650,
+   840
+  ],
+  "near_wing": [
+   560,
+   440
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}

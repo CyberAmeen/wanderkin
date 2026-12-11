@@ -1,0 +1,41 @@
+{
+ "name": "shellpard",
+ "displayName": "Shellpard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 108,
+ "pivots": {
+  "body": [
+   558,
+   645
+  ],
+  "ears": [
+   740,
+   430
+  ],
+  "far_back_leg": [
+   510,
+   650
+  ],
+  "far_front_leg": [
+   635,
+   650
+  ],
+  "head": [
+   720,
+   540
+  ],
+  "near_back_leg": [
+   370,
+   650
+  ],
+  "near_front_leg": [
+   715,
+   630
+  ],
+  "tail": [
+   270,
+   640
+  ]
+ }
+}

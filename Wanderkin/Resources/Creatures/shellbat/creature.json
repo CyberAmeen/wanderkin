@@ -1,0 +1,41 @@
+{
+ "name": "shellbat",
+ "displayName": "Shellbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 102,
+ "pivots": {
+  "body": [
+   510,
+   848
+  ],
+  "crest": [
+   620,
+   430
+  ],
+  "far_leg": [
+   420,
+   848
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   640
+  ],
+  "near_leg": [
+   600,
+   848
+  ],
+  "near_wing": [
+   600,
+   580
+  ],
+  "tail": [
+   170,
+   570
+  ]
+ }
+}
