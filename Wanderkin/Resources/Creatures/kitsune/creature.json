@@ -3,39 +3,39 @@
  "displayName": "Kitsune",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 155,
+ "legLength": 196,
  "pivots": {
   "body": [
-   570,
-   782
+   632,
+   760
   ],
   "ears": [
-   740,
-   420
+   117,
+   130
   ],
   "far_back_leg": [
-   517,
-   782
+   560,
+   760
   ],
   "far_front_leg": [
-   707,
-   782
+   720,
+   760
   ],
   "head": [
-   680,
-   580
+   760,
+   480
   ],
   "near_back_leg": [
-   421,
-   782
+   420,
+   760
   ],
   "near_front_leg": [
-   634,
-   782
+   830,
+   760
   ],
   "tail": [
-   450,
-   620
+   430,
+   560
   ]
  },
  "tuning": {

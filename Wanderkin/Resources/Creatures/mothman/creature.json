@@ -3,39 +3,39 @@
  "displayName": "Mothman",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 132,
+ "legLength": 247,
  "pivots": {
   "body": [
-   530,
-   812
+   615,
+   682
   ],
   "ears": [
-   700,
-   400
+   117,
+   130
   ],
   "far_back_leg": [
-   468,
-   812
+   570,
+   660
   ],
   "far_front_leg": [
    680,
-   812
+   650
   ],
   "head": [
-   690,
-   600
+   820,
+   520
   ],
   "near_back_leg": [
-   372,
-   812
+   450,
+   770
   ],
   "near_front_leg": [
-   602,
-   812
+   760,
+   650
   ],
   "tail": [
-   330,
-   740
+   380,
+   660
   ]
  }
 }

@@ -3,39 +3,39 @@
  "displayName": "Griffin",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 109,
+ "legLength": 185,
  "pivots": {
   "body": [
-   510,
-   809
+   455,
+   650
   ],
   "ears": [
-   720,
-   340
+   117,
+   130
   ],
   "far_back_leg": [
-   404,
-   809
+   370,
+   632
   ],
   "far_front_leg": [
-   749,
-   809
+   570,
+   668
   ],
   "head": [
-   690,
-   570
+   760,
+   640
   ],
   "near_back_leg": [
-   287,
-   809
+   160,
+   632
   ],
   "near_front_leg": [
-   602,
-   809
+   720,
+   668
   ],
   "tail": [
-   205,
-   690
+   140,
+   580
   ]
  }
 }
