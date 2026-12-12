@@ -15,6 +15,12 @@ enum CreatureLoadError: Error, CustomStringConvertible {
 /// Reads rigs and animals out of the app bundle.
 /// Layout: Rigs/<rig>.json and Creatures/<name>/{creature.json, body.png, head.png, ...}
 enum CreatureLibrary {
+    /// How much bigger than usual a species is shown, by rarity. Mythics are drawn grander and stand
+    /// about a fifth larger in the den, hatch, card and every other view (views still clamp to fit).
+    static func presence(for species: String) -> CGFloat {
+        catalog.info(species)?.rarity == .mythic ? 1.2 : 1
+    }
+
     /// Every animal folder under Creatures/ in the bundle, sorted.
     static var availableCreatures: [String] {
         guard let url = Bundle.main.url(forResource: "Creatures", withExtension: nil),

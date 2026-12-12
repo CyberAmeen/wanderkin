@@ -49,6 +49,7 @@ struct CreatureView: View {
         scene.strolls = strolls
         scene.creatureWidthShare = widthShare
         scene.groundShare = groundShare
+        scene.presence = CreatureLibrary.presence(for: species)
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
         // A coat only applies to the species' own art (not when a hybrid borrows it).
         scene.showCreature(named: art, playing: animation, morph: morph, coat: CreatureLibrary.usableCoat(coat, species: species, art: art), carried: carried,

@@ -18,6 +18,8 @@ final class DenScene: SKScene {
         var napUntil: TimeInterval?
         /// Walking over to say hi to this friend.
         var visiting: UUID?
+        /// Rarity size boost (mythics stand bigger).
+        var presence: CGFloat = 1
         /// On a short flight (bird rig) to `target`.
         var flying = false
     }
@@ -174,7 +176,8 @@ final class DenScene: SKScene {
             node.position.x = x
             node.facing = Bool.random() ? 1 : -1
             addChild(node)
-            let r = Resident(kinID: k.id, node: node, depth: depth, nextDecision: currentTime + .random(in: 0.5...3))
+            let r = Resident(kinID: k.id, node: node, depth: depth, nextDecision: currentTime + .random(in: 0.5...3),
+                             presence: CreatureLibrary.presence(for: k.species))
             residents.append(r)
             place(r)
             shade(r)
@@ -203,7 +206,7 @@ final class DenScene: SKScene {
         // the drawn animal (feet to ear tips, plus headroom) stays under 40% of the view height.
         let byWidth = Canvas.creatureWidth * artScale
         let byHeight = size.height * 0.4 / (r.node.drawnHeightFraction * 1.18)
-        let scale = min(byWidth, byHeight) / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
+        let scale = min(byWidth, byHeight) * r.presence / CGFloat(r.node.spec.canvas) * depthScale(r.depth)
         r.node.setScale(scale)
         r.node.position.y = laneY(r.depth) - r.node.groundY * scale
         r.node.zPosition = 10 + r.depth * 800
