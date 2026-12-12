@@ -1,0 +1,41 @@
+{
+ "name": "snowcrow",
+ "displayName": "Snowcrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 152,
+ "pivots": {
+  "body": [
+   540,
+   708
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   490,
+   710
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   430
+  ],
+  "near_leg": [
+   590,
+   705
+  ],
+  "near_wing": [
+   560,
+   450
+  ],
+  "tail": [
+   400,
+   690
+  ]
+ }
+}

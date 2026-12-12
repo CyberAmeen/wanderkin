@@ -1,0 +1,41 @@
+{
+ "name": "snowshell",
+ "displayName": "Snowshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 190,
+ "pivots": {
+  "body": [
+   520,
+   640
+  ],
+  "ears": [
+   137,
+   130
+  ],
+  "far_back_leg": [
+   440,
+   665
+  ],
+  "far_front_leg": [
+   720,
+   605
+  ],
+  "head": [
+   700,
+   560
+  ],
+  "near_back_leg": [
+   300,
+   660
+  ],
+  "near_front_leg": [
+   620,
+   630
+  ],
+  "tail": [
+   117,
+   130
+  ]
+ }
+}

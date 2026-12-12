@@ -1,0 +1,41 @@
+{
+ "name": "snowpanda",
+ "displayName": "Snowpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 100,
+ "pivots": {
+  "body": [
+   508,
+   750
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   290,
+   750
+  ],
+  "far_front_leg": [
+   580,
+   750
+  ],
+  "head": [
+   700,
+   590
+  ],
+  "near_back_leg": [
+   430,
+   750
+  ],
+  "near_front_leg": [
+   730,
+   750
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

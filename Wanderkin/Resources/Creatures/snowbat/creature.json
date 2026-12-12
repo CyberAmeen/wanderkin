@@ -1,0 +1,41 @@
+{
+ "name": "snowbat",
+ "displayName": "Snowbat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "body": [
+   540,
+   815
+  ],
+  "crest": [
+   700,
+   420
+  ],
+  "far_leg": [
+   460,
+   815
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   660,
+   590
+  ],
+  "near_leg": [
+   620,
+   815
+  ],
+  "near_wing": [
+   620,
+   600
+  ],
+  "tail": [
+   380,
+   650
+  ]
+ }
+}

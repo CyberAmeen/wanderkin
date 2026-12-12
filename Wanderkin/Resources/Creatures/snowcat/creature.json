@@ -1,0 +1,41 @@
+{
+ "name": "snowcat",
+ "displayName": "Snowcat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 107,
+ "pivots": {
+  "body": [
+   518,
+   695
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   300,
+   695
+  ],
+  "far_front_leg": [
+   600,
+   695
+  ],
+  "head": [
+   680,
+   550
+  ],
+  "near_back_leg": [
+   460,
+   695
+  ],
+  "near_front_leg": [
+   710,
+   695
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

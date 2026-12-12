@@ -1,0 +1,41 @@
+{
+ "name": "snowsquirrel",
+ "displayName": "Snowsquirrel",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 113,
+ "pivots": {
+  "body": [
+   300,
+   370
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   640,
+   480
+  ],
+  "near_back_leg": [
+   560,
+   860
+  ],
+  "near_front_leg": [
+   640,
+   620
+  ],
+  "tail": [
+   430,
+   760
+  ]
+ }
+}

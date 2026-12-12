@@ -1,0 +1,41 @@
+{
+ "name": "snowlotl",
+ "displayName": "Snowlotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 73,
+ "pivots": {
+  "body": [
+   540,
+   718
+  ],
+  "ears": [
+   640,
+   560
+  ],
+  "far_back_leg": [
+   350,
+   722
+  ],
+  "far_front_leg": [
+   610,
+   720
+  ],
+  "head": [
+   700,
+   680
+  ],
+  "near_back_leg": [
+   480,
+   720
+  ],
+  "near_front_leg": [
+   720,
+   712
+  ],
+  "tail": [
+   330,
+   640
+  ]
+ }
+}

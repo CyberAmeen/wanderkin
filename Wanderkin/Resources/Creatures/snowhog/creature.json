@@ -1,0 +1,41 @@
+{
+ "name": "snowhog",
+ "displayName": "Snowhog",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 75,
+ "pivots": {
+  "body": [
+   535,
+   748
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   480,
+   748
+  ],
+  "far_front_leg": [
+   590,
+   748
+  ],
+  "head": [
+   720,
+   710
+  ],
+  "near_back_leg": [
+   350,
+   748
+  ],
+  "near_front_leg": [
+   720,
+   748
+  ],
+  "tail": [
+   330,
+   600
+  ]
+ }
+}
