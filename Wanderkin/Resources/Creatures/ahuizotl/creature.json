@@ -3,39 +3,39 @@
  "displayName": "Ahuizotl",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 97,
+ "legLength": 194,
  "pivots": {
   "body": [
-   499,
-   751
+   422,
+   798
   ],
   "ears": [
-   720,
-   410
+   117,
+   130
   ],
   "far_back_leg": [
-   410,
-   751
+   330,
+   800
   ],
   "far_front_leg": [
-   735,
-   751
+   520,
+   810
   ],
   "head": [
-   670,
-   670
+   700,
+   720
   ],
   "near_back_leg": [
-   255,
-   751
+   150,
+   790
   ],
   "near_front_leg": [
-   595,
-   751
+   690,
+   790
   ],
   "tail": [
-   285,
-   615
+   180,
+   560
   ]
  },
  "tuning": {

@@ -3,39 +3,39 @@
  "displayName": "Nessie",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 181,
+ "legLength": 178,
  "pivots": {
   "body": [
-   535,
-   769
+   540,
+   790
   ],
   "ears": [
-   615,
-   400
+   117,
+   130
   ],
   "far_back_leg": [
-   460,
+   440,
    800
   ],
   "far_front_leg": [
-   710,
-   770
+   760,
+   785
   ],
   "head": [
-   710,
-   660
+   790,
+   690
   ],
   "near_back_leg": [
-   370,
-   765
+   350,
+   790
   ],
   "near_front_leg": [
-   600,
-   740
+   610,
+   785
   ],
   "tail": [
-   350,
-   700
+   290,
+   740
   ]
  },
  "tuning": {
