@@ -1,0 +1,41 @@
+{
+ "name": "snowbun",
+ "displayName": "Snowbun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 230,
+ "pivots": {
+  "body": [
+   255,
+   400
+  ],
+  "ears": [
+   540,
+   370
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   580,
+   600
+  ],
+  "near_back_leg": [
+   400,
+   880
+  ],
+  "near_front_leg": [
+   620,
+   720
+  ],
+  "tail": [
+   290,
+   800
+  ]
+ }
+}

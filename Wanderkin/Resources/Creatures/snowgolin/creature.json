@@ -1,0 +1,41 @@
+{
+ "name": "snowgolin",
+ "displayName": "Snowgolin",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 73,
+ "pivots": {
+  "body": [
+   615,
+   630
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   560,
+   635
+  ],
+  "far_front_leg": [
+   680,
+   635
+  ],
+  "head": [
+   710,
+   550
+  ],
+  "near_back_leg": [
+   440,
+   635
+  ],
+  "near_front_leg": [
+   780,
+   615
+  ],
+  "tail": [
+   380,
+   600
+  ]
+ }
+}

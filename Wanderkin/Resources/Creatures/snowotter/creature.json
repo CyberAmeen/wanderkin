@@ -1,0 +1,41 @@
+{
+ "name": "snowotter",
+ "displayName": "Snowotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 79,
+ "pivots": {
+  "body": [
+   562,
+   667
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   500,
+   665
+  ],
+  "far_front_leg": [
+   630,
+   665
+  ],
+  "head": [
+   700,
+   560
+  ],
+  "near_back_leg": [
+   400,
+   665
+  ],
+  "near_front_leg": [
+   720,
+   672
+  ],
+  "tail": [
+   350,
+   640
+  ]
+ }
+}

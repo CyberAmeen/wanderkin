@@ -1,0 +1,41 @@
+{
+ "name": "snowdeer",
+ "displayName": "Snowdeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 258,
+ "pivots": {
+  "body": [
+   548,
+   690
+  ],
+  "ears": [
+   740,
+   310
+  ],
+  "far_back_leg": [
+   340,
+   690
+  ],
+  "far_front_leg": [
+   640,
+   690
+  ],
+  "head": [
+   690,
+   480
+  ],
+  "near_back_leg": [
+   470,
+   690
+  ],
+  "near_front_leg": [
+   740,
+   690
+  ],
+  "tail": [
+   320,
+   560
+  ]
+ }
+}

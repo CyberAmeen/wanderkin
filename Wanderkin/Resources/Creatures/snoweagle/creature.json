@@ -1,0 +1,41 @@
+{
+ "name": "snoweagle",
+ "displayName": "Snoweagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 136,
+ "pivots": {
+  "body": [
+   605,
+   785
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   520,
+   785
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   680,
+   430
+  ],
+  "near_leg": [
+   690,
+   785
+  ],
+  "near_wing": [
+   580,
+   460
+  ],
+  "tail": [
+   380,
+   770
+  ]
+ }
+}

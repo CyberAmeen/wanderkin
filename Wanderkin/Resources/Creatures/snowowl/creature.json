@@ -1,0 +1,41 @@
+{
+ "name": "snowowl",
+ "displayName": "Snowowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 118,
+ "pivots": {
+  "body": [
+   580,
+   810
+  ],
+  "crest": [
+   700,
+   285
+  ],
+  "far_leg": [
+   510,
+   810
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   700,
+   450
+  ],
+  "near_leg": [
+   650,
+   810
+  ],
+  "near_wing": [
+   560,
+   480
+  ],
+  "tail": [
+   117,
+   130
+  ]
+ }
+}

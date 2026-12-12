@@ -1,0 +1,41 @@
+{
+ "name": "snowcoon",
+ "displayName": "Snowcoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 106,
+ "pivots": {
+  "body": [
+   558,
+   646
+  ],
+  "ears": [
+   117,
+   310
+  ],
+  "far_back_leg": [
+   380,
+   645
+  ],
+  "far_front_leg": [
+   620,
+   645
+  ],
+  "head": [
+   700,
+   600
+  ],
+  "near_back_leg": [
+   500,
+   645
+  ],
+  "near_front_leg": [
+   730,
+   650
+  ],
+  "tail": [
+   350,
+   560
+  ]
+ }
+}

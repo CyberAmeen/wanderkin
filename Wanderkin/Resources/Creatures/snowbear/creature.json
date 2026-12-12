@@ -1,0 +1,41 @@
+{
+ "name": "snowbear",
+ "displayName": "Snowbear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 138,
+ "pivots": {
+  "body": [
+   462,
+   710
+  ],
+  "ears": [
+   137,
+   130
+  ],
+  "far_back_leg": [
+   220,
+   710
+  ],
+  "far_front_leg": [
+   520,
+   710
+  ],
+  "head": [
+   720,
+   490
+  ],
+  "near_back_leg": [
+   390,
+   710
+  ],
+  "near_front_leg": [
+   720,
+   710
+  ],
+  "tail": [
+   117,
+   130
+  ]
+ }
+}
