@@ -1,0 +1,41 @@
+{
+ "name": "scalepanda",
+ "displayName": "Scalepanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 111,
+ "pivots": {
+  "body": [
+   538,
+   668
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   470,
+   668
+  ],
+  "far_front_leg": [
+   600,
+   668
+  ],
+  "head": [
+   700,
+   560
+  ],
+  "near_back_leg": [
+   360,
+   668
+  ],
+  "near_front_leg": [
+   720,
+   668
+  ],
+  "tail": [
+   300,
+   560
+  ]
+ }
+}

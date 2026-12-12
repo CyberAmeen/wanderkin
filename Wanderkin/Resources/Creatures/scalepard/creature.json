@@ -1,0 +1,41 @@
+{
+ "name": "scalepard",
+ "displayName": "Scalepard",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 126,
+ "pivots": {
+  "body": [
+   568,
+   592
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   505,
+   595
+  ],
+  "far_front_leg": [
+   640,
+   595
+  ],
+  "head": [
+   760,
+   540
+  ],
+  "near_back_leg": [
+   380,
+   590
+  ],
+  "near_front_leg": [
+   745,
+   590
+  ],
+  "tail": [
+   320,
+   520
+  ]
+ }
+}

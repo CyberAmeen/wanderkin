@@ -1,0 +1,41 @@
+{
+ "name": "scalefox",
+ "displayName": "Scalefox",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 184,
+ "pivots": {
+  "body": [
+   490,
+   672
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   240,
+   675
+  ],
+  "far_front_leg": [
+   600,
+   670
+  ],
+  "head": [
+   680,
+   520
+  ],
+  "near_back_leg": [
+   420,
+   675
+  ],
+  "near_front_leg": [
+   700,
+   670
+  ],
+  "tail": [
+   330,
+   460
+  ]
+ }
+}

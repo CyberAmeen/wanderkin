@@ -1,0 +1,41 @@
+{
+ "name": "scalecoon",
+ "displayName": "Scalecoon",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 95,
+ "pivots": {
+  "body": [
+   550,
+   688
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   380,
+   690
+  ],
+  "far_front_leg": [
+   600,
+   690
+  ],
+  "head": [
+   720,
+   590
+  ],
+  "near_back_leg": [
+   500,
+   690
+  ],
+  "near_front_leg": [
+   720,
+   680
+  ],
+  "tail": [
+   330,
+   600
+  ]
+ }
+}

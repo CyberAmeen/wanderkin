@@ -1,0 +1,41 @@
+{
+ "name": "scalecrow",
+ "displayName": "Scalecrow",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 154,
+ "pivots": {
+  "body": [
+   555,
+   738
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   490,
+   735
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   650,
+   440
+  ],
+  "near_leg": [
+   620,
+   740
+  ],
+  "near_wing": [
+   560,
+   450
+  ],
+  "tail": [
+   400,
+   720
+  ]
+ }
+}

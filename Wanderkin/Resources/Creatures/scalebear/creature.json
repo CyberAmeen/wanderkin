@@ -1,0 +1,41 @@
+{
+ "name": "scalebear",
+ "displayName": "Scalebear",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 131,
+ "pivots": {
+  "body": [
+   438,
+   700
+  ],
+  "ears": [
+   137,
+   130
+  ],
+  "far_back_leg": [
+   200,
+   700
+  ],
+  "far_front_leg": [
+   500,
+   700
+  ],
+  "head": [
+   700,
+   550
+  ],
+  "near_back_leg": [
+   350,
+   700
+  ],
+  "near_front_leg": [
+   700,
+   700
+  ],
+  "tail": [
+   117,
+   130
+  ]
+ }
+}
