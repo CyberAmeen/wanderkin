@@ -1,0 +1,41 @@
+{
+ "name": "scaleowl",
+ "displayName": "Scaleowl",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 143,
+ "pivots": {
+  "body": [
+   560,
+   805
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   490,
+   805
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   450
+  ],
+  "near_leg": [
+   630,
+   805
+  ],
+  "near_wing": [
+   540,
+   460
+  ],
+  "tail": [
+   420,
+   730
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "scaleshell",
+ "displayName": "Scaleshell",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 145,
+ "pivots": {
+  "body": [
+   522,
+   605
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   310,
+   610
+  ],
+  "far_front_leg": [
+   720,
+   590
+  ],
+  "head": [
+   720,
+   520
+  ],
+  "near_back_leg": [
+   420,
+   610
+  ],
+  "near_front_leg": [
+   640,
+   610
+  ],
+  "tail": [
+   200,
+   580
+  ]
+ }
+}

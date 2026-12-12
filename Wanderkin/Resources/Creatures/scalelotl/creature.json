@@ -1,0 +1,41 @@
+{
+ "name": "scalelotl",
+ "displayName": "Scalelotl",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 70,
+ "pivots": {
+  "body": [
+   540,
+   675
+  ],
+  "ears": [
+   680,
+   560
+  ],
+  "far_back_leg": [
+   470,
+   675
+  ],
+  "far_front_leg": [
+   600,
+   675
+  ],
+  "head": [
+   700,
+   630
+  ],
+  "near_back_leg": [
+   350,
+   675
+  ],
+  "near_front_leg": [
+   740,
+   675
+  ],
+  "tail": [
+   310,
+   600
+  ]
+ }
+}

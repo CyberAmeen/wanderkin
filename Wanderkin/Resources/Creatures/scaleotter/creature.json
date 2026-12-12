@@ -1,0 +1,41 @@
+{
+ "name": "scaleotter",
+ "displayName": "Scaleotter",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 73,
+ "pivots": {
+  "body": [
+   560,
+   698
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   490,
+   698
+  ],
+  "far_front_leg": [
+   640,
+   698
+  ],
+  "head": [
+   700,
+   570
+  ],
+  "near_back_leg": [
+   370,
+   698
+  ],
+  "near_front_leg": [
+   740,
+   698
+  ],
+  "tail": [
+   310,
+   660
+  ]
+ }
+}

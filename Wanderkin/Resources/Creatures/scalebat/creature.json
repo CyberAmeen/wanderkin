@@ -1,0 +1,41 @@
+{
+ "name": "scalebat",
+ "displayName": "Scalebat",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 146,
+ "pivots": {
+  "body": [
+   528,
+   805
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   440,
+   805
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   640,
+   460
+  ],
+  "near_leg": [
+   615,
+   805
+  ],
+  "near_wing": [
+   580,
+   450
+  ],
+  "tail": [
+   420,
+   730
+  ]
+ }
+}

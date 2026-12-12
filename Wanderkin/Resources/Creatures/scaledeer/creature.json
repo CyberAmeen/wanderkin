@@ -1,0 +1,41 @@
+{
+ "name": "scaledeer",
+ "displayName": "Scaledeer",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 260,
+ "pivots": {
+  "body": [
+   492,
+   692
+  ],
+  "ears": [
+   700,
+   310
+  ],
+  "far_back_leg": [
+   270,
+   695
+  ],
+  "far_front_leg": [
+   600,
+   690
+  ],
+  "head": [
+   680,
+   460
+  ],
+  "near_back_leg": [
+   400,
+   695
+  ],
+  "near_front_leg": [
+   700,
+   690
+  ],
+  "tail": [
+   260,
+   540
+  ]
+ }
+}

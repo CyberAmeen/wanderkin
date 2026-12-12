@@ -1,0 +1,41 @@
+{
+ "name": "scalecat",
+ "displayName": "Scalecat",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 160,
+ "pivots": {
+  "body": [
+   495,
+   690
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   260,
+   690
+  ],
+  "far_front_leg": [
+   600,
+   690
+  ],
+  "head": [
+   700,
+   550
+  ],
+  "near_back_leg": [
+   420,
+   690
+  ],
+  "near_front_leg": [
+   700,
+   690
+  ],
+  "tail": [
+   290,
+   540
+  ]
+ }
+}

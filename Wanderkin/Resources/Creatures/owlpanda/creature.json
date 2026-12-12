@@ -1,0 +1,41 @@
+{
+ "name": "owlpanda",
+ "displayName": "Owlpanda",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 110,
+ "pivots": {
+  "body": [
+   568,
+   656
+  ],
+  "ears": [
+   117,
+   130
+  ],
+  "far_back_leg": [
+   515,
+   655
+  ],
+  "far_front_leg": [
+   640,
+   660
+  ],
+  "head": [
+   740,
+   600
+  ],
+  "near_back_leg": [
+   365,
+   652
+  ],
+  "near_front_leg": [
+   752,
+   655
+  ],
+  "tail": [
+   420,
+   520
+  ]
+ }
+}

@@ -607,6 +607,22 @@
     "snowleopard>axolotl": "snowlotl",
     "snowleopard>seaturtle": "snowshell",
     "snowleopard>eagle": "snoweagle",
-    "snowleopard>pangolin": "snowgolin"
+    "snowleopard>pangolin": "snowgolin",
+    "pangolin>fox": "scalefox",
+    "pangolin>raccoon": "scalecoon",
+    "pangolin>rabbit": "scalebun",
+    "pangolin>squirrel": "scalesquirrel",
+    "pangolin>cat": "scalecat",
+    "pangolin>crow": "scalecrow",
+    "pangolin>owl": "scaleowl",
+    "pangolin>bat": "scalebat",
+    "pangolin>otter": "scaleotter",
+    "pangolin>deer": "scaledeer",
+    "pangolin>bear": "scalebear",
+    "pangolin>redpanda": "scalepanda",
+    "pangolin>axolotl": "scalelotl",
+    "pangolin>seaturtle": "scaleshell",
+    "pangolin>eagle": "scaleeagle",
+    "pangolin>snowleopard": "scalepard"
  }
 }

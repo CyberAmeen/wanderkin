@@ -1,0 +1,41 @@
+{
+ "name": "scaleeagle",
+ "displayName": "Scaleeagle",
+ "rig": "bird",
+ "canvas": 1024,
+ "legLength": 141,
+ "pivots": {
+  "body": [
+   595,
+   768
+  ],
+  "crest": [
+   117,
+   130
+  ],
+  "far_leg": [
+   520,
+   768
+  ],
+  "far_wing": [
+   440,
+   620
+  ],
+  "head": [
+   720,
+   460
+  ],
+  "near_leg": [
+   670,
+   768
+  ],
+  "near_wing": [
+   600,
+   490
+  ],
+  "tail": [
+   400,
+   740
+  ]
+ }
+}

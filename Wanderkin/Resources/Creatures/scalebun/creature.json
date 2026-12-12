@@ -1,0 +1,41 @@
+{
+ "name": "scalebun",
+ "displayName": "Scalebun",
+ "rig": "small_quad",
+ "canvas": 1024,
+ "legLength": 156,
+ "pivots": {
+  "body": [
+   275,
+   415
+  ],
+  "ears": [
+   600,
+   330
+  ],
+  "far_back_leg": [
+   0,
+   0
+  ],
+  "far_front_leg": [
+   0,
+   0
+  ],
+  "head": [
+   640,
+   520
+  ],
+  "near_back_leg": [
+   450,
+   870
+  ],
+  "near_front_leg": [
+   650,
+   790
+  ],
+  "tail": [
+   240,
+   820
+  ]
+ }
+}
