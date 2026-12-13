@@ -120,6 +120,98 @@
         {"part": "tail", "prop": "angle", "base": -6, "wave": "const"},
         {"part": "eyes_closed", "prop": "alpha", "base": 1, "wave": "const"}
       ]
+    },
+    "held": {
+      "loop": true,
+      "blendIn": 0.25,
+      "comment": "lifted: feet dangle, wings flutter a little",
+      "channels": [
+        {"part": "near_leg", "prop": "angle", "amp": 10, "wave": "sin", "period": 1.2},
+        {"part": "far_leg", "prop": "angle", "amp": 10, "wave": "sin", "period": 1.2, "phase": 0.4},
+        {"part": "near_wing", "prop": "angle", "base": 22, "amp": 8, "wave": "sin", "period": 0.5},
+        {"part": "far_wing", "prop": "angle", "base": 22, "amp": 8, "wave": "sin", "period": 0.5, "phase": 0.1},
+        {"part": "tail", "prop": "angle", "base": -10, "amp": 5, "wave": "sin", "period": 1.4},
+        {"part": "head", "prop": "angle", "base": 4, "amp": 3, "wave": "sin", "period": 1.2}
+      ]
+    },
+    "wriggle": {
+      "loop": false,
+      "duration": 1.0,
+      "blendIn": 0.08,
+      "comment": "flap burst",
+      "channels": [
+        {"part": "near_wing", "prop": "angle", "base": 20, "amp": 30, "wave": "sin", "period": 0.12},
+        {"part": "far_wing", "prop": "angle", "base": 20, "amp": 30, "wave": "sin", "period": 0.12, "phase": 0.1},
+        {"part": "body", "prop": "angle", "amp": 6, "wave": "sin", "period": 0.22},
+        {"part": "head", "prop": "angle", "amp": 8, "wave": "sin", "period": 0.22, "phase": 0.5},
+        {"part": "tail", "prop": "angle", "amp": 15, "wave": "sin", "period": 0.15},
+        {"part": "crest", "prop": "angle", "amp": 15, "wave": "sin", "period": 0.15}
+      ]
+    },
+    "bliss": {
+      "loop": true,
+      "blendIn": 0.4,
+      "comment": "petted: eyes shut, feathers puff",
+      "channels": [
+        {"part": "eyes_closed", "prop": "alpha", "base": 1, "wave": "const"},
+        {"part": "body", "prop": "sx", "base": 1.05, "amp": 0.01, "wave": "sin", "period": 2.4},
+        {"part": "body", "prop": "sy", "base": 1.04, "amp": 0.02, "wave": "sin", "period": 2.4},
+        {"part": "head", "prop": "angle", "base": -6, "amp": 3, "wave": "sin", "period": 2.4},
+        {"part": "crest", "prop": "angle", "base": -10, "wave": "const"},
+        {"part": "tail", "prop": "angle", "base": 8, "amp": 4, "wave": "sin", "period": 1.6}
+      ]
+    },
+    "eat": {
+      "loop": false,
+      "duration": 2.4,
+      "blendIn": 0.15,
+      "comment": "pecks",
+      "channels": [
+        {"part": "head", "prop": "angle", "base": -30, "amp": 12, "wave": "abssin", "period": 0.6},
+        {"part": "head", "prop": "dy", "base": -8, "wave": "const"},
+        {"part": "tail", "prop": "angle", "amp": 8, "wave": "sin", "period": 0.6}
+      ]
+    },
+    "shake": {
+      "loop": false,
+      "duration": 1.0,
+      "blendIn": 0.08,
+      "comment": "feather ruffle",
+      "channels": [
+        {"part": "body", "prop": "angle", "amp": 4, "wave": "sin", "period": 0.12},
+        {"part": "near_wing", "prop": "angle", "base": 10, "amp": 15, "wave": "sin", "period": 0.1},
+        {"part": "far_wing", "prop": "angle", "base": 10, "amp": 15, "wave": "sin", "period": 0.1, "phase": 0.5},
+        {"part": "crest", "prop": "angle", "amp": 20, "wave": "sin", "period": 0.12},
+        {"part": "tail", "prop": "angle", "amp": 20, "wave": "sin", "period": 0.12},
+        {"part": "body", "prop": "sx", "base": 1.04, "wave": "const"}
+      ]
+    },
+    "sit": {
+      "loop": true,
+      "blendIn": 0.35,
+      "comment": "settles low over its feet",
+      "channels": [
+        {"part": "body", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "near_leg", "prop": "sy", "base": 0.55, "wave": "const"},
+        {"part": "near_leg", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "far_leg", "prop": "sy", "base": 0.55, "wave": "const"},
+        {"part": "far_leg", "prop": "dy", "base": -0.45, "scale": "legLength", "wave": "const"},
+        {"part": "head", "prop": "angle", "base": -3, "amp": 2, "wave": "sin", "period": 3},
+        {"part": "body", "prop": "sx", "base": 1.03, "wave": "const"}
+      ]
+    },
+    "beg": {
+      "loop": false,
+      "duration": 2.0,
+      "blendIn": 0.2,
+      "comment": "hops on the spot with its head tilted",
+      "channels": [
+        {"part": "root", "prop": "dy", "amp": 30, "wave": "hop", "period": 0.5},
+        {"part": "head", "prop": "angle", "base": 10, "amp": 6, "wave": "sin", "period": 0.5},
+        {"part": "near_wing", "prop": "angle", "base": 10, "amp": 10, "wave": "sin", "period": 0.25},
+        {"part": "far_wing", "prop": "angle", "base": 10, "amp": 10, "wave": "sin", "period": 0.25, "phase": 0.1},
+        {"part": "crest", "prop": "angle", "amp": 12, "wave": "sin", "period": 0.25}
+      ]
     }
   }
 }
