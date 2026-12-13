@@ -378,7 +378,27 @@ struct SkyIslandHome: View {
             }
             .buttonStyle(.plain)
             .position(x: feet.x, y: feet.y - h * 0.38)
-            .accessibilityLabel("Open \(kin.name ?? CreatureLibrary.displayName(for: kin.species))'s card")
+            .background {
+                // Walking-buddy mark (matches the den and kin grids): a glowing gold ring on the grass.
+                BuddyGroundRing(pulse: !reduceMotion)
+                    .frame(width: h * 0.8, height: h * 0.2)
+                    .position(x: feet.x, y: feet.y)
+            }
+            .overlay {
+                // And a gold "Walking" pill above its head.
+                HStack(spacing: 4) {
+                    Image(systemName: "figure.walk").font(.system(size: 11, weight: .black))
+                    Text("Walking").font(.nunito(.caption2, .black))
+                }
+                .foregroundStyle(Theme.Palette.ink)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(Capsule().fill(LinearGradient(colors: [Color(hex: 0xFFE38A), Theme.Palette.gold], startPoint: .top, endPoint: .bottom)))
+                .overlay(Capsule().stroke(Theme.Palette.ink, lineWidth: 2))
+                .shadow(color: Theme.Palette.gold.opacity(0.8), radius: 6)
+                .position(x: feet.x, y: feet.y - h * 0.92)
+                .accessibilityHidden(true)
+            }
+            .accessibilityLabel("Open \(kin.name ?? CreatureLibrary.displayName(for: kin.species))'s card, your walking buddy")
         }
     }
 
@@ -514,5 +534,26 @@ struct Lantern: View {
             Capsule().fill(Color(hex: 0x6B4A2B)).frame(width: width * 0.4, height: 4)
         }
         .modifier(NeonPulse(color: Color(hex: 0xFFB938), active: glow))
+    }
+}
+
+/// A pulsing gold ring on the ground under the walking buddy.
+struct BuddyGroundRing: View {
+    var pulse = true
+    @State private var on = false
+
+    var body: some View {
+        ZStack {
+            Ellipse().fill(Theme.Palette.gold.opacity(0.35)).blur(radius: 8)
+            Ellipse().stroke(Theme.Palette.gold, lineWidth: 3)
+            Ellipse().stroke(Color(hex: 0xFFF1B8), lineWidth: 1.2).padding(3)
+        }
+        .scaleEffect(on ? 1.08 : 0.94)
+        .opacity(on ? 1 : 0.7)
+        .onAppear {
+            guard pulse else { on = true; return }
+            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { on = true }
+        }
+        .accessibilityHidden(true)
     }
 }
