@@ -268,7 +268,7 @@ final class DenScene: SKScene {
         case .dawn: tint = Self.mix(UIColor(red: 1, green: 0.9, blue: 0.9, alpha: 1), Self.hazeDay, haze)
         case .day: tint = Self.mix(UIColor(red: 1, green: 0.99, blue: 0.95, alpha: 1), Self.hazeDay, haze)
         case .sunset: tint = Self.mix(UIColor(red: 1, green: 0.86, blue: 0.74, alpha: 1), UIColor(red: 0.95, green: 0.8, blue: 0.82, alpha: 1), haze)
-        case .night: tint = Self.mix(UIColor(red: 0.6, green: 0.63, blue: 0.9, alpha: 1), UIColor(red: 0.5, green: 0.53, blue: 0.82, alpha: 1), haze)
+        case .night: tint = Self.mix(UIColor(red: 0.8, green: 0.82, blue: 1.0, alpha: 1), UIColor(red: 0.7, green: 0.72, blue: 0.94, alpha: 1), haze)
         }
         r.node.setLighting(tint, amount: 1)
     }
@@ -351,7 +351,7 @@ final class DenScene: SKScene {
     }
 
     /// At night decor is multiplied toward indigo so it sits in the night palette.
-    private static let nightDecorTint = UIColor(red: 0.42, green: 0.45, blue: 0.75, alpha: 1)
+    private static let nightDecorTint = UIColor(red: 0.66, green: 0.69, blue: 0.95, alpha: 1)
 
     private func tintDecor(_ node: SKNode) {
         guard let sprite = node as? SKSpriteNode else { return }
