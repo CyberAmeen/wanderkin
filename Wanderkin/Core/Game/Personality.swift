@@ -263,16 +263,18 @@ extension GameEngine {
     public static let maxWishesPerDay = 3
 
     /// Today's den state, starting a new day (fresh wishes, touch caps reset) when the date changes.
+    /// `allowed` limits wishes to what the den can do so far (no wish for a toy the game doesn't have yet).
     @discardableResult
     public func denDay<R: RandomNumberGenerator>(state: inout GameState, now: Date, calendar: Calendar = .current,
-                                                 rng: inout R) -> DenDay {
+                                                 allowed: (Wish.Kind) -> Bool = { _ in true }, rng: inout R) -> DenDay {
         let key = DayKey.of(now, calendar: calendar)
         if let d = state.denDay, d.day == key { return d }
         var day = DenDay(day: key)
         let home = state.kin.filter { !awayKin(state).contains($0.id) }
         let count = min(home.count, Int.random(in: 1...Self.maxWishesPerDay, using: &rng))
         for kin in home.shuffled(using: &rng).prefix(count) {
-            day.wishes.append(Wish(kinID: kin.id, kind: wishKind(for: kin, among: home, rng: &rng)))
+            guard let kind = wishKind(for: kin, among: home, allowed: allowed, rng: &rng) else { continue }
+            day.wishes.append(Wish(kinID: kin.id, kind: kind))
         }
         day.buddyStepsAtStart = Dictionary(uniqueKeysWithValues: day.wishes.compactMap { (w: Wish) -> (UUID, Int)? in
             guard case .walk = w.kind, let k = state.kin.first(where: { $0.id == w.kinID }) else { return nil }
@@ -283,7 +285,8 @@ extension GameEngine {
     }
 
     /// A wish that fits the animal: its temperament nudges which kinds come up.
-    func wishKind<R: RandomNumberGenerator>(for kin: Wanderkin, among home: [Wanderkin], rng: inout R) -> Wish.Kind {
+    func wishKind<R: RandomNumberGenerator>(for kin: Wanderkin, among home: [Wanderkin],
+                                            allowed: (Wish.Kind) -> Bool = { _ in true }, rng: inout R) -> Wish.Kind? {
         let p = kin.personality
         var options: [(Wish.Kind, Int)] = [
             (.pet(p?.sweetSpot ?? .head), 3), (.treat(p?.favoriteTreat ?? .berries), 3), (.play(p?.favoriteToy ?? .ball), 2),
@@ -303,12 +306,15 @@ extension GameEngine {
         case .dreamy?: boost({ $0 == .pond || $0 == .nap }, by: 2)
         case .shy?, .grumpy?, nil: break
         }
-        var pick = Int.random(in: 0..<options.reduce(0) { $0 + $1.1 }, using: &rng)
+        options = options.filter { allowed($0.0) }
+        let total = options.reduce(0) { $0 + $1.1 }
+        guard total > 0 else { return nil }
+        var pick = Int.random(in: 0..<total, using: &rng)
         for (kind, w) in options {
             if pick < w { return kind }
             pick -= w
         }
-        return options[0].0
+        return options.first?.0
     }
 
     /// Touch, play or feed an animal: adds bond within today's cap and discovers likes it reveals.
