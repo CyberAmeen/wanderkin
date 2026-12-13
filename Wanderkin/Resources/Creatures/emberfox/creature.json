@@ -3,39 +3,39 @@
  "displayName": "Ember Fox",
  "rig": "small_quad",
  "canvas": 1024,
- "legLength": 154,
+ "legLength": 141,
  "pivots": {
   "body": [
-   554,
-   760
+   553,
+   666
   ],
   "ears": [
-   650,
-   340
+   740,
+   420
   ],
   "far_back_leg": [
-   495,
-   770
+   477,
+   666
   ],
   "far_front_leg": [
-   640,
-   770
+   714,
+   666
   ],
   "head": [
    680,
-   660
+   600
   ],
   "near_back_leg": [
-   350,
-   750
+   384,
+   666
   ],
   "near_front_leg": [
-   730,
-   750
+   638,
+   666
   ],
   "tail": [
-   330,
-   640
+   380,
+   540
   ]
  }
 }
