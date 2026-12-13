@@ -329,13 +329,13 @@ struct SkyIslandHome: View {
         let eggs = Array(store.state.eggs.prefix(3))
         if !eggs.isEmpty {
             let base = at(f, 0.16, 0.385)
-            let eggW = f.width * 0.07
+            let eggW = f.width * 0.12
             ZStack {
                 // Lanterns hang above each egg with its steps left.
                 HStack(alignment: .bottom, spacing: eggW * 0.25) {
                     ForEach(eggs) { egg in
                         VStack(spacing: 2) {
-                            Lantern(text: egg.stepsLeft.formatted(), glow: egg.progress >= 0.75, width: eggW * 1.25)
+                            Lantern(text: egg.stepsLeft.formatted(), glow: egg.progress >= 0.75, width: max(44, eggW * 0.95))
                             Rectangle().fill(Theme.Palette.ink.opacity(0.6)).frame(width: 1.5, height: eggW * 0.25)
                             EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75 && !reduceMotion)
                                 .frame(width: eggW, height: eggW * 1.25)
@@ -344,7 +344,7 @@ struct SkyIslandHome: View {
                         .accessibilityLabel("Egg, \(egg.stepsLeft.formatted()) steps to hatch")
                     }
                 }
-                .offset(y: -eggW * 1.1)
+                .offset(y: -eggW * 1.05)
                 NestShape()
                     .fill(Color(hex: 0xB07A3E))
                     .overlay(NestShape().stroke(Theme.Palette.ink, lineWidth: 2.2))
@@ -356,7 +356,7 @@ struct SkyIslandHome: View {
                         }
                         .padding(.horizontal, 10)
                     }
-                    .frame(width: CGFloat(eggs.count) * eggW * 1.25 + eggW * 0.8, height: eggW * 0.7)
+                    .frame(width: CGFloat(eggs.count) * eggW * 1.25 + eggW * 0.4, height: eggW * 0.6)
                     .offset(y: eggW * 0.25)
                     .colorMultiply(theme.isAtlas ? Color(red: 0.6, green: 0.62, blue: 0.92) : .white)
             }
