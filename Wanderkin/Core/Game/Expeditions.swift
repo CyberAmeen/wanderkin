@@ -41,6 +41,8 @@ public struct ExpeditionFind: Equatable {
     public var bonusSteps: Int
     /// A decor item found on the way (placed straight into the den), if any.
     public var decor: PlacedDecor?
+    /// Treats found on the way (added to the den pantry).
+    public var treats: [DenTreat] = []
 }
 
 /// PLACEHOLDER numbers, to tune by feel. Rewards = bonus spendable steps + a chance of decor,
@@ -110,6 +112,10 @@ extension GameEngine {
             state.decor = (state.decor ?? []) + [placed]
             found = placed
         }
-        return ExpeditionFind(bonusSteps: bonus, decor: found)
+        let treats = tripTreats(trip.length, rng: &rng)
+        var supplies = state.supplies ?? DenSupplies()
+        for t in treats { supplies.treats[t, default: 0] += 1 }
+        state.supplies = supplies
+        return ExpeditionFind(bonusSteps: bonus, decor: found, treats: treats)
     }
 }
