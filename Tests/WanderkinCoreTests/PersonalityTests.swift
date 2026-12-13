@@ -181,4 +181,15 @@ final class PersonalityTests: XCTestCase {
         XCTAssertEqual(elder.bond, closest.bond)
         XCTAssertEqual(elder.personality, closest.personality)
     }
+
+    func testBothRigsHaveTheDenClips() throws {
+        let rigs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Wanderkin/Resources/Rigs")
+        for name in ["small_quad", "bird"] {
+            let rig = try JSONDecoder().decode(RigDefinition.self, from: Data(contentsOf: rigs.appendingPathComponent("\(name).json")))
+            for clip in AnimationName.den { XCTAssertNotNil(rig.clip(clip), "\(name) \(clip.rawValue)") }
+            XCTAssertEqual(rig.clip(.held)?.loop, true)
+            XCTAssertEqual(rig.clip(.wriggle)?.loop, false)
+        }
+    }
 }
