@@ -44,6 +44,8 @@ public struct GameEngine {
                                                    state: inout GameState, rng: inout R) -> [GameEvent] {
         var events: [GameEvent] = []
         let n = min(max(0, steps), balance.maxStepsPerSync)
+        let countedFrom = state.stepsCountedThrough
+        let discoveredBefore = state.discoveredSpecies
         if let last = state.stepsCountedThrough, time > last { state.stepsCountedThrough = time }
         state.totalSteps += n
         let bonus = partyBonus(for: n, partySize: partySize, state: &state, now: time)
@@ -71,6 +73,12 @@ public struct GameEngine {
         events += hatchReadyEggs(state: &state, now: time, rng: &rng)
         events += advanceWelcomeTrail(state: &state, now: time)
         events += grantGiftEggIfDue(state: &state, now: time)
+        recordWalk(n, from: countedFrom, to: time, state: &state)
+        noteGrowth(events, state: &state)
+        let stamps = refreshPassport(state: &state)
+        if n > 0 || !events.isEmpty || !stamps.isEmpty {
+            recordDiary(events: events, newStamps: stamps, discoveredBefore: discoveredBefore, state: &state, now: time)
+        }
         return events
     }
 
