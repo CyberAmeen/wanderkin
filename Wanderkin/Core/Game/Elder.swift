@@ -54,6 +54,12 @@ extension GameEngine {
         guard let k = state.kin.firstIndex(where: { $0.id == keeper }) else { return .failure(.notOwned) }
         state.kin[k].isElder = true
         state.kin[k].stepsTogether += group.dropFirst().reduce(0) { $0 + $1.stepsTogether }
+        // The Elder keeps the strongest bond of the four, and that animal's personality.
+        if let closest = group.max(by: { $0.bond < $1.bond }) {
+            state.kin[k].bondPoints = closest.bond
+            state.kin[k].bondStepBase = state.kin[k].stepsTogether
+            if let p = closest.personality { state.kin[k].personality = p }
+        }
         let elder = state.kin[k]
         state.kin.removeAll { others.contains($0.id) }
         if let buddy = state.buddyID, others.contains(buddy) { state.buddyID = keeper }
