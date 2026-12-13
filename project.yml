@@ -41,6 +41,14 @@ targets:
       - path: Wanderkin/Resources/Den
         type: folder
         buildPhase: resources
+      # Illustrated UI icons (cut from the ChatGPT icon sheet, art/ui-redesign).
+      - path: Wanderkin/Resources/UIIcons
+        type: folder
+        buildPhase: resources
+      # Sky Island Home art (ChatGPT, keyed: art/ui-redesign/sky).
+      - path: Wanderkin/Resources/SkyIsland
+        type: folder
+        buildPhase: resources
       - path: Wanderkin/Resources/Fonts
         type: folder
         buildPhase: resources

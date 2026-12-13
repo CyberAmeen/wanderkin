@@ -30,6 +30,16 @@ enum AppTab: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Illustrated icon (Resources/UIIcons).
+    var icon: String {
+        switch self {
+        case .home: "home"
+        case .trips: "map"
+        case .den: "den"
+        case .book: "book"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .home: "house.fill"
@@ -42,6 +52,8 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 /// The custom tab bar. Bottom pill on a normal phone; a side rail on the leading edge when the
 /// space is wide (iPhone Duo inner display), so it never sits under the reserved status-bar area.
+/// The tab bar: four tiny floating islets with illustrated icons (Sky Island concept).
+/// The chosen islet glows in its tab's candy colour and lifts. Becomes a side rail on wide screens.
 struct WKTabBar: View {
     @Environment(\.theme) private var theme
     @Binding var selection: AppTab
@@ -49,81 +61,91 @@ struct WKTabBar: View {
     var badges: [AppTab: Int] = [:]
 
     var body: some View {
-        let layout = vertical ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
+        let layout = vertical ? AnyLayout(VStackLayout(spacing: 26)) : AnyLayout(HStackLayout(spacing: 10))
         layout {
             ForEach(AppTab.allCases) { tab in item(tab) }
         }
-        .padding(.horizontal, vertical ? 8 : 6)
-        .padding(.vertical, vertical ? 16 : 8)
-        .background { barShape }
-    }
-
-    @ViewBuilder private var barShape: some View {
-        let shape = RoundedRectangle(cornerRadius: vertical ? 28 : 28, style: .continuous)
-        if theme.isAtlas {
-            shape.fill(Theme.Palette.indigoDeep.opacity(0.92))
-                .overlay(shape.strokeBorder(theme.line.opacity(0.7), lineWidth: 1))
-                .overlay(shape.inset(by: 4).strokeBorder(theme.line.opacity(0.25), lineWidth: 0.5))
-        } else {
-            ZStack {
-                shape.fill(theme.line).offset(y: 4)
-                shape.fill(theme.card)
-                shape.strokeBorder(theme.line, lineWidth: 2.5)
-            }
-        }
+        .padding(.horizontal, vertical ? 6 : 12)
+        .padding(.top, vertical ? 12 : 6)
+        .padding(.bottom, vertical ? 28 : 18) // room for the rocks hanging under the islets
     }
 
     private func item(_ tab: AppTab) -> some View {
         let on = tab == selection
+        let stone = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Button {
             if !on {
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                 withAnimation(.spring(response: 0.32, dampingFraction: 0.62)) { selection = tab }
             }
         } label: {
-            VStack(spacing: 3) {
-                ZStack {
-                    if on {
-                        if theme.isAtlas {
-                            Capsule().fill(theme.accent.opacity(0.16))
-                                .overlay(Capsule().strokeBorder(theme.accent.opacity(0.8), lineWidth: 1))
-                        } else {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.line).offset(y: 2.5)
-                            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tab.candy)
-                            Capsule().fill(.white.opacity(0.35)).frame(height: 5).padding(.horizontal, 9)
-                                .frame(maxHeight: .infinity, alignment: .top).padding(.top, 4)
-                            RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(theme.line, lineWidth: 2.5)
-                        }
-                    }
-                    Image(systemName: tab.symbol)
-                        .font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(on ? (theme.isAtlas ? theme.accent : theme.line) : theme.muted)
-                        .scaleEffect(on ? 1.1 : 1)
-                        .shadow(color: on && theme.isAtlas ? theme.accent : .clear, radius: 6)
-                }
-                .frame(width: 50, height: 36)
-                .overlay(alignment: .topTrailing) {
-                    if let n = badges[tab], n > 0 {
-                        Text("\(n)").font(.nunito(.caption2, .black)).foregroundStyle(.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .background(Circle().fill(Color(hex: 0xD2453A)))
-                            .overlay(Circle().strokeBorder(theme.isAtlas ? .clear : theme.line, lineWidth: 2))
-                            .offset(x: 6, y: -6)
-                    }
-                }
+            VStack(spacing: 0) {
+                UIIcon(name: tab.icon, size: on ? 40 : 34)
+                    .saturation(on ? 1 : 0.7)
+                    .shadow(color: on && theme.isAtlas ? theme.accent.opacity(0.8) : .clear, radius: 8)
                 Text(theme.isAtlas ? tab.title.uppercased() : tab.title)
-                    .font(theme.isAtlas ? .custom(Theme.atlasFont, size: 10) : .nunito(.caption2, .black))
-                    .tracking(theme.isAtlas ? 1.6 : 0.2)
-                    .foregroundStyle(on ? (theme.isAtlas ? theme.accent : theme.text) : theme.muted)
+                    .font(theme.isAtlas ? .custom(Theme.atlasFont, size: 9) : .nunito(.caption2, .black))
+                    .tracking(theme.isAtlas ? 1.4 : 0.2)
+                    .foregroundStyle(theme.isAtlas ? (on ? theme.accent : theme.muted) : Theme.Palette.ink.opacity(on ? 1 : 0.75))
+            }
+            .frame(width: 72, height: 54)
+            .background(alignment: .top) {
+                // A tiny floating islet: grassy top, rocky underside.
+                let night = theme.isAtlas
+                let ink = night ? theme.line.opacity(on ? 1 : 0.55) : Theme.Palette.ink
+                let lw: CGFloat = night ? 1.2 : 2.5
+                ZStack(alignment: .top) {
+                    if on {
+                        Ellipse().fill(tab.candy.opacity(night ? 0.6 : 0.75)).blur(radius: 14)
+                            .frame(width: 96, height: 80).offset(y: -6)
+                    }
+                    IsletRock()
+                        .fill(night ? Color(hex: 0x3A3566) : Color(hex: 0xB0703F))
+                        .overlay(IsletRock().stroke(ink, lineWidth: lw))
+                        .frame(width: 64, height: 30)
+                        .offset(y: 40)
+                    if !night { stone.fill(ink).frame(height: 46).offset(y: 3) }
+                    stone.fill(night ? Color(hex: 0x2F5A5C) : (on ? Color(hex: 0xA6E05C) : Color(hex: 0x86C24F)))
+                        .frame(height: 46)
+                    Capsule().fill(.white.opacity(night ? 0.12 : 0.35)).frame(height: 5).padding(.horizontal, 14)
+                        .padding(.top, 5)
+                    stone.strokeBorder(ink, lineWidth: lw).frame(height: 46)
+                }
+                .frame(width: 72)
+            }
+            .offset(y: on ? -5 : 0)
+            .overlay(alignment: .topTrailing) {
+                if let n = badges[tab], n > 0 {
+                    Text("\(n)").font(.nunito(.caption2, .black)).foregroundStyle(.white)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(Circle().fill(Color(hex: 0xD2453A)))
+                        .overlay(Circle().strokeBorder(theme.isAtlas ? .clear : theme.line, lineWidth: 2))
+                        .offset(x: 4, y: -8)
+                }
             }
             .frame(maxWidth: vertical ? nil : .infinity)
-            .frame(minWidth: 60, minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
         .accessibilityValue(badges[tab].map { $0 > 0 ? "\($0) waiting" : "" } ?? "")
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// The rocky underside of a tab islet: a jagged point hanging below the grass.
+struct IsletRock: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - r.width * 0.12, y: r.minY + r.height * 0.45))
+        p.addLine(to: CGPoint(x: r.midX + r.width * 0.14, y: r.minY + r.height * 0.6))
+        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.midX - r.width * 0.16, y: r.minY + r.height * 0.62))
+        p.addLine(to: CGPoint(x: r.minX + r.width * 0.1, y: r.minY + r.height * 0.42))
+        p.closeSubpath()
+        return p
     }
 }
 

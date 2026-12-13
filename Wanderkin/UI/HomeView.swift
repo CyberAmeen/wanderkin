@@ -47,69 +47,39 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Header (the den, with your buddy standing in it)
+    // MARK: Header: your sky island
 
     private var header: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Wordmark(size: 32)
-                Spacer(minLength: 4)
-                StickerChip(text: (store.state.wallet ?? 0).formatted(), systemImage: "shoeprints.fill")
-                    .accessibilityLabel("\((store.state.wallet ?? 0).formatted()) steps to spend")
-                Menu {
-                    Button("Friends", systemImage: "person.2.fill") { showFriends = true }
-                    Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
-                    Button("Reminders", systemImage: "bell.fill") { showReminders = true }
-                    Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
-                    Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
-                } label: {
-                    RoundIcon(systemName: "ellipsis")
-                }
-                .accessibilityLabel("More")
-            }
-            .padding(.horizontal, 18)
-            .padding(.top, 6)
-
-            Spacer(minLength: 0)
-            stage
-        }
-        .frame(height: 380)
-        .frame(maxWidth: .infinity)
-        .background { DenBackdrop().ignoresSafeArea(edges: .top) }
+        SkyIslandHome(dailyGoal: dailyGoal) { cardKin = $0 }
+            .frame(height: 700)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .top) { topBar }
+            .background { SkyBackdrop().ignoresSafeArea(edges: .top) }
     }
 
-    /// Who stands on the hill: your buddy, or your first egg before anything has hatched.
-    @ViewBuilder private var stage: some View {
-        if let buddy = store.state.buddy {
-            VStack(spacing: 0) {
-                Nameplate(text: buddy.name ?? CreatureLibrary.displayName(for: buddy.species),
-                          detail: "\(buddy.stage(balance).title) \(CreatureLibrary.title(for: buddy))",
-                          star: buddy.isFirstKin)
-                Button { cardKin = buddy } label: {
-                    CreatureView(kin: buddy, animation: .walk, strolls: true, widthShare: 0.5, groundShare: 0.16)
-                        .id(buddy.id)
-                        .frame(height: 230)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open \(buddy.name ?? CreatureLibrary.displayName(for: buddy.species))'s card")
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            Wordmark(size: 32)
+            Spacer(minLength: 4)
+            Menu {
+                Button("Friends", systemImage: "person.2.fill") { showFriends = true }
+                Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
+                Button("Reminders", systemImage: "bell.fill") { showReminders = true }
+                Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
+                Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
+            } label: {
+                RoundIcon(systemName: "ellipsis")
             }
-            .padding(.bottom, 14)
-        } else if let egg = store.state.eggs.first {
-            VStack(spacing: 8) {
-                Nameplate(text: egg.progress >= 0.75 ? "It's moving!" : "Your egg",
-                          detail: "\(egg.stepsLeft.formatted()) steps to hatch", star: false)
-                EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75)
-                    .frame(height: 190)
-            }
-            .padding(.bottom, 40)
+            .accessibilityLabel("More")
         }
+        .padding(.horizontal, 18)
+        .padding(.top, 6)
     }
 
     // MARK: The page under the den
 
     private var sheet: some View {
         VStack(spacing: 16) {
-            stepsRow
             if engineHasOpenTrail { WelcomeTrailCard() }
             if store.state.hasPickedStarter { DailyTrailCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
@@ -124,7 +94,8 @@ struct HomeView: View {
                 if !store.skyNow.isEmpty { SkyEventBanner(kinds: store.skyNow, now: now) }
                 SkyCalendarCard(upcoming: store.skyUpcoming)
             }
-            if !store.state.eggs.isEmpty { eggsCard }
+            // Eggs stand on the trail; pairing eggs also get a card for who they're leaning toward.
+            if store.state.eggs.contains(where: { pairingLean($0) != nil }) { eggsCard }
             if store.state.kin.count > 0 { collectionCard }
             if showDev { devCard }
         }
@@ -144,27 +115,6 @@ struct HomeView: View {
             }
         }
         .padding(.top, -30)
-    }
-
-    private var stepsRow: some View {
-        HStack(spacing: 16) {
-            StepRing(value: Double(store.stepsToday) / Double(dailyGoal))
-            VStack(alignment: .leading, spacing: 0) {
-                SectionLabel(text: "Today")
-                Text(store.stepsToday.formatted())
-                    .font(theme.number(46))
-                    .foregroundStyle(theme.isAtlas ? Theme.Palette.goldLight : theme.text)
-                    .shadow(color: theme.isAtlas ? Theme.Palette.gold.opacity(0.4) : .clear, radius: 14)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .contentTransition(.numericText())
-                Text("steps of \(dailyGoal.formatted())").font(.nunito(.subheadline, .extraBold)).foregroundStyle(theme.muted)
-                if let problem = store.stepProblem {
-                    Text(problem).font(.nunito(.footnote, .bold)).foregroundStyle(Color(hex: 0xD2453A))
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .animation(.spring(response: 0.4), value: store.stepsToday)
     }
 
     private func buddyCard(_ buddy: Wanderkin) -> some View {
