@@ -169,6 +169,10 @@ public struct GameState: Codable, Equatable {
     public var dailyTrail: DailyTrail?
     /// Today's den: wishes and touch-bond caps.
     public var denDay: DenDay?
+    /// Treats in the pantry and toys in the toy box.
+    public var supplies: DenSupplies?
+    /// How close each pair of residents has grown.
+    public var friendships: [KinPair: Int]?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
