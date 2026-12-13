@@ -132,6 +132,20 @@ final class PersonalityTests: XCTestCase {
         XCTAssertTrue(tomorrow.wishes.allSatisfy { !$0.granted })
     }
 
+    func testWishesOnlyAskForWhatTheDenCanDo() {
+        var state = GameState(createdAt: now)
+        for s in ["fox", "cat", "owl"] { _ = engine.devGive(s, state: &state, now: now) }
+        var rng = SeededRandom(seed: 5)
+        for d in 0..<30 {
+            let day = engine.denDay(state: &state, now: now.addingTimeInterval(Double(d) * 86_400), calendar: calendar,
+                                    allowed: { if case .walk = $0 { true } else { false } }, rng: &rng)
+            XCTAssertTrue(day.wishes.allSatisfy { if case .walk = $0.kind { true } else { false } })
+        }
+        let none = engine.denDay(state: &state, now: now.addingTimeInterval(40 * 86_400), calendar: calendar,
+                                 allowed: { _ in false }, rng: &rng)
+        XCTAssertTrue(none.wishes.isEmpty)
+    }
+
     func testWalkWishNeedsTheSteps() {
         var state = GameState(createdAt: now)
         let fox = engine.devGive("fox", state: &state, now: now)
