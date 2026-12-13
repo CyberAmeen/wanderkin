@@ -190,9 +190,17 @@ struct OutlinedText: View {
 /// The "Wanderkin" wordmark.
 struct Wordmark: View {
     @Environment(\.theme) private var theme
+    /// Roughly the old cap height; the painted logo is drawn about 1.5x taller than this.
     var size: CGFloat = 34
     var body: some View {
-        if theme.isAtlas {
+        if let logo = SkyArt.image("wordmark") {
+            // Amin's pick (Dec 13): chunky sunset-orange logo with a plum outline and maroon 3D edge
+            // (ChatGPT, keyed from green screen: art/logos). Same art by day and night.
+            Image(uiImage: logo).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                .frame(height: size * 1.55)
+                .shadow(color: .black.opacity(theme.isAtlas ? 0.45 : 0.18), radius: 4, y: 2)
+                .accessibilityLabel("Wanderkin")
+        } else if theme.isAtlas {
             Text("WANDERKIN").font(.custom(Theme.atlasFont, size: size * 0.7)).tracking(size * 0.16)
                 .foregroundStyle(Color(hex: 0xF6DFA0))
                 .shadow(color: theme.accent.opacity(0.5), radius: 8)
