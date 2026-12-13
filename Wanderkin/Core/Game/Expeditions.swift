@@ -24,6 +24,8 @@ public struct Expedition: Codable, Equatable, Identifiable {
     public var startedAt: Date
     /// Steps actually walked on this trip (the rest of `steps` came from walking-party bonus).
     public var walkedSteps: Int?
+    /// A Kinlands landmark this trip visits (it brings home a postcard from there).
+    public var destination: Int?
 
     /// Walking with a party makes finds likelier: up to double, matching how much of the trip was boosted.
     public var findBoost: Double {
@@ -99,6 +101,7 @@ extension GameEngine {
               let trip = state.expeditions?[i], trip.isBack else { return nil }
         state.expeditions?.remove(at: i)
         noteTrip(trip, state: &state)
+        notePostcard(trip, state: &state)
         let bonus = rules.bonus(trip.length)
         state.wallet = (state.wallet ?? 0) + bonus
         var found: PlacedDecor?

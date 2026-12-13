@@ -70,6 +70,7 @@ public struct GameEngine {
         }
 
         events += advanceExpeditions(n, bonus: bonus, state: &state)
+        advanceJourney(n, state: &state, now: time)   // walked steps only: before hatching, so a fresh blessing counts
         events += hatchReadyEggs(state: &state, now: time, rng: &rng)
         events += advanceWelcomeTrail(state: &state, now: time)
         events += grantGiftEggIfDue(state: &state, now: time)
@@ -107,7 +108,7 @@ public struct GameEngine {
     public func hatchReadyEggs<R: RandomNumberGenerator>(state: inout GameState, now: Date,
                                                          rng: inout R) -> [GameEvent] {
         var events: [GameEvent] = []
-        let sky = live?.skyBoost(at: now) ?? .none
+        let sky = morphBoost(state, at: now)
         for egg in state.eggs where egg.isReady {
             var kin: Wanderkin
             if let species = egg.leadingResult, case let (a, b)? = egg.parents {
