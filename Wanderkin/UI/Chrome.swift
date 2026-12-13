@@ -68,6 +68,15 @@ struct WKTabBar: View {
         .padding(.horizontal, vertical ? 6 : 12)
         .padding(.top, vertical ? 12 : 6)
         .padding(.bottom, vertical ? 28 : 18) // room for the rocks hanging under the islets
+        .background {
+            // A soft fade so the islets read over whatever scrolls behind them.
+            if !vertical {
+                LinearGradient(colors: [theme.page.opacity(0), theme.page.opacity(0.92)], startPoint: .top, endPoint: .center)
+                    .padding(.top, -24).padding(.horizontal, -40)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     private func item(_ tab: AppTab) -> some View {
@@ -102,14 +111,14 @@ struct WKTabBar: View {
                     IsletRock()
                         .fill(night ? Color(hex: 0x3A3566) : Color(hex: 0xB0703F))
                         .overlay(IsletRock().stroke(ink, lineWidth: lw))
-                        .frame(width: 64, height: 30)
-                        .offset(y: 40)
-                    if !night { stone.fill(ink).frame(height: 46).offset(y: 3) }
+                        .frame(width: 64, height: 26)
+                        .offset(y: 50)
+                    if !night { stone.fill(ink).frame(height: 54).offset(y: 3) }
                     stone.fill(night ? Color(hex: 0x2F5A5C) : (on ? Color(hex: 0xA6E05C) : Color(hex: 0x86C24F)))
-                        .frame(height: 46)
+                        .frame(height: 54)
                     Capsule().fill(.white.opacity(night ? 0.12 : 0.35)).frame(height: 5).padding(.horizontal, 14)
                         .padding(.top, 5)
-                    stone.strokeBorder(ink, lineWidth: lw).frame(height: 46)
+                    stone.strokeBorder(ink, lineWidth: lw).frame(height: 54)
                 }
                 .frame(width: 72)
             }

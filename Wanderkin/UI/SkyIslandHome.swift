@@ -189,8 +189,8 @@ struct SkyIslandHome: View {
                 island(frame)
                 Canvas { ctx, _ in drawOrbit(ctx, frame, front: true) }
                 giftOnOrbit(frame)
-                nest(frame)
                 buddy(frame)
+                nest(frame)
             }
             .offset(y: bob ? -5 : 5)
         }
@@ -317,7 +317,7 @@ struct SkyIslandHome: View {
                 }
             }
             .buttonStyle(.plain)
-            .position(x: p.x, y: p.y - f.width * 0.05)
+            .position(x: min(max(p.x, 46), f.maxX + f.minX - 46), y: p.y - f.width * 0.05)
             .accessibilityLabel(ready ? "Daily Trail gift is ready. Open it."
                                 : done ? "Daily Trail gift opened today" : "Daily Trail gift at \(goal.formatted()) steps")
         }
@@ -369,14 +369,15 @@ struct SkyIslandHome: View {
     @ViewBuilder private func buddy(_ f: CGRect) -> some View {
         if let kin = store.state.buddy {
             let feet = at(f, 0.28, 0.64)
-            let h = f.width * 0.42
+            let h = f.width * 0.46
+            // CreatureScene puts the feet groundShare below the view's middle.
             Button { onOpenBuddy(kin) } label: {
-                CreatureView(kin: kin, animation: .idle, strolls: false, widthShare: 0.95, groundShare: 0.06)
+                CreatureView(kin: kin, animation: .idle, strolls: false, widthShare: 0.9, groundShare: 0.38)
                     .id(kin.id)
-                    .frame(width: h * 1.15, height: h)
+                    .frame(width: h * 1.2, height: h)
             }
             .buttonStyle(.plain)
-            .position(x: feet.x, y: feet.y - h / 2 + h * 0.06)
+            .position(x: feet.x, y: feet.y - h * 0.38)
             .accessibilityLabel("Open \(kin.name ?? CreatureLibrary.displayName(for: kin.species))'s card")
         }
     }

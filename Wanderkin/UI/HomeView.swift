@@ -33,7 +33,7 @@ struct HomeView: View {
             }
             .scrollIndicators(.hidden)
             .background(alignment: .top) {
-                VStack(spacing: 0) { theme.skyTop.frame(height: 360); theme.page }.ignoresSafeArea()
+                VStack(spacing: 0) { SkyBackdrop().frame(height: 360); theme.page }.ignoresSafeArea()
             }
             .foregroundStyle(theme.text)
             .toolbar(.hidden, for: .navigationBar)
@@ -54,7 +54,10 @@ struct HomeView: View {
             .frame(height: 700)
             .frame(maxWidth: .infinity)
             .overlay(alignment: .top) { topBar }
-            .background { SkyBackdrop().ignoresSafeArea(edges: .top) }
+            .background(alignment: .bottom) {
+                // Taller than the header so the sky also fills the status-bar area above it.
+                SkyBackdrop().frame(height: 900)
+            }
     }
 
     private var topBar: some View {
