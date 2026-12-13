@@ -32,7 +32,7 @@ struct NestView: View {
 
     private var welcome: some View {
         VStack(spacing: 18) {
-            Wordmark().scaleEffect(appeared ? 1 : 0.6).opacity(appeared ? 1 : 0).padding(.top, 40)
+            Wordmark(size: 62).padding(.horizontal, 20).scaleEffect(appeared ? 1 : 0.6).opacity(appeared ? 1 : 0).padding(.top, 40)
             Spacer()
             let p = Self.pages[page]
             VStack(spacing: 14) {
