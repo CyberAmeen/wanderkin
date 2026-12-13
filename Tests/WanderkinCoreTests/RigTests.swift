@@ -69,9 +69,11 @@ final class RigTests: XCTestCase {
     func testSleepLiesDownByLegLength() throws {
         let sleep = try loadRig().clip(.sleep)!
         let pose = sleep.pose(at: 1, metrics: ["legLength": 100])
-        XCTAssertEqual(pose[.body].dy, -65, accuracy: 1e-9)
-        XCTAssertEqual(pose[.nearFrontLeg].dy, -65, accuracy: 1e-9)
-        XCTAssertEqual(pose[.nearFrontLeg].angle, 80, accuracy: 1e-9)
+        XCTAssertEqual(pose[.body].dy, -82, accuracy: 1e-9)
+        XCTAssertEqual(pose[.nearFrontLeg].dy, -82, accuracy: 1e-9)
+        // Paws tucked under the belly (Amin, Dec 13: the old legs-stuck-out pose looked awful).
+        XCTAssertEqual(pose[.nearFrontLeg].sy, 0.32, accuracy: 1e-9)
+        XCTAssertEqual(pose[.nearFrontLeg].angle, 0, accuracy: 1e-9)
     }
 
     func testWalkLegsMoveOpposite() throws {
@@ -102,7 +104,8 @@ final class RigTests: XCTestCase {
         let start = animator.pose(at: 0.175)
         XCTAssertEqual(start[.nearFrontLeg].angle, before[.nearFrontLeg].angle, accuracy: 1e-9)
         let settled = animator.pose(at: 5)
-        XCTAssertEqual(settled[.nearFrontLeg].angle, 80, accuracy: 1e-9)
+        XCTAssertEqual(settled[.nearFrontLeg].angle, 0, accuracy: 1e-9)
+        XCTAssertEqual(settled[.nearFrontLeg].sy, 0.32, accuracy: 1e-9)
     }
 
     func testEyesStayHiddenExceptBlinkAndSleep() throws {
