@@ -225,6 +225,7 @@ struct HomeView: View {
                         .background(rarityOf(kin).color.opacity(kin.id == store.state.buddyID ? 0.28 : 0.14), in: RoundedRectangle(cornerRadius: 16))
                         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(rarityOf(kin).color.opacity(0.7), lineWidth: 2.5))
                         .modifier(NeonPulse(color: rarityOf(kin).color, active: kin.morph != nil || rarityOf(kin) == .mythic))
+                        .buddyMark(kin.id == store.state.buddyID)
                     }
                     .buttonStyle(.plain)
                 }

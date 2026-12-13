@@ -122,6 +122,7 @@ struct ElderView: View {
             .background(index == 0 ? Theme.Palette.gold.opacity(0.25) : index != nil ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(index == 0 ? Theme.Palette.gold : index != nil ? theme.accent : theme.line.opacity(0.3),
                                                                      lineWidth: index != nil ? 3 : 1.5))
+            .buddyMark(k.id == store.state.buddyID)
             .scaleEffect(index != nil ? 1.04 : 1)
             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: index)
         }

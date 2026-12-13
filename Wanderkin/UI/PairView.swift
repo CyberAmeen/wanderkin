@@ -44,6 +44,7 @@ struct PairView: View {
                                             .transition(.scale)
                                     }
                                 }
+                                .buddyMark(kin.id == store.state.buddyID)
                                 .scaleEffect(isSelected(kin.id) ? 1.04 : 1)
                             }
                             .buttonStyle(.plain)
