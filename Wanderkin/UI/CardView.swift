@@ -48,6 +48,7 @@ struct CardView: View {
                         }
                         HatchClipButton(kin: kin)
                         FieldNotesStrip(species: kin.species).environment(\.theme, .atlas)
+                        if let t = kin.travels, t.km >= 1 { KinTravelsStrip(travels: t).environment(\.theme, .atlas) }
                     }
                     .padding()
                 }

@@ -86,6 +86,7 @@ struct HomeView: View {
             if engineHasOpenTrail { WelcomeTrailCard() }
             if store.state.hasPickedStarter { DailyTrailCard() }
             if store.state.hasPickedStarter { JournalCard() }
+            if store.state.hasPickedStarter { KinlandsCard() }
             if let buddy = store.state.buddy { buddyCard(buddy) }
             if !store.state.kin.isEmpty { RemindersPrompt() }
             ForEach(store.activeEvents) { event in eventCard(event) }
