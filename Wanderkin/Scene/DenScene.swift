@@ -221,7 +221,76 @@ final class DenScene: SKScene {
         layoutDecor()
 
         if eggs != eggKinds { eggKinds = eggs; layoutNest() }
+        layoutBuddyMark()
     }
+
+    // MARK: Walking buddy
+
+    /// The kin you're walking with. It gets a glowing gold ring on the grass and a little walking badge over its
+    /// head, so it's obvious at a glance (Amin, Dec 13).
+    var buddyID: UUID? { didSet { if buddyID != oldValue { layoutBuddyMark() } } }
+    private var buddyMark: (id: UUID, ring: SKNode, badge: SKNode)?
+
+    private func layoutBuddyMark() {
+        if let m = buddyMark, m.id == buddyID, m.ring.scene != nil, residents.contains(where: { $0.kinID == m.id }) { return }
+        buddyMark?.ring.removeFromParent()
+        buddyMark?.badge.removeFromParent()
+        buddyMark = nil
+        guard let id = buddyID, let r = residents.first(where: { $0.kinID == id }) else { return }
+        let node = r.node
+        // Ring on the grass at the feet (a child of the creature, below its shadow, so it follows it around and
+        // stays on the ground when the animal is lifted). Sizes are in the creature's 1024 canvas.
+        let ring = SKNode()
+        ring.position = CGPoint(x: 0, y: node.groundY)
+        ring.zPosition = -11
+        let glow = SKShapeNode(ellipseOf: CGSize(width: 640, height: 150))
+        glow.fillColor = UIColor(red: 1, green: 0.82, blue: 0.36, alpha: 0.22)
+        glow.strokeColor = UIColor(red: 1, green: 0.85, blue: 0.42, alpha: 0.95)
+        glow.lineWidth = 14
+        glow.glowWidth = 10
+        ring.addChild(glow)
+        let pulse = SKShapeNode(ellipseOf: CGSize(width: 640, height: 150))
+        pulse.fillColor = .clear
+        pulse.strokeColor = UIColor(red: 1, green: 0.9, blue: 0.55, alpha: 1)
+        pulse.lineWidth = 8
+        ring.addChild(pulse)
+        pulse.run(.repeatForever(.sequence([
+            .group([.scale(to: 1.25, duration: 1.4), .fadeOut(withDuration: 1.4)]),
+            .run { [weak pulse] in pulse?.setScale(1); pulse?.alpha = 1 },
+            .wait(forDuration: 0.4),
+        ])))
+        node.addChild(ring)
+        // Badge over the head, opposite the wish bubble (which sits up and to the left).
+        let badge = SKSpriteNode(texture: Self.buddyBadgeTexture)
+        badge.size = CGSize(width: 150, height: 150)
+        let head = node.spec.pivot(.head).map { CGPoint(x: CGFloat($0.x - node.spec.canvas / 2), y: CGFloat(node.spec.canvas / 2 - $0.y)) } ?? .zero
+        badge.position = CGPoint(x: head.x + 90, y: head.y + 400)
+        badge.zPosition = 66
+        let bob = SKAction.sequence([.moveBy(x: 0, y: 16, duration: 0.9), .moveBy(x: 0, y: -16, duration: 0.9)])
+        bob.timingMode = .easeInEaseOut
+        badge.run(.repeatForever(bob))
+        node.addChild(badge)
+        buddyMark = (id, ring, badge)
+    }
+
+    /// A gold coin with an ink outline and a walking figure, like the "Walking" pill in the app.
+    private static let buddyBadgeTexture: SKTexture = {
+        let w: CGFloat = 120
+        let img = UIGraphicsImageRenderer(size: CGSize(width: w, height: w)).image { ctx in
+            let ink = UIColor(red: 0.23, green: 0.16, blue: 0.12, alpha: 1)
+            let disc = UIBezierPath(ovalIn: CGRect(x: 8, y: 8, width: w - 16, height: w - 16))
+            UIColor(red: 0.91, green: 0.77, blue: 0.42, alpha: 1).setFill()
+            disc.fill()
+            disc.lineWidth = 7
+            ink.setStroke()
+            disc.stroke()
+            let config = UIImage.SymbolConfiguration(pointSize: 50, weight: .black)
+            if let sym = UIImage(systemName: "figure.walk", withConfiguration: config)?.withTintColor(ink, renderingMode: .alwaysOriginal) {
+                sym.draw(in: CGRect(x: (w - sym.size.width) / 2, y: (w - sym.size.height) / 2, width: sym.size.width, height: sym.size.height))
+            }
+        }
+        return SKTexture(image: img)
+    }()
 
     /// Where residents start, as (share of the walkable width, depth): buddy first, then alternating sides and rows.
     private static let startSlots: [(x: CGFloat, depth: CGFloat)] = [
