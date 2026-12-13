@@ -45,16 +45,16 @@ final class DenScene: SKScene {
     private enum Canvas {
         static let size = CGSize(width: 2160, height: 2340)
         /// The meadow band the animals walk in: back row (by the door) to front row.
-        /// Sky Island den art (Dec 13, art/den/v3-skyisland): meadow square at canvas rows 180-2340, door step ~1400.
-        static let backY: CGFloat = 1430
-        static let frontY: CGFloat = 2240
-        static let minX: CGFloat = 220
-        static let maxX: CGFloat = 1940
+        /// Sky Island den art (Dec 13, art/den/v3-skyisland): meadow square at canvas x 230-1930, rows 640-2340, door step ~1600.
+        static let backY: CGFloat = 1630
+        static let frontY: CGFloat = 2255
+        static let minX: CGFloat = 330
+        static let maxX: CGFloat = 1830
         /// The pond (animals don't stand in it).
-        static let pond = CGRect(x: 1290, y: 1510, width: 800, height: 280)
-        static let nest = CGPoint(x: 760, y: 1480)
-        static let window = CGPoint(x: 1490, y: 1040)
-        static let lantern = CGPoint(x: 898, y: 1108)
+        static let pond = CGRect(x: 1250, y: 1690, width: 610, height: 280)
+        static let nest = CGPoint(x: 828, y: 1663)
+        static let window = CGPoint(x: 1406, y: 1325)
+        static let lantern = CGPoint(x: 936, y: 1373)
         /// Width of a front-row animal's 1024px rig canvas, in den canvas pixels (the animal fills ~60% of it).
         static let creatureWidth: CGFloat = 500
         /// Width of a front-row decor item's 256px image, in den canvas pixels.
@@ -360,7 +360,7 @@ final class DenScene: SKScene {
         sprite.colorBlendFactor = timeOfDay == .night ? 1 : 0
     }
 
-    /// Night only: drawn right over the crescent painted in den_sky_night (centre ~1521,329 on the canvas,
+    /// Night only: drawn right over the crescent painted in den_sky_night (centre ~1610,975 on the canvas,
     /// ~225 across), so the sky shows the real phase instead.
     private func layoutMoon() {
         // Around new moon there's nothing to see (an outline ring read as a glitch).
@@ -371,7 +371,7 @@ final class DenScene: SKScene {
         let img = MoonArt.image(phase: SkyCalendar.moonPhase(at: Date()), diameter: (d * 2).rounded())
         moonNode.texture = SKTexture(image: img)
         moonNode.size = CGSize(width: img.size.width / 2, height: img.size.height / 2)
-        moonNode.position = point(CGPoint(x: 1521, y: 329))
+        moonNode.position = point(CGPoint(x: 1610, y: 975))
         moonNode.isHidden = false
     }
 
@@ -1252,7 +1252,7 @@ final class DenScene: SKScene {
     private var lastMealCheck: TimeInterval = 0
     private let campfireNode = SKNode()
     /// Where the campfire sits on the den canvas (left of the path, by the door).
-    private static let campfire = CGPoint(x: 650, y: 1650)
+    private static let campfire = CGPoint(x: 740, y: 1796)
 
     static func treatEmoji(_ t: DenTreat) -> String {
         switch t {
