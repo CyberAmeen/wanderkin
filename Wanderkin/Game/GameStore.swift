@@ -383,6 +383,69 @@ final class GameStore {
     }()
 
     /// Buy decor with walked steps; returns a message if it can't.
+    // MARK: Living den (design doc: "Your den > Living den")
+
+    /// Today's wishes (starts a new den day when the date changes).
+    var denWishes: [Wish] {
+        guard let d = state.denDay, d.day == DayKey.of(Date()) else { return [] }
+        return d.wishes
+    }
+
+    /// Roll today's wishes if the day changed (call when the den appears).
+    func startDenDay() {
+        let before = state.denDay?.day
+        var rng = SystemRandomNumberGenerator()
+        // Phase 1 of the living den: only wishes the den can already grant (treats, toys and photos come later).
+        let hasCushion = (state.decor ?? []).contains { $0.item == "bed_cushion" }
+        engine.denDay(state: &state, now: Date(), allowed: { kind in
+            switch kind {
+            case .pet, .pond, .sitWith, .walk: true
+            case .nap: hasCushion
+            case .treat, .play, .photo: false
+            }
+        }, rng: &rng)
+        if state.denDay?.day != before { save() }
+    }
+
+    /// The player petted, played with or fed an animal. Returns bond points added (0 once today's cap is hit).
+    @discardableResult
+    func denTouch(_ kinID: UUID, _ how: DenTouch) -> Int {
+        let before = state.kin.first { $0.id == kinID }
+        let added = engine.touch(kinID, how, state: &state, now: Date())
+        let after = state.kin.first { $0.id == kinID }
+        if added > 0 || before?.personality != after?.personality { save() }
+        return added
+    }
+
+    /// Something the player just did in the den might grant a wish. Returns the step reward (0 if none).
+    @discardableResult
+    func denDid(_ kinID: UUID, _ kind: Wish.Kind) -> Int {
+        var total = 0
+        for w in engine.wishesMatching(kinID, kind, state: state) {
+            total += engine.grantWish(w.id, state: &state) ?? 0
+        }
+        if total > 0 { save() }
+        return total
+    }
+
+    /// Walk wishes are granted from the den's tag once the steps are walked.
+    @discardableResult
+    func grantWish(_ wishID: UUID) -> Int {
+        guard let reward = engine.grantWish(wishID, state: &state) else { return 0 }
+        save()
+        return reward
+    }
+
+    func setRestSpot(_ kinID: UUID, x: Double, depth: Double) {
+        engine.setRestSpot(kinID, x: x, depth: depth, state: &state)
+        save()
+    }
+
+    func discoverFavoriteDecor(_ kinID: UUID) {
+        engine.discoverFavoriteDecor(kinID, state: &state)
+        save()
+    }
+
     func moveDecor(_ id: UUID, x: Double, depth: Double) {
         engine.moveDecor(id, x: x, depth: depth, state: &state)
         save()

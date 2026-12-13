@@ -55,8 +55,13 @@ final class CreatureNode: SKNode {
 
     enum Emote {
         case heart, note, sparkle, sleepy
+        /// Living den reactions: a grumpy huff, surprise, curiosity, a granted wish.
+        case huff, wow, question, star
         var symbol: String {
-            switch self { case .heart: "heart.fill"; case .note: "music.note"; case .sparkle: "sparkles"; case .sleepy: "moon.zzz.fill" }
+            switch self {
+            case .heart: "heart.fill"; case .note: "music.note"; case .sparkle: "sparkles"; case .sleepy: "moon.zzz.fill"
+            case .huff: "cloud.fill"; case .wow: "exclamationmark"; case .question: "questionmark"; case .star: "star.fill"
+            }
         }
         var color: UIColor {
             switch self {
@@ -64,6 +69,10 @@ final class CreatureNode: SKNode {
             case .note: UIColor(red: 0.56, green: 0.49, blue: 1, alpha: 1)
             case .sparkle: UIColor(red: 1, green: 0.73, blue: 0.22, alpha: 1)
             case .sleepy: UIColor(red: 0.42, green: 0.47, blue: 0.85, alpha: 1)
+            case .huff: UIColor(red: 0.55, green: 0.58, blue: 0.66, alpha: 1)
+            case .wow: UIColor(red: 1, green: 0.45, blue: 0.25, alpha: 1)
+            case .question: UIColor(red: 0.24, green: 0.65, blue: 1, alpha: 1)
+            case .star: UIColor(red: 1, green: 0.73, blue: 0.22, alpha: 1)
             }
         }
     }
@@ -320,7 +329,7 @@ final class CreatureNode: SKNode {
         rigRoot.xScale = turnX * sx
         rigRoot.yScale = sy
         // Scale around the feet, not the canvas centre, so squashing never lifts the paws off the ground.
-        rigRoot.position = CGPoint(x: CGFloat(pose.root.dx), y: CGFloat(pose.root.dy) + groundY * (1 - sy))
+        rigRoot.position = CGPoint(x: CGFloat(pose.root.dx), y: CGFloat(pose.root.dy) + groundY * (1 - sy) + lift)
         rigRoot.zRotation = lean * facing * .pi / 180
     }
 
@@ -338,10 +347,10 @@ final class CreatureNode: SKNode {
         }
         rigRoot.position = CGPoint(x: CGFloat(pose.root.dx), y: CGFloat(pose.root.dy))
         // Shadow shrinks and fades while the creature is in the air; the contact patch goes first.
-        let lift = CGFloat(max(0, pose.root.dy) / 200)
-        shadow.setScale(1 - 0.35 * lift)
-        shadow.alpha = 0.32 * shadowStrength * (1 - 0.5 * lift)
-        contact.alpha = 0.55 * shadowStrength * max(0, 1 - 2.5 * lift)
+        let air = min(1.6, (CGFloat(max(0, pose.root.dy)) + self.lift) / 200)
+        shadow.setScale(max(0.45, 1 - 0.35 * air))
+        shadow.alpha = 0.32 * shadowStrength * max(0.25, 1 - 0.5 * air)
+        contact.alpha = 0.55 * shadowStrength * max(0, 1 - 2.5 * air)
     }
 
     private func spawnZ() {
@@ -364,10 +373,51 @@ final class CreatureNode: SKNode {
         z.run(.sequence([drift, .removeFromParent()]))
     }
 
+    // MARK: Living den
+
+    /// Held up off the ground by the player (canvas pixels). The shadow stays on the grass and shrinks.
+    var lift: CGFloat = 0
+
+    /// Which part of the animal a point (in this node's coordinates) is on, for sweet-spot petting.
+    func petRegion(at point: CGPoint) -> SweetSpot {
+        let half = spec.canvas / 2
+        func conv(_ p: (x: Double, y: Double)) -> CGPoint { CGPoint(x: p.x - half, y: half - p.y) }
+        // Undo the facing flip so "front" is always +x, and undo the lift.
+        let p = CGPoint(x: point.x * facing, y: point.y - lift)
+        let head = spec.pivot(.head).map(conv) ?? CGPoint(x: 0, y: -100)
+        let tail = spec.pivot(.tail).map(conv) ?? CGPoint(x: -230, y: -70)
+        if p.x > head.x - 40 { return p.y > head.y + 170 ? .head : .chin }
+        if p.x < tail.x + 60 { return .tail }
+        return .back
+    }
+
+    /// A small heart that floats up from a point (in this node's coordinates) while petting.
+    func floatHeart(at point: CGPoint, big: Bool = false) {
+        let heart = SKSpriteNode(texture: Self.heartTexture)
+        let size: CGFloat = big ? 120 : 80
+        heart.size = CGSize(width: size, height: size)
+        heart.position = point
+        heart.zPosition = 70
+        heart.setScale(0.2)
+        heart.zRotation = .random(in: -0.4...0.4)
+        addChild(heart)
+        let drift = CGFloat.random(in: -60...60)
+        let rise = SKAction.group([.moveBy(x: drift, y: 220, duration: 1.1), .sequence([.wait(forDuration: 0.6), .fadeOut(withDuration: 0.5)])])
+        rise.timingMode = .easeOut
+        heart.run(.sequence([.scale(to: 1, duration: 0.12), rise, .removeFromParent()]))
+    }
+
+    static let heartTexture: SKTexture = {
+        let config = UIImage.SymbolConfiguration(pointSize: 60, weight: .black)
+        let img = UIImage(systemName: "heart.fill", withConfiguration: config)?
+            .withTintColor(UIColor(red: 1, green: 0.37, blue: 0.54, alpha: 1), renderingMode: .alwaysOriginal) ?? UIImage()
+        return SKTexture(image: img)
+    }()
+
     /// True if a point (in this node's coordinates) lands on the creature's body area.
     func hitTest(_ point: CGPoint) -> Bool {
         let size = CGFloat(spec.canvas * 0.7)
-        return CGRect(x: -size / 2, y: groundY, width: size, height: size).contains(point)
+        return CGRect(x: -size / 2, y: groundY + lift, width: size, height: size).contains(point)
     }
 
     // MARK: Shared textures

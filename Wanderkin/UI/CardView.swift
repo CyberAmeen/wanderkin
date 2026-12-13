@@ -100,6 +100,7 @@ struct WanderkinCard: View {
                     .foregroundStyle(foil.accent)
                     .multilineTextAlignment(.center)
                 MorphTags(kin: kin, stamps: stamps)
+                if let p = kin.personality { PersonalityLine(kin: kin, personality: p, accent: foil.accent) }
                 OrnamentRule(color: foil.accent)
                 HStack(spacing: 0) {
                     meta(kin.stepsTogether.formatted(), "Steps")
@@ -322,6 +323,43 @@ struct CardSnapshot: Transferable {
                 guard let data = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
                 return data
             }
+        }
+    }
+}
+
+/// Temperament, quirk, bond hearts and the likes found so far (living den). Likes not yet found stay hidden.
+struct PersonalityLine: View {
+    let kin: Wanderkin
+    let personality: Personality
+    let accent: Color
+
+    private var likes: [String] {
+        let p = personality
+        var out: [String] = []
+        if p.knows(.sweetSpot) { out.append(p.sweetSpot.title) }
+        if p.knows(.treat) { out.append(p.favoriteTreat.rawValue) }
+        if p.knows(.toy) { out.append(p.favoriteToy == .featherWand ? "feather wand" : p.favoriteToy.rawValue) }
+        if p.knows(.decor) { out.append(GameStore.decorCatalog.item(p.favoriteDecor)?.name.lowercased() ?? p.favoriteDecor) }
+        return out
+    }
+
+    var body: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 3) {
+                ForEach(0..<10, id: \.self) { n in
+                    Image(systemName: n < kin.hearts ? "heart.fill" : "heart")
+                        .font(.system(size: 9, weight: .heavy))
+                        .foregroundStyle(n < kin.hearts ? Color(hex: 0xFF5E8A) : accent.opacity(0.35))
+                }
+            }
+            .accessibilityLabel("Bond: \(kin.hearts) of 10 hearts")
+            Text("\(personality.temperament.title) · \(personality.quirk.title)".uppercased())
+                .font(.custom(Theme.atlasFont, size: 10)).tracking(1.8)
+                .foregroundStyle(Theme.Palette.starlight)
+                .multilineTextAlignment(.center)
+            Text(likes.isEmpty ? "Likes: still a mystery" : "Loves " + likes.joined(separator: " · "))
+                .font(.nunito(.caption, .bold)).foregroundStyle(Theme.Palette.mist)
+                .multilineTextAlignment(.center)
         }
     }
 }
