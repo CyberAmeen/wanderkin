@@ -98,6 +98,7 @@ extension GameEngine {
         guard let i = state.expeditions?.firstIndex(where: { $0.id == tripID }),
               let trip = state.expeditions?[i], trip.isBack else { return nil }
         state.expeditions?.remove(at: i)
+        noteTrip(trip, state: &state)
         let bonus = rules.bonus(trip.length)
         state.wallet = (state.wallet ?? 0) + bonus
         var found: PlacedDecor?

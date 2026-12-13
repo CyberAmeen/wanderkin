@@ -173,6 +173,18 @@ public struct GameState: Codable, Equatable {
     public var supplies: DenSupplies?
     /// How close each pair of residents has grown.
     public var friendships: [KinPair: Int]?
+    /// Steps per day and hour (WalkLog.swift): passport feats and diary pages.
+    public var walkLog: WalkLog?
+    /// Wanderer Passport: worn title, unseen stamps, Berry Rain best (Passport.swift). Stamps themselves live in `stamps`.
+    public var passport: PassportRecord?
+    /// Field Notes progress per species (FieldNotes.swift).
+    public var fieldNotes: FieldNotesRecord?
+    /// Kin Families tiers claimed (Families.swift).
+    public var families: FamiliesRecord?
+    /// Berry Rain rounds today (BerryRain.swift).
+    public var berryRain: BerryRainRecord?
+    /// Buddy Diary facts, one per day, last 30 days (Diary.swift).
+    public var diary: [DiaryDay]?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
