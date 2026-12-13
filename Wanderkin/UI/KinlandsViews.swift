@@ -530,13 +530,13 @@ struct KinTravelsStrip: View {
             Text("\(kmText(travels.km)) travelled · \(travels.regions.count) land\(travels.regions.count == 1 ? "" : "s")")
                 .font(.nunito(.subheadline, .bold))
             if !names.isEmpty {
-                HStack(spacing: 6) {
+                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 6) {
                     ForEach(names) { a in
                         Text("\(a.emoji) \(a.name)").font(.nunito(.caption, .bold))
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(theme.accent.opacity(0.18), in: Capsule())
                     }
-                }
+                } }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
