@@ -58,6 +58,9 @@ def main():
         if prev.get('tuning'): spec['tuning'] = prev['tuning']
         if len(sys.argv) <= 2 and prev.get('displayName'): spec['displayName'] = prev['displayName']
     json.dump(spec, open(f'{root}/creature.json', 'w'), indent=1)
+    # Strip ghost copies of the head and stray outline strokes left in the body art (see clean_parts.py).
+    import clean_parts
+    clean_parts.clean_dir(root, spec['pivots'])
     print(name, rig['id'], 'legLength', spec['legLength'], 'body pivot', pv['body'])
 
 if __name__ == '__main__':

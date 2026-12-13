@@ -112,6 +112,7 @@ struct DenView: View {
         .onChange(of: store.state.decor) { _, _ in refreshScene() }
         .onChange(of: store.state.expeditions) { _, _ in refreshScene() }
         .onChange(of: store.state.eggs) { _, _ in refreshScene() }
+        .onChange(of: store.state.buddyID) { _, _ in refreshScene() }
         .onChange(of: store.state.denDay) { _, _ in refreshWishes() }
         .onDisappear {
             scene.offerTreat(nil)
@@ -129,6 +130,7 @@ struct DenView: View {
         scene.update(kin: kin, decor: store.state.decor ?? [], eggs: store.state.eggs.map(\.kind))
         scene.showsMoon = store.skyEventsOn
         scene.bestFriends = store.bestFriends
+        scene.buddyID = store.state.buddyID
         refreshWishes()
     }
 
@@ -181,6 +183,7 @@ struct KinTag: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(kin.name ?? CreatureLibrary.displayName(for: kin.species)).font(.nunito(.headline, .black)).lineLimit(1)
+                if kin.id == store.state.buddyID { BuddyPill() }
                 Spacer(minLength: 4)
                 Button(action: openCard) { Image(systemName: "rectangle.portrait.fill").font(.system(size: 14, weight: .heavy)) }
                     .accessibilityLabel("Show card")
