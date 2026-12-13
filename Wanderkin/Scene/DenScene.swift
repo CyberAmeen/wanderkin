@@ -30,6 +30,14 @@ final class DenScene: SKScene {
         var airborne = false
         /// Sitting, eating or another short activity ends at this time.
         var activityUntil: TimeInterval?
+        /// Phase 2 errands: walking to a treat on the grass, to nap beside a best friend, to the bowl at
+        /// mealtime, to watch the top, to chase the ball, or fetching the stick.
+        var claimedTreat: UUID?
+        var napOnArrival = false
+        var mealtime = false
+        var watching = false
+        var chasing = false
+        var fetching = false
     }
 
     // MARK: Canvas geometry (art pixels, y down from the top of the 2160×2340 canvas)
@@ -134,6 +142,7 @@ final class DenScene: SKScene {
         layoutDecor()
         layoutNest()
         startAmbient()
+        layoutCampfire()
     }
 
     private func layoutArt() {
@@ -186,6 +195,7 @@ final class DenScene: SKScene {
                 depth = CGFloat(spot.depth)
             }
             for _ in 0..<8 where inPond(x: x, depth: depth) { x = .random(in: walkRange); depth = .random(in: 0.1...0.95) }
+            if timeOfDay == .night, size.width > 0 { let c = campfireSpot(i); x = c.x; depth = c.depth }
             node.position.x = x
             node.facing = Bool.random() ? 1 : -1
             addChild(node)
@@ -386,9 +396,16 @@ final class DenScene: SKScene {
             layoutMoon()
             decorNodes.values.forEach(tintDecor)
             startAmbient()
+            layoutCampfire()
         }
         if t.isSleepy != wasSleepy {
-            for r in residents { r.node.play(t.isSleepy ? .sleep : .idle, at: currentTime) }
+            if t.isSleepy {
+                // Nightfall: everyone drifts over to the campfire, then curls up there.
+                if toy != nil { showToy(nil); onToyAway?() }
+                gatherAtCampfire()
+            } else {
+                for r in residents { r.node.play(.idle, at: currentTime) }
+            }
         }
         for r in residents { light(r); shade(r) }
     }
@@ -472,7 +489,7 @@ final class DenScene: SKScene {
             r.node.update(at: time)
             defer { residents[i] = r }
             if r.held || r.airborne { continue }
-            if timeOfDay.isSleepy { continue }
+            if timeOfDay.isSleepy && r.target == nil { continue }
             if let until = r.activityUntil {
                 guard time >= until else { continue }
                 r.activityUntil = nil
@@ -508,6 +525,7 @@ final class DenScene: SKScene {
                     r.node.bounce(-0.05) // settle on arrival
                     r.nextDecision = time + Double.random(in: 1.5...4)
                     if let friendID = r.visiting { r.visiting = nil; residents[i] = r; greet(i, friendID, at: time); r = residents[i] }
+                    residents[i] = r; arrived(i); r = residents[i]
                 } else {
                     let step = min(1, speed * (r.flying ? 1.6 : 1) * dt / dist)
                     if abs(dx) > 6 { r.node.turn(to: dx > 0 ? 1 : -1) }
@@ -519,6 +537,8 @@ final class DenScene: SKScene {
                 decide(&r, index: i, at: time)
             }
         }
+        updateToy(dt: dt, at: time)
+        checkMealtime(at: time)
     }
 
     /// What an idle animal does next. Mostly small things in place (that's what makes them feel alive),
@@ -558,7 +578,8 @@ final class DenScene: SKScene {
             // Go say hi to someone who's standing around.
             let others = residents.indices.filter { $0 != i && residents[$0].target == nil && residents[$0].napUntil == nil
                 && !residents[$0].held && !residents[$0].airborne }
-            if let j = others.randomElement() {
+            let best = bestFriends[r.kinID].flatMap { id in others.first { residents[$0].kinID == id } }
+            if let j = (best != nil && Double.random(in: 0...1) < 0.7) ? best : others.randomElement() {
                 let friend = residents[j]
                 let side: CGFloat = r.node.position.x < friend.node.position.x ? -1 : 1
                 let gap = Canvas.creatureWidth * artScale * 0.5 * depthScale(friend.depth)
@@ -588,6 +609,16 @@ final class DenScene: SKScene {
             // A sunny nap (only by day; at night everyone sleeps anyway).
             r.node.play(.sleep, at: time)
             r.napUntil = time + .random(in: 8...16)
+            // A best friend who's free comes and curls up alongside.
+            if let id = bestFriends[r.kinID], let j = residentIndex(id), j != i, isFree(residents[j]), residents[j].target == nil {
+                let gap = Canvas.creatureWidth * artScale * 0.45 * depthScale(r.depth)
+                let side: CGFloat = residents[j].node.position.x < r.node.position.x ? -1 : 1
+                residents[j].target = (min(walkRange.upperBound, max(walkRange.lowerBound, r.node.position.x + side * gap)), r.depth)
+                residents[j].napOnArrival = true
+                residents[j].visiting = nil
+                residents[j].node.play(.walk, at: time)
+                onFriendship?(r.kinID, id)
+            }
         case 5:
             // Shy ones tuck in just behind a decor item and peek out.
             if let spot = decorNodes.values.compactMap({ n -> (CGFloat, CGFloat)? in
@@ -624,6 +655,7 @@ final class DenScene: SKScene {
         }
         residents[i].nextDecision = time + 3.5
         residents[j].nextDecision = time + 4
+        onFriendship?(residents[i].kinID, friendID)
     }
 
     // MARK: The player's hand (living den: design doc "Touch")
@@ -639,7 +671,7 @@ final class DenScene: SKScene {
     var onSelect: ((UUID, CGPoint) -> Void)?
 
     private struct Hand {
-        enum Mode { case undecided, petting, holding, ground }
+        enum Mode { case undecided, petting, holding, ground, toy }
         var kinID: UUID?
         var start: CGPoint
         var startTime: TimeInterval
@@ -733,7 +765,10 @@ final class DenScene: SKScene {
         ring.run(.sequence([grow, .removeFromParent()]))
     }
 
-    private func isFree(_ r: Resident) -> Bool { !r.held && !r.airborne && !isAsleep(r) && r.activityUntil == nil }
+    private func isFree(_ r: Resident) -> Bool {
+        !r.held && !r.airborne && !isAsleep(r) && r.activityUntil == nil && !r.fetching && !r.chasing && r.claimedTreat == nil
+            && !r.mealtime && !r.napOnArrival
+    }
 
     /// Tap the grass: the most curious animal nearby trots over.
     private func call(at p: CGPoint) {
@@ -829,6 +864,7 @@ final class DenScene: SKScene {
     // MARK: Pick up, carry, drop, toss
 
     private func pickUp(_ i: Int, at p: CGPoint) {
+        dropErrands(i)
         var r = residents[i]
         r.held = true
         r.target = nil; r.napUntil = nil; r.visiting = nil; r.flying = false; r.activityUntil = nil
@@ -1030,6 +1066,19 @@ final class DenScene: SKScene {
         }
         let hit = residents.filter { !$0.airborne }.sorted(by: { $0.depth > $1.depth })
             .first { $0.node.hitTest(touch.location(in: $0.node)) }
+        if let t = heldTreat {
+            // Holding out a treat: tap an animal to feed it, anywhere else to put it on the grass.
+            if let id = hit?.kinID, let i = residentIndex(id), !residents[i].held { feed(i, t) } else { putDown(t, at: groundSpot(p)) }
+            offerTreat(nil)
+            onTreatUsed?()
+            return
+        }
+        if let b = bubbleHit(p) { pop(b, by: nil); return }
+        if hit == nil, toyHit(p) {
+            hand = Hand(kinID: nil, start: p, startTime: currentTime, samples: [(p, currentTime)], mode: .toy)
+            if toy?.kind == .featherWand { moveFeather(to: p) }
+            return
+        }
         hand = Hand(kinID: hit?.kinID, start: p, startTime: currentTime, samples: [(p, currentTime)])
     }
 
@@ -1052,6 +1101,10 @@ final class DenScene: SKScene {
         h.travel = hypot(p.x - h.start.x, p.y - h.start.y)
         if h.mode == .undecided, h.travel >= Self.dragSlop { h.mode = h.kinID == nil ? .ground : .petting }
         hand = h
+        if h.mode == .toy {
+            if toy?.kind == .featherWand { moveFeather(to: p) }
+            return
+        }
         guard let i = residentIndex(h.kinID) else { return }
         switch h.mode {
         case .petting: pet(i, at: p, dx: p.x - last.x, dy: p.y - last.y)
@@ -1082,16 +1135,18 @@ final class DenScene: SKScene {
         case (.undecided, let i?): tap(i, at: p)
         case (.undecided, nil): if !timeOfDay.isSleepy { call(at: p) } else { ripple(at: p, big: false) }
         case (.petting, let i?): endPet(i)
-        case (.holding, let i?):
-            // Fling speed from the last tenth of a second.
-            let recent = h.samples.filter { currentTime - $0.t < 0.1 }
-            var v = CGVector.zero
-            if let a = recent.first, let b = recent.last, b.t - a.t > 0.01 {
-                v = CGVector(dx: (b.p.x - a.p.x) / CGFloat(b.t - a.t), dy: (b.p.y - a.p.y) / CGFloat(b.t - a.t))
-            }
-            release(i, velocity: v)
+        case (.holding, let i?): release(i, velocity: flingVelocity(h))
+        case (.toy, _):
+            if toy?.kind == .featherWand { toy?.nextChase = currentTime } else { flickToy(velocity: flingVelocity(h)) }
         default: break
         }
+    }
+
+    /// Fling speed from the last tenth of a second.
+    private func flingVelocity(_ h: Hand) -> CGVector {
+        let recent = h.samples.filter { currentTime - $0.t < 0.1 }
+        guard let a = recent.first, let b = recent.last, b.t - a.t > 0.01 else { return .zero }
+        return CGVector(dx: (b.p.x - a.p.x) / CGFloat(b.t - a.t), dy: (b.p.y - a.p.y) / CGFloat(b.t - a.t))
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -1154,6 +1209,694 @@ final class DenScene: SKScene {
                 .withTintColor(UIColor(red: 1, green: 0.73, blue: 0.22, alpha: 1), renderingMode: .alwaysOriginal) {
                 sym.draw(in: CGRect(x: 60 - sym.size.width / 2, y: 45 - sym.size.height / 2, width: sym.size.width, height: sym.size.height))
             }
+        }
+        return SKTexture(image: img)
+    }()
+
+    // MARK: Living den phase 2: treats, toys, mealtimes, best friends, campfire
+
+    /// A resident ate a treat (the store takes it from the pantry and adds bond).
+    var onFeed: ((UUID, DenTreat) -> Void)?
+    /// The held-out treat was given or put down (the basket button goes back to normal).
+    var onTreatUsed: (() -> Void)?
+    /// A toy nobody touched for a while was put back in the basket (or night fell).
+    var onToyAway: (() -> Void)?
+    /// Two residents spent time together (greeted, played, ate or napped side by side).
+    var onFriendship: ((UUID, UUID) -> Void)?
+    /// Each resident's best friend (from the store); best friends seek each other out.
+    var bestFriends: [UUID: UUID] = [:]
+
+    /// The treat the player is holding out from the basket: tap an animal to feed it, or the grass to put it down.
+    private(set) var heldTreat: DenTreat?
+    private var heldTreatNode: SKNode?
+    private struct GroundTreat { let id = UUID(); let treat: DenTreat; let node: SKNode; let x: CGFloat; let depth: CGFloat; var claimedBy: UUID? }
+    private var groundTreats: [GroundTreat] = []
+
+    private struct Toy {
+        let kind: DenToy
+        let node: SKNode
+        var x: CGFloat
+        var depth: CGFloat
+        var lift: CGFloat = 0
+        /// Rolling speed: scene points/s across, depth units/s down the meadow.
+        var vx: CGFloat = 0
+        var vDepth: CGFloat = 0
+        var carriedBy: UUID?
+        var lastTouched: TimeInterval
+        var nextChase: TimeInterval = 0
+    }
+    private var toy: Toy?
+    private var bubbleNodes: [SKNode] = []
+    private var lastMealKey: String?
+    private var lastMealCheck: TimeInterval = 0
+    private let campfireNode = SKNode()
+    /// Where the campfire sits on the den canvas (left of the path, by the door).
+    private static let campfire = CGPoint(x: 880, y: 1390)
+
+    static func treatEmoji(_ t: DenTreat) -> String {
+        switch t {
+        case .berries: "🫐"; case .fish: "🐟"; case .honey: "🍯"; case .seeds: "🌻"
+        case .mushrooms: "🍄"; case .acorns: "🌰"; case .starfruit: "⭐️"
+        }
+    }
+
+    private func treatSprite(_ t: DenTreat) -> SKNode {
+        let label = SKLabelNode(text: Self.treatEmoji(t))
+        label.fontSize = 120
+        label.verticalAlignmentMode = .bottom
+        return label
+    }
+
+    // MARK: Treats
+
+    /// Hold a treat out (nil puts it back in the basket).
+    func offerTreat(_ t: DenTreat?) {
+        heldTreatNode?.removeFromParent()
+        heldTreatNode = nil
+        heldTreat = t
+        guard let t, size.width > 0 else { return }
+        let node = treatSprite(t)
+        node.setScale(artScale * 1.6)
+        node.position = CGPoint(x: 0, y: -size.height / 2 + size.height * 0.14)
+        node.zPosition = 1080
+        let bob = SKAction.sequence([.moveBy(x: 0, y: 14, duration: 0.6), .moveBy(x: 0, y: -14, duration: 0.6)])
+        bob.timingMode = .easeInEaseOut
+        node.run(.repeatForever(bob))
+        addChild(node)
+        heldTreatNode = node
+        // Hungry ones notice right away.
+        for r in residents where isFree(r) && (r.personality?.temperament == .hungry || r.personality?.favoriteTreat == t) {
+            r.node.perform(.perk, at: currentTime)
+            r.node.play(.beg, at: currentTime)
+        }
+    }
+
+    /// Feed straight from the hand.
+    private func feed(_ i: Int, _ t: DenTreat) {
+        let r = residents[i]
+        if isAsleep(r) {
+            // Asleep: leave it beside them for later.
+            r.node.emote(.sleepy)
+            putDown(t, at: (r.node.position.x + 40, r.depth))
+            return
+        }
+        eat(i, t)
+    }
+
+    private func eat(_ i: Int, _ t: DenTreat) {
+        let r = residents[i]
+        residents[i].target = nil
+        residents[i].activityUntil = currentTime + 2.4
+        r.node.play(.eat, at: currentTime)
+        let loved = r.personality?.favoriteTreat == t
+        r.node.emote(loved ? .star : .heart)
+        for k in 0..<(loved ? 4 : 2) {
+            r.node.run(.wait(forDuration: 0.3 * Double(k))) { [weak node = r.node] in
+                node?.floatHeart(at: CGPoint(x: .random(in: -120...120), y: .random(in: 100...260)), big: loved && k == 1)
+            }
+        }
+        haptic(.soft, 0.7)
+        onFeed?(r.kinID, t)
+        onWishAction?(r.kinID, .treat(t))
+    }
+
+    /// A treat on the grass: the most eager free animal trots over to eat it.
+    private func putDown(_ t: DenTreat, at spot: (x: CGFloat, depth: CGFloat)) {
+        let node = treatSprite(t)
+        node.setScale(artScale * 1.1 * depthScale(spot.depth))
+        node.position = CGPoint(x: spot.x, y: laneY(spot.depth))
+        node.zPosition = 10 + spot.depth * 800 - 2
+        node.setScale(0.01)
+        node.run(.scale(to: artScale * 1.1 * depthScale(spot.depth), duration: 0.18))
+        addChild(node)
+        groundTreats.append(GroundTreat(treat: t, node: node, x: spot.x, depth: spot.depth))
+        assignGroundTreats()
+    }
+
+    /// Each unclaimed treat on the grass: the most eager free animal trots over to eat it.
+    private func assignGroundTreats() {
+        for g in groundTreats.indices where groundTreats[g].claimedBy == nil {
+            let t = groundTreats[g].treat, x = groundTreats[g].x, d = groundTreats[g].depth
+            func eagerness(_ r: Resident) -> CGFloat {
+                var e: CGFloat = r.personality?.temperament == .hungry ? 4 : 1
+                if r.personality?.favoriteTreat == t { e += 3 }
+                return e / (1 + abs(r.node.position.x - x) / max(1, size.width))
+            }
+            guard let i = residents.indices.filter({ isFree(residents[$0]) && residents[$0].target == nil })
+                .max(by: { eagerness(residents[$0]) < eagerness(residents[$1]) }) else { return }
+            groundTreats[g].claimedBy = residents[i].kinID
+            residents[i].claimedTreat = groundTreats[g].id
+            residents[i].target = (min(walkRange.upperBound, max(walkRange.lowerBound, x - 60 * artScale)), d)
+            residents[i].visiting = nil
+            residents[i].node.play(.walk, at: currentTime)
+        }
+    }
+
+    /// Let go of whatever a resident was busy with (it was picked up): the treat goes back up for grabs,
+    /// a carried stick drops where it is.
+    private func dropErrands(_ i: Int) {
+        let id = residents[i].kinID
+        if let tid = residents[i].claimedTreat, let g = groundTreats.firstIndex(where: { $0.id == tid }) { groundTreats[g].claimedBy = nil }
+        residents[i].claimedTreat = nil
+        residents[i].chasing = false
+        residents[i].fetching = false
+        residents[i].watching = false
+        residents[i].mealtime = false
+        residents[i].napOnArrival = false
+        if var stick = toy, stick.carriedBy == id {
+            let pos = convert(stick.node.position, from: residents[i].node)
+            stick.node.removeFromParent()
+            addChild(stick.node)
+            stick.carriedBy = nil
+            stick.x = min(walkRange.upperBound, max(walkRange.lowerBound, pos.x))
+            stick.depth = residents[i].depth
+            stick.lift = 0
+            stick.node.zRotation = .pi / 2
+            toy = stick
+            layoutToy()
+        }
+    }
+
+    /// Bubble under the finger, if any.
+    private func bubbleHit(_ p: CGPoint) -> SKNode? {
+        bubbleNodes.first { $0.parent != nil && $0.frame.insetBy(dx: -20, dy: -20).contains(p) }
+    }
+
+    // MARK: Toys
+
+    /// Bring a toy out into the meadow (nil puts it away).
+    func showToy(_ kind: DenToy?) {
+        toy?.node.removeFromParent()
+        toy = nil
+        bubbleNodes.forEach { $0.removeFromParent() }
+        bubbleNodes = []
+        for i in residents.indices where residents[i].fetching { residents[i].fetching = false }
+        guard let kind, size.width > 0 else { return }
+        let node = SKSpriteNode(texture: Self.toyTexture(kind))
+        node.anchorPoint = CGPoint(x: 0.5, y: 0)
+        addChild(node)
+        toy = Toy(kind: kind, node: node, x: walkRange.lowerBound + (walkRange.upperBound - walkRange.lowerBound) * 0.5,
+                  depth: 0.75, lastTouched: currentTime)
+        layoutToy()
+        node.setScale(0.01)
+        node.run(.scale(to: toyScale(0.75), duration: 0.2))
+        // Curious and playful ones perk up.
+        for r in residents where isFree(r) && [.playful, .curious].contains(r.personality?.temperament) {
+            r.node.perform(.perk, at: currentTime)
+            r.node.emote(.wow)
+        }
+        if kind == .bubbles { blowBubbles() }
+    }
+
+    private func toyScale(_ depth: CGFloat) -> CGFloat { artScale * 1.3 * depthScale(depth) }
+
+    private func layoutToy() {
+        guard let t = toy, t.carriedBy == nil else { return }
+        t.node.position = CGPoint(x: t.x, y: laneY(t.depth) + t.lift * artScale)
+        t.node.zPosition = t.lift > 0 ? 1050 : 10 + t.depth * 800 - 2
+        t.node.setScale(toyScale(t.depth))
+    }
+
+    private func toyHit(_ p: CGPoint) -> Bool {
+        guard let t = toy, t.carriedBy == nil else { return false }
+        return t.node.calculateAccumulatedFrame().insetBy(dx: -40, dy: -40).contains(p)
+    }
+
+    /// The player kicked, flicked or tapped the toy.
+    private func flickToy(velocity v: CGVector) {
+        guard var t = toy else { return }
+        t.lastTouched = currentTime
+        haptic(.light)
+        switch t.kind {
+        case .ball, .yarn:
+            let speed = hypot(v.dx, v.dy)
+            let kick = speed < 150 ? CGVector(dx: CGFloat.random(in: -500...500), dy: CGFloat.random(in: -200...200)) : v
+            let k: CGFloat = t.kind == .yarn ? 0.6 : 1
+            t.vx = max(-1600, min(1600, kick.dx)) * k
+            t.vDepth = max(-1.2, min(1.2, -kick.dy / max(1, (Canvas.frontY - Canvas.backY) * artScale))) * k
+            t.nextChase = currentTime + 0.3
+        case .stick:
+            // Throw: an arc to where the flick points, then someone fetches it.
+            let dx = max(-size.width * 0.4, min(size.width * 0.4, (abs(v.dx) < 100 ? CGFloat.random(in: -300...300) : v.dx) * 0.35))
+            let endX = min(walkRange.upperBound, max(walkRange.lowerBound, t.x + dx))
+            let endDepth = min(1, max(0.05, t.depth + (v.dy > 0 ? -0.35 : 0.1)))
+            let start = (x: t.x, depth: t.depth)
+            let node = t.node
+            let duration = 0.7
+            let arc = SKAction.customAction(withDuration: duration) { [weak self] _, e in
+                guard let self, var tt = self.toy else { return }
+                let f = e / CGFloat(duration)
+                tt.x = start.x + (endX - start.x) * f
+                tt.depth = start.depth + (endDepth - start.depth) * f
+                tt.lift = 500 * 4 * f * (1 - f)
+                self.toy = tt
+                self.layoutToy()
+                node.zRotation = -4 * .pi * f
+            }
+            node.run(.sequence([arc, .run { [weak self] in
+                guard let self else { return }
+                node.zRotation = .pi / 2
+                self.toy?.lift = 0
+                self.layoutToy()
+                self.fetch()
+            }]))
+        case .bubbles:
+            blowBubbles()
+        case .top:
+            spinTop(t.node)
+            t.nextChase = currentTime
+        case .featherWand:
+            break
+        }
+        toy = t
+    }
+
+    private func spinTop(_ n: SKNode) {
+        n.removeAction(forKey: "spin")
+        let wobble = SKAction.sequence([.rotate(toAngle: 0.12, duration: 0.08), .rotate(toAngle: -0.12, duration: 0.08)])
+        n.run(.sequence([.repeat(wobble, count: 50), .rotate(toAngle: 0.9, duration: 0.4)]), withKey: "spin")
+    }
+
+    /// Someone runs to the stick, carries it back to the front of the meadow and drops it.
+    private func fetch() {
+        guard let t = toy, t.kind == .stick else { return }
+        func eagerness(_ r: Resident) -> CGFloat {
+            let base: CGFloat = switch r.personality?.temperament { case .playful?: 4; case .bold?, .curious?: 2; case .grumpy?, .shy?: 0.3; default: 1 }
+            return base / (1 + abs(r.node.position.x - t.x) / max(1, size.width))
+        }
+        guard let i = residents.indices.filter({ isFree(residents[$0]) }).max(by: { eagerness(residents[$0]) < eagerness(residents[$1]) })
+        else { return }
+        residents[i].fetching = true
+        residents[i].target = (t.x, t.depth)
+        residents[i].visiting = nil
+        residents[i].node.play(.walk, at: currentTime)
+        residents[i].node.emote(.wow)
+    }
+
+    private func blowBubbles() {
+        guard let t = toy else { return }
+        for k in 0..<7 {
+            let b = SKSpriteNode(texture: Self.bubbleTexture)
+            let d = CGFloat.random(in: 70...130) * artScale
+            b.size = CGSize(width: d, height: d)
+            b.position = CGPoint(x: t.x + CGFloat.random(in: -40...40), y: laneY(t.depth) + 120 * artScale)
+            b.zPosition = 1060
+            b.alpha = 0
+            addChild(b)
+            let drift = SKAction.moveBy(x: .random(in: -size.width * 0.35...size.width * 0.35), y: CGFloat.random(in: 250...600) * artScale, duration: .random(in: 6...10))
+            drift.timingMode = .easeOut
+            b.run(.sequence([.wait(forDuration: 0.25 * Double(k)), .fadeAlpha(to: 0.9, duration: 0.2),
+                             .group([drift, .sequence([.wait(forDuration: 5), .fadeOut(withDuration: 1)])]), .removeFromParent()]))
+            bubbleNodes.append(b)
+        }
+        toy?.lastTouched = currentTime
+    }
+
+    private func pop(_ b: SKNode, by kinID: UUID?) {
+        bubbleNodes.removeAll { $0 === b }
+        b.removeAllActions()
+        b.run(.sequence([.group([.scale(to: 1.5, duration: 0.12), .fadeOut(withDuration: 0.12)]), .removeFromParent()]))
+        haptic(.light, 0.4)
+        if let kinID {
+            onTouch?(kinID, .toy(.bubbles))
+            onWishAction?(kinID, .play(.bubbles))
+        }
+    }
+
+    /// Feather wand: the feather follows the finger and nearby animals pounce at it.
+    private func moveFeather(to p: CGPoint) {
+        guard var t = toy, t.kind == .featherWand else { return }
+        let spot = groundSpot(p)
+        t.x = spot.x
+        t.depth = spot.depth
+        t.lift = max(0, min(600, (p.y - laneY(spot.depth)) / artScale - 60))
+        t.lastTouched = currentTime
+        toy = t
+        layoutToy()
+    }
+
+    /// Per frame: rolling, chasing, pouncing, bubble popping, and putting a forgotten toy away.
+    private func updateToy(dt: CGFloat, at time: TimeInterval) {
+        bubbleNodes.removeAll { $0.parent == nil }
+        guard var t = toy else { return }
+        if time - t.lastTouched > 90 && t.carriedBy == nil { showToy(nil); onToyAway?(); return }
+        if t.kind == .ball || t.kind == .yarn, t.carriedBy == nil, abs(t.vx) + abs(t.vDepth) > 0.01 {
+            t.x += t.vx * dt
+            t.depth += t.vDepth * dt
+            if t.x < walkRange.lowerBound || t.x > walkRange.upperBound { t.vx = -t.vx * 0.6; t.x = min(walkRange.upperBound, max(walkRange.lowerBound, t.x)) }
+            if t.depth < 0 || t.depth > 1 { t.vDepth = -t.vDepth * 0.6; t.depth = min(1, max(0, t.depth)) }
+            let friction = pow(t.kind == .yarn ? 0.25 : 0.4, dt)
+            t.vx *= friction
+            t.vDepth *= friction
+            if abs(t.vx) < 8 { t.vx = 0 }
+            if abs(t.vDepth) < 0.01 { t.vDepth = 0 }
+            t.node.zRotation -= t.vx * dt / (60 * artScale)
+            toy = t
+            layoutToy()
+        }
+        guard time >= t.nextChase else { return }
+        toy?.nextChase = time + 1.2
+        switch t.kind {
+        case .ball, .yarn, .featherWand:
+            // The keenest free animal goes for it.
+            func keen(_ r: Resident) -> CGFloat {
+                var base: CGFloat = switch r.personality?.temperament { case .playful?: 4; case .curious?: 2.5; case .grumpy?, .sleepy?: 0.3; default: 1 }
+                if t.kind == .yarn, r.species.hasSuffix("cat") { base += 3 }
+                if r.personality?.favoriteToy == t.kind { base += 2 }
+                return base / (1 + abs(r.node.position.x - t.x) / max(1, size.width))
+            }
+            let chasing = residents.filter { $0.chasing }.count
+            guard chasing < 2, let i = residents.indices.filter({ isFree(residents[$0]) && !residents[$0].chasing })
+                .max(by: { keen(residents[$0]) < keen(residents[$1]) }), keen(residents[i]) > 0.4 else { return }
+            let side: CGFloat = residents[i].node.position.x < t.x ? -1 : 1
+            residents[i].chasing = true
+            residents[i].target = (min(walkRange.upperBound, max(walkRange.lowerBound, t.x + side * 70 * artScale)), t.depth)
+            residents[i].visiting = nil
+            residents[i].node.play(.walk, at: time)
+        case .bubbles:
+            // Animals under a low bubble hop up and pop it.
+            for b in bubbleNodes where b.alpha > 0.5 && b.position.y < laneY(0) + 450 * artScale {
+                if let i = residents.indices.first(where: { isFree(residents[$0]) && abs(residents[$0].node.position.x - b.position.x) < 120 * artScale }) {
+                    residents[i].node.play(.happy, at: time)
+                    residents[i].nextDecision = time + 2
+                    let id = residents[i].kinID
+                    b.run(.wait(forDuration: 0.35)) { [weak self, weak b] in if let self, let b { self.pop(b, by: id) } }
+                    break
+                }
+            }
+        case .top:
+            // Everyone nearby gathers round to watch it spin.
+            guard t.node.action(forKey: "spin") != nil else { return }
+            for i in residents.indices where isFree(residents[i]) && residents[i].target == nil && abs(residents[i].node.position.x - t.x) < size.width * 0.45 {
+                let side: CGFloat = residents[i].node.position.x < t.x ? -1 : 1
+                residents[i].target = (min(walkRange.upperBound, max(walkRange.lowerBound, t.x + side * CGFloat.random(in: 110...200) * artScale)),
+                                       min(1, max(0, t.depth + CGFloat.random(in: -0.12...0.12))))
+                residents[i].watching = true
+                residents[i].node.play(.walk, at: time)
+            }
+        case .stick: break
+        }
+    }
+
+    // MARK: Arrivals
+
+    /// A resident reached its target: finish whatever it walked over for.
+    private func arrived(_ i: Int) {
+        let t = currentTime
+        var r = residents[i]
+        defer { residents[i] = r }
+        let node = r.node
+        if timeOfDay.isSleepy {
+            // Gathered at the campfire: a little hum from the dreamy ones, then sleep.
+            if r.personality?.temperament == .dreamy || r.personality?.quirk == .humsAtNight { node.emote(.note) }
+            node.run(.wait(forDuration: 1.2)) { [weak self, weak node] in
+                guard let self, let node else { return }
+                node.play(.sleep, at: self.currentTime)
+            }
+            return
+        }
+        if let id = r.claimedTreat {
+            r.claimedTreat = nil
+            if let g = groundTreats.firstIndex(where: { $0.id == id }) {
+                let treat = groundTreats[g].treat
+                node.turn(to: groundTreats[g].x > node.position.x ? 1 : -1)
+                groundTreats[g].node.run(.sequence([.wait(forDuration: 1.6), .fadeOut(withDuration: 0.3), .removeFromParent()]))
+                groundTreats.remove(at: g)
+                residents[i] = r
+                eat(i, treat)
+                r = residents[i]
+            }
+            return
+        }
+        if r.napOnArrival {
+            r.napOnArrival = false
+            node.play(.sleep, at: t)
+            r.napUntil = t + Double.random(in: 8...14)
+            return
+        }
+        if r.mealtime {
+            r.mealtime = false
+            node.play(.eat, at: t)
+            r.activityUntil = t + Double.random(in: 2.4...4)
+            return
+        }
+        if r.watching {
+            r.watching = false
+            if let toy { node.turn(to: toy.x > node.position.x ? 1 : -1) }
+            node.perform(.perk, at: t)
+            node.emote(.wow)
+            r.nextDecision = t + 4
+            return
+        }
+        if r.chasing {
+            r.chasing = false
+            guard var toyNow = toy, toyNow.carriedBy == nil else { return }
+            node.turn(to: toyNow.x > node.position.x ? 1 : -1)
+            node.play(.happy, at: t)
+            if toyNow.kind == .featherWand {
+                node.emote(.wow)
+            } else if abs(toyNow.x - node.position.x) < 200 * artScale {
+                // Bat it away again.
+                toyNow.vx = node.facing * CGFloat.random(in: 300...800)
+                toyNow.vDepth = CGFloat.random(in: -0.4...0.4)
+                toyNow.nextChase = t + 0.8
+                toy = toyNow
+            }
+            onTouch?(r.kinID, .toy(toyNow.kind))
+            onWishAction?(r.kinID, .play(toyNow.kind))
+            // Playing near someone counts as time together.
+            if let j = residents.indices.first(where: { $0 != i && abs(residents[$0].node.position.x - node.position.x) < 260 * artScale }) {
+                onFriendship?(r.kinID, residents[j].kinID)
+            }
+            r.nextDecision = t + 1.5
+            return
+        }
+        if r.fetching, var stick = toy, stick.kind == .stick {
+            if stick.carriedBy == nil {
+                // Pick the stick up in its mouth and bring it to the front.
+                stick.carriedBy = r.kinID
+                stick.node.removeFromParent()
+                stick.node.zRotation = 0
+                stick.node.setScale(1.3 * CGFloat(node.spec.canvas) / Canvas.creatureWidth)
+                let head = node.spec.pivot(.head).map { CGPoint(x: CGFloat($0.x - node.spec.canvas / 2) + 200, y: CGFloat(node.spec.canvas / 2 - $0.y) + 40) } ?? .zero
+                stick.node.position = head
+                stick.node.zPosition = 80
+                node.addChild(stick.node)
+                toy = stick
+                node.emote(.sparkle)
+                r.target = (min(walkRange.upperBound, max(walkRange.lowerBound, 0)), 0.85)
+                node.play(.walk, at: t)
+            } else {
+                // Drop it at the front and wait for the next throw.
+                r.fetching = false
+                let pos = convert(stick.node.position, from: node)
+                stick.node.removeFromParent()
+                addChild(stick.node)
+                stick.carriedBy = nil
+                stick.x = pos.x
+                stick.depth = r.depth
+                stick.lift = 0
+                stick.lastTouched = t
+                stick.node.zRotation = .pi / 2
+                toy = stick
+                layoutToy()
+                node.play(.happy, at: t)
+                node.emote(.heart)
+                onTouch?(r.kinID, .toy(.stick))
+                onWishAction?(r.kinID, .play(.stick))
+                r.nextDecision = t + 6
+            }
+        }
+    }
+
+    // MARK: Mealtimes
+
+    /// At real breakfast, lunch and dinner, everyone gathers at the food bowl (if there is one).
+    private func checkMealtime(at time: TimeInterval) {
+        guard time - lastMealCheck > 3, !timeOfDay.isSleepy else { return }
+        lastMealCheck = time
+        assignGroundTreats()
+        let now = Date()
+        guard let meal = DenMeal.at(now) else { return }
+        let key = DayKey.of(now) + meal.rawValue
+        guard key != lastMealKey,
+              let bowl = decorNodes.values.first(where: { ($0.userData?["item"] as? String) == "food_bowl" }),
+              let bowlDepth = bowl.userData?["depth"] as? Double else { return }
+        lastMealKey = key
+        let diners = residents.indices.filter { isFree(residents[$0]) && residents[$0].claimedTreat == nil }
+            .sorted { (residents[$0].personality?.temperament == .hungry ? 0 : 1) < (residents[$1].personality?.temperament == .hungry ? 0 : 1) }
+        let gap = Canvas.creatureWidth * artScale * 0.32
+        for (n, i) in diners.enumerated() {
+            let side: CGFloat = n % 2 == 0 ? -1 : 1
+            let x = min(walkRange.upperBound, max(walkRange.lowerBound, bowl.position.x + side * CGFloat(n / 2 + 1) * gap))
+            let d = min(1, max(0, CGFloat(bowlDepth) + (n % 3 == 1 ? 0.1 : n % 3 == 2 ? -0.1 : 0)))
+            residents[i].target = inPond(x: x, depth: d) ? (x: bowl.position.x, depth: CGFloat(bowlDepth)) : (x: x, depth: d)
+            residents[i].mealtime = true
+            residents[i].visiting = nil
+            residents[i].node.play(.walk, at: time)
+            residents[i].node.run(.wait(forDuration: 0.15 * Double(n))) { [weak self, weak node = residents[i].node] in
+                guard let self else { return }
+                node?.perform(.perk, at: self.currentTime)
+            }
+        }
+        // Eating together is time together.
+        for (a, b) in zip(diners, diners.dropFirst()) { onFriendship?(residents[a].kinID, residents[b].kinID) }
+    }
+
+    // MARK: Campfire
+
+    private func layoutCampfire() {
+        campfireNode.removeAllChildren()
+        campfireNode.removeFromParent()
+        guard size.width > 0, timeOfDay == .night else { return }
+        campfireNode.position = point(Self.campfire)
+        campfireNode.zPosition = 10 + 0.23 * 800 - 3
+        addChild(campfireNode)
+        let s = artScale
+        let glow = SKSpriteNode(texture: CreatureNode.softDisc)
+        glow.size = CGSize(width: 900 * s, height: 420 * s)
+        glow.color = UIColor(red: 1, green: 0.6, blue: 0.25, alpha: 1)
+        glow.colorBlendFactor = 1
+        glow.alpha = 0.35
+        glow.blendMode = .add
+        glow.position = CGPoint(x: 0, y: 40 * s)
+        glow.run(.repeatForever(.sequence([.fadeAlpha(to: 0.28, duration: 0.5), .fadeAlpha(to: 0.4, duration: 0.6)])))
+        campfireNode.addChild(glow)
+        let ink = UIColor(red: 0.16, green: 0.13, blue: 0.22, alpha: 1)
+        for k in 0..<7 {
+            let a = CGFloat(k) / 7 * 2 * .pi
+            let stone = SKShapeNode(ellipseOf: CGSize(width: 60 * s, height: 36 * s))
+            stone.fillColor = UIColor(red: 0.42, green: 0.42, blue: 0.55, alpha: 1)
+            stone.strokeColor = ink
+            stone.lineWidth = 4 * s
+            stone.position = CGPoint(x: cos(a) * 85 * s, y: sin(a) * 26 * s)
+            stone.zPosition = sin(a) > 0 ? -1 : 2
+            campfireNode.addChild(stone)
+        }
+        let logs = SKShapeNode(rectOf: CGSize(width: 130 * s, height: 26 * s), cornerRadius: 12 * s)
+        logs.fillColor = UIColor(red: 0.45, green: 0.27, blue: 0.16, alpha: 1)
+        logs.strokeColor = ink
+        logs.lineWidth = 4 * s
+        logs.zRotation = 0.2
+        campfireNode.addChild(logs)
+        let colors = [UIColor(red: 1, green: 0.45, blue: 0.2, alpha: 1), UIColor(red: 1, green: 0.7, blue: 0.25, alpha: 1),
+                      UIColor(red: 1, green: 0.92, blue: 0.55, alpha: 1)]
+        for (k, c) in colors.enumerated() {
+            let h = CGFloat(150 - k * 40) * s, w = CGFloat(90 - k * 22) * s
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: -w / 2, y: 0))
+            path.addQuadCurve(to: CGPoint(x: 0, y: h), control: CGPoint(x: -w / 2, y: h * 0.6))
+            path.addQuadCurve(to: CGPoint(x: w / 2, y: 0), control: CGPoint(x: w / 2, y: h * 0.6))
+            path.closeSubpath()
+            let flame = SKShapeNode(path: path)
+            flame.fillColor = c
+            flame.strokeColor = k == 0 ? ink : .clear
+            flame.lineWidth = 4 * s
+            flame.position = CGPoint(x: 0, y: 8 * s)
+            flame.zPosition = 3 + CGFloat(k)
+            let p = 0.18 + 0.05 * Double(k)
+            flame.run(.repeatForever(.sequence([.scaleX(to: 0.9, y: 1.1, duration: p), .scaleX(to: 1.05, y: 0.92, duration: p)])))
+            campfireNode.addChild(flame)
+        }
+        // Sparks drifting up.
+        let spark = SKAction.run { [weak self] in
+            guard let self else { return }
+            let d = SKShapeNode(circleOfRadius: 4 * s)
+            d.fillColor = UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1)
+            d.strokeColor = .clear
+            d.position = CGPoint(x: CGFloat.random(in: -30...30) * s, y: 120 * s)
+            d.zPosition = 10
+            self.campfireNode.addChild(d)
+            d.run(.sequence([.group([.moveBy(x: CGFloat.random(in: -40...40) * s, y: 220 * s, duration: 1.4), .fadeOut(withDuration: 1.4)]), .removeFromParent()]))
+        }
+        campfireNode.run(.repeatForever(.sequence([spark, .wait(forDuration: 0.35)])))
+    }
+
+    /// A spot in the ring round the campfire for the n-th resident.
+    private func campfireSpot(_ n: Int) -> (x: CGFloat, depth: CGFloat) {
+        let centre = point(Self.campfire)
+        let a = CGFloat(n) / CGFloat(max(1, residents.count)) * 2 * .pi + 0.4
+        let x = min(walkRange.upperBound, max(walkRange.lowerBound, centre.x + cos(a) * 330 * artScale))
+        let d = min(1, max(0, depth(atSceneY: centre.y) + sin(a) * 0.22))
+        // The pond is just right of the fire: anyone whose place would be in the water sits on the near side.
+        if inPond(x: x, depth: d) { return (max(walkRange.lowerBound, centre.x - 330 * artScale * abs(cos(a))), d) }
+        return (x, d)
+    }
+
+    /// Nightfall: everyone drifts over to the campfire, then curls up to sleep.
+    private func gatherAtCampfire() {
+        for i in residents.indices where !residents[i].held && !residents[i].airborne {
+            dropErrands(i)
+            residents[i].napUntil = nil
+            residents[i].activityUntil = nil
+            residents[i].visiting = nil
+            residents[i].flying = false
+            residents[i].target = campfireSpot(i)
+            residents[i].node.play(.walk, at: currentTime)
+        }
+    }
+
+    static func toyTexture(_ kind: DenToy) -> SKTexture {
+        let size = CGSize(width: 128, height: 128)
+        let ink = UIColor(red: 0.23, green: 0.16, blue: 0.12, alpha: 1)
+        let img = UIGraphicsImageRenderer(size: size).image { ctx in
+            let c = ctx.cgContext
+            c.setLineWidth(7)
+            c.setStrokeColor(ink.cgColor)
+            switch kind {
+            case .ball, .yarn:
+                let r = CGRect(x: 16, y: 16, width: 96, height: 96)
+                (kind == .ball ? UIColor(red: 1, green: 0.38, blue: 0.35, alpha: 1) : UIColor(red: 1, green: 0.6, blue: 0.8, alpha: 1)).setFill()
+                c.fillEllipse(in: r)
+                if kind == .ball {
+                    UIColor(red: 1, green: 0.96, blue: 0.86, alpha: 1).setFill()
+                    c.fill(CGRect(x: 16, y: 54, width: 96, height: 20))
+                } else {
+                    c.setStrokeColor(UIColor(red: 0.85, green: 0.35, blue: 0.6, alpha: 1).cgColor)
+                    c.setLineWidth(5)
+                    for k in 0..<4 { c.strokeEllipse(in: r.insetBy(dx: CGFloat(k) * 10 + 8, dy: CGFloat(4 - k) * 8 + 4)) }
+                    c.setStrokeColor(ink.cgColor)
+                    c.setLineWidth(7)
+                }
+                c.strokeEllipse(in: r)
+            case .stick:
+                let path = UIBezierPath(roundedRect: CGRect(x: 8, y: 54, width: 112, height: 22), cornerRadius: 11)
+                UIColor(red: 0.6, green: 0.4, blue: 0.24, alpha: 1).setFill()
+                path.fill(); path.lineWidth = 7; ink.setStroke(); path.stroke()
+            case .bubbles:
+                let ring = UIBezierPath(ovalIn: CGRect(x: 34, y: 10, width: 60, height: 60))
+                ring.lineWidth = 12; UIColor(red: 0.55, green: 0.5, blue: 1, alpha: 1).setStroke(); ring.stroke()
+                let handle = UIBezierPath(roundedRect: CGRect(x: 58, y: 66, width: 12, height: 56), cornerRadius: 6)
+                UIColor(red: 0.55, green: 0.5, blue: 1, alpha: 1).setFill(); handle.fill()
+            case .featherWand:
+                let feather = UIBezierPath(ovalIn: CGRect(x: 40, y: 6, width: 48, height: 78))
+                UIColor(red: 1, green: 0.73, blue: 0.22, alpha: 1).setFill(); feather.fill()
+                feather.lineWidth = 6; ink.setStroke(); feather.stroke()
+                let stick = UIBezierPath(roundedRect: CGRect(x: 60, y: 70, width: 8, height: 54), cornerRadius: 4)
+                UIColor(red: 0.6, green: 0.4, blue: 0.24, alpha: 1).setFill(); stick.fill()
+            case .top:
+                let path = UIBezierPath()
+                path.move(to: CGPoint(x: 18, y: 50)); path.addLine(to: CGPoint(x: 110, y: 50))
+                path.addLine(to: CGPoint(x: 64, y: 120)); path.close()
+                UIColor(red: 0.24, green: 0.65, blue: 1, alpha: 1).setFill(); path.fill()
+                path.lineWidth = 7; ink.setStroke(); path.stroke()
+                let knob = UIBezierPath(roundedRect: CGRect(x: 56, y: 20, width: 16, height: 32), cornerRadius: 6)
+                UIColor(red: 1, green: 0.73, blue: 0.22, alpha: 1).setFill(); knob.fill(); knob.lineWidth = 6; knob.stroke()
+            }
+        }
+        return SKTexture(image: img)
+    }
+
+    static let bubbleTexture: SKTexture = {
+        let img = UIGraphicsImageRenderer(size: CGSize(width: 96, height: 96)).image { ctx in
+            let c = ctx.cgContext
+            UIColor(red: 0.8, green: 0.92, blue: 1, alpha: 0.35).setFill()
+            c.fillEllipse(in: CGRect(x: 6, y: 6, width: 84, height: 84))
+            c.setStrokeColor(UIColor(red: 0.55, green: 0.75, blue: 1, alpha: 0.9).cgColor)
+            c.setLineWidth(4)
+            c.strokeEllipse(in: CGRect(x: 6, y: 6, width: 84, height: 84))
+            UIColor(white: 1, alpha: 0.9).setFill()
+            c.fillEllipse(in: CGRect(x: 24, y: 20, width: 20, height: 14))
         }
         return SKTexture(image: img)
     }()

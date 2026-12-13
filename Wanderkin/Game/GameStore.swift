@@ -397,11 +397,15 @@ final class GameStore {
         var rng = SystemRandomNumberGenerator()
         // Phase 1 of the living den: only wishes the den can already grant (treats, toys and photos come later).
         let hasCushion = (state.decor ?? []).contains { $0.item == "bed_cushion" }
+        // Phase 2: treat wishes once there's something in the pantry, play wishes for toys you own.
+        let pantry = state.supplies ?? DenSupplies()
         engine.denDay(state: &state, now: Date(), allowed: { kind in
             switch kind {
             case .pet, .pond, .sitWith, .walk: true
             case .nap: hasCushion
-            case .treat, .play, .photo: false
+            case .treat(let t): pantry.count(t) > 0
+            case .play(let toy): pantry.toys.contains(toy)
+            case .photo: false
             }
         }, rng: &rng)
         if state.denDay?.day != before { save() }
@@ -435,6 +439,54 @@ final class GameStore {
         save()
         return reward
     }
+
+    // MARK: Living den phase 2 (pantry, toys, friendships)
+
+    var supplies: DenSupplies { state.supplies ?? DenSupplies() }
+
+    func buyTreat(_ t: DenTreat, count: Int = 1) -> String? {
+        switch engine.buyTreat(t, count: count, state: &state) {
+        case .success: save(); return nil
+        case .failure(let e): return Self.denShopMessage(e)
+        }
+    }
+
+    func buyToy(_ toy: DenToy) -> String? {
+        switch engine.buyToy(toy, state: &state) {
+        case .success: save(); return nil
+        case .failure(let e): return Self.denShopMessage(e)
+        }
+    }
+
+    private static func denShopMessage(_ e: GameEngine.DenShopError) -> String {
+        switch e {
+        case .notForSale: "That one can only be found on trips."
+        case .alreadyOwned: "You already have that toy."
+        case .notEnoughSteps(let missing): "Walk \(missing.formatted()) more steps first."
+        case .noneLeft: "The basket is out of those."
+        }
+    }
+
+    /// An animal ate a treat from the basket. Returns bond added (nil if the basket had none left).
+    @discardableResult
+    func feed(_ kinID: UUID, _ t: DenTreat) -> Int? {
+        guard case .success(let added) = engine.feed(kinID, t, state: &state, now: Date()) else { return nil }
+        save()
+        return added
+    }
+
+    func addFriendship(_ a: UUID, _ b: UUID) {
+        if engine.addFriendship(a, b, state: &state, now: Date()) > 0 { save() }
+    }
+
+    /// Each animal's best friend, if it has one.
+    var bestFriends: [UUID: UUID] {
+        var out: [UUID: UUID] = [:]
+        for k in state.kin { if let f = engine.bestFriend(of: k.id, state: state) { out[k.id] = f } }
+        return out
+    }
+
+    func mood(_ kinID: UUID) -> DenMood { engine.mood(kinID, state: state, now: Date()) }
 
     func setRestSpot(_ kinID: UUID, x: Double, depth: Double) {
         engine.setRestSpot(kinID, x: x, depth: depth, state: &state)
