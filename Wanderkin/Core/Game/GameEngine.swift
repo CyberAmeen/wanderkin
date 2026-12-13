@@ -131,6 +131,7 @@ public struct GameEngine {
                 // Hybrids inherit the body parent's actual coat (art: Creatures/<hybrid>/coats/<body>_<coat>).
                 kin.coat = CoatCatalog.hybridCoat(bodySpecies: body, bodyParentCoat: parent.coat)
             }
+            kin.personality = rollPersonality(for: kin, state: state)
             state.kin.append(kin)
             state.markDiscovered(kin.species)
             if state.buddyID == nil { state.buddyID = kin.id }
@@ -198,6 +199,7 @@ public struct GameEngine {
         var rng = SystemRandomNumberGenerator()
         kin.coat = coats?.roll(species: species, rng: &rng)
         if morph == .starlit { kin.starSeed = UInt64.random(in: 1...UInt64.max) }
+        kin.personality = rollPersonality(for: kin, state: state)
         state.kin.append(kin)
         state.markDiscovered(kin.species)
         if state.buddyID == nil { state.buddyID = kin.id }

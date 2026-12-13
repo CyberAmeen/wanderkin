@@ -90,6 +90,14 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var tradeCount: Int?
     /// Made by merging four Grown of its species.
     public var isElder: Bool?
+    /// Temperament, quirk and hidden likes (rolled at hatch; old saves get one in repair).
+    public var personality: Personality?
+    /// Bond from touch, play and wishes (walking together adds on top; see `bond`).
+    public var bondPoints: Int?
+    /// stepsTogether when the current bond started (lets a bond restart without losing growth).
+    public var bondStepBase: Int?
+    /// Where the player last left it in the den.
+    public var restSpot: DenSpot?
 
     public var morphTrait: MorphTrait { MorphTrait(morph: morph, carried: carried) }
 
@@ -159,6 +167,8 @@ public struct GameState: Codable, Equatable {
     public var server: ServerSync?
     /// Daily Trail streak (DailyTrail.swift).
     public var dailyTrail: DailyTrail?
+    /// Today's den: wishes and touch-bond caps.
+    public var denDay: DenDay?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
