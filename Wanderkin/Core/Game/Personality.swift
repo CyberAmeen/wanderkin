@@ -239,6 +239,10 @@ public struct DenDay: Codable, Equatable {
     public var touched: [UUID: Int]
     /// Buddy steps at the start of the day, for walk wishes.
     public var buddyStepsAtStart: [UUID: Int]?
+    /// Animals that had a treat today (mood).
+    public var fed: Set<UUID>?
+    /// Friendship already earned today, per pair (capped).
+    public var friendship: [KinPair: Int]?
 
     public init(day: String, wishes: [Wish] = [], touched: [UUID: Int] = [:]) {
         self.day = day
