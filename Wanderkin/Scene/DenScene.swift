@@ -45,15 +45,16 @@ final class DenScene: SKScene {
     private enum Canvas {
         static let size = CGSize(width: 2160, height: 2340)
         /// The meadow band the animals walk in: back row (by the door) to front row.
-        static let backY: CGFloat = 1215
-        static let frontY: CGFloat = 1990
+        /// Sky Island den art (Dec 13, art/den/v3-skyisland): meadow square at canvas rows 180-2340, door step ~1400.
+        static let backY: CGFloat = 1430
+        static let frontY: CGFloat = 2240
         static let minX: CGFloat = 220
         static let maxX: CGFloat = 1940
         /// The pond (animals don't stand in it).
-        static let pond = CGRect(x: 1440 - 300, y: 1552 - 120, width: 600, height: 230)
-        static let nest = CGPoint(x: 1290, y: 1245)
-        static let window = CGPoint(x: 1055, y: 923)
-        static let lantern = CGPoint(x: 1198, y: 966)
+        static let pond = CGRect(x: 1290, y: 1510, width: 800, height: 280)
+        static let nest = CGPoint(x: 760, y: 1480)
+        static let window = CGPoint(x: 1490, y: 1040)
+        static let lantern = CGPoint(x: 898, y: 1108)
         /// Width of a front-row animal's 1024px rig canvas, in den canvas pixels (the animal fills ~60% of it).
         static let creatureWidth: CGFloat = 500
         /// Width of a front-row decor item's 256px image, in den canvas pixels.
@@ -1251,7 +1252,7 @@ final class DenScene: SKScene {
     private var lastMealCheck: TimeInterval = 0
     private let campfireNode = SKNode()
     /// Where the campfire sits on the den canvas (left of the path, by the door).
-    private static let campfire = CGPoint(x: 880, y: 1390)
+    private static let campfire = CGPoint(x: 650, y: 1650)
 
     static func treatEmoji(_ t: DenTreat) -> String {
         switch t {
