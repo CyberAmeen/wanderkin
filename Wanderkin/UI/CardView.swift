@@ -10,12 +10,25 @@ struct CardView: View {
 
     private var kin: Wanderkin? { store.state.kin.first { $0.id == kinID } }
 
+    /// "Raised by Brave Otter · Night Owl": your Wanderer name and the Passport title you wear.
+    private var wandererLine: String? {
+        let name = store.state.server?.name
+        let title = store.wornTitle
+        switch (name, title) {
+        case let (n?, t?): return "Raised by \(n) · \(t)"
+        case let (n?, nil): return "Raised by \(n)"
+        case let (nil, t?): return "Raised by a \(t)"
+        default: return nil
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 if let kin {
                     VStack(spacing: 18) {
-                        WanderkinCard(kin: kin, balance: store.engine.balance, animated: true, stamps: store.state.stamps ?? [])
+                        WanderkinCard(kin: kin, balance: store.engine.balance, animated: true, stamps: store.state.stamps ?? [],
+                                      wanderer: wandererLine)
                         HStack(spacing: 12) {
                             if store.awayKin.contains(kin.id) {
                                 Label("Out exploring", systemImage: "map").foregroundStyle(theme.muted)
@@ -27,13 +40,14 @@ struct CardView: View {
                             } else {
                                 Label("Walking buddy", systemImage: "figure.walk").font(.nunito(.headline, .bold)).foregroundStyle(Theme.Palette.gold)
                             }
-                            ShareLink(item: CardSnapshot(kin: kin, balance: store.engine.balance),
+                            ShareLink(item: CardSnapshot(kin: kin, balance: store.engine.balance, wanderer: wandererLine),
                                       preview: SharePreview(kin.name ?? "Wanderkin", image: Image(systemName: "pawprint"))) {
                                 Label("Share", systemImage: "square.and.arrow.up")
                             }
                             .buttonStyle(OutlineButtonStyle())
                         }
                         HatchClipButton(kin: kin)
+                        FieldNotesStrip(species: kin.species).environment(\.theme, .atlas)
                     }
                     .padding()
                 }
@@ -55,6 +69,8 @@ struct WanderkinCard: View {
     let balance: GameBalance
     var animated = true
     var stamps: [String] = []
+    /// Who raised it and the title they wear (Passport), shown under the stats.
+    var wanderer: String? = nil
 
     private var info: SpeciesInfo? { CreatureLibrary.catalog.info(kin.species) }
     private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
@@ -114,6 +130,10 @@ struct WanderkinCard: View {
                         parent(parents[1])
                     }
                     .padding(.top, 2)
+                }
+                if let wanderer {
+                    Text(wanderer.uppercased()).font(.custom(Theme.atlasFont, size: 10)).tracking(2)
+                        .foregroundStyle(foil.accent.opacity(0.9)).multilineTextAlignment(.center)
                 }
                 if let note = info?.note {
                     Text(note).font(.nunito(.footnote, .bold)).italic()
@@ -311,12 +331,13 @@ struct FlatBands: View {
 struct CardSnapshot: Transferable {
     let kin: Wanderkin
     let balance: GameBalance
+    var wanderer: String? = nil
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { snapshot in
             try await MainActor.run {
                 let renderer = ImageRenderer(content:
-                    WanderkinCard(kin: snapshot.kin, balance: snapshot.balance, animated: false)
+                    WanderkinCard(kin: snapshot.kin, balance: snapshot.balance, animated: false, wanderer: snapshot.wanderer)
                         .frame(width: 360).padding(20)
                         .background(Color(hex: 0x0B0D24)))
                 renderer.scale = 3
