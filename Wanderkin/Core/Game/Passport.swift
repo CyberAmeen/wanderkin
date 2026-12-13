@@ -60,6 +60,9 @@ public enum Passport {
         .init(id: "km100", title: "Hundred Club", detail: "Walk 100 km in all.", page: .walking, reward: 1_000, symbol: "map.fill"),
         .init(id: "km500", title: "Long Hauler", detail: "Walk 500 km in all.", page: .walking, reward: 3_000, symbol: "mountain.2.fill"),
         .init(id: "km1000", title: "World Wanderer", detail: "Walk 1,000 km in all.", page: .walking, reward: 8_000, symbol: "globe.americas.fill"),
+        .init(id: "ancient1", title: "Giant Friend", detail: "Meet your first Ancient on the Kinlands Journey.", page: .walking, reward: 1_000, symbol: "mountain.2.circle.fill"),
+        .init(id: "ancients", title: "Keeper of Legends", detail: "Meet all eight Ancients.", page: .walking, reward: 10_000, symbol: "sparkles.rectangle.stack.fill"),
+        .init(id: "kinlands", title: "Kinlands Crosser", detail: "Cross the whole Kinlands, all 1,500 km.", page: .walking, reward: 15_000, symbol: "map.circle.fill"),
         // Streaks
         .init(id: "streak7", title: "Week Walker", detail: "Reach a 7-day Daily Trail streak.", page: .streaks, reward: 300, symbol: "flame.fill"),
         .init(id: "streak30", title: "Moon Walker", detail: "Reach a 30-day Daily Trail streak.", page: .streaks, reward: 1_500, symbol: "moon.fill"),
@@ -106,6 +109,11 @@ extension GameEngine {
         if km >= 100 { met.insert("km100") }
         if km >= 500 { met.insert("km500") }
         if km >= 1_000 { met.insert("km1000") }
+        if let j = state.journey {
+            if !j.ancientsMet.isEmpty { met.insert("ancient1") }
+            if j.ancientsMet.count >= Kinlands.regions.count { met.insert("ancients") }
+            if j.km >= Kinlands.totalKm - 0.001 { met.insert("kinlands") }
+        }
 
         let best = state.dailyTrail?.best ?? 0
         if best >= 7 { met.insert("streak7") }

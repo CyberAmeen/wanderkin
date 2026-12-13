@@ -98,6 +98,8 @@ public struct Wanderkin: Codable, Equatable, Identifiable {
     public var bondStepBase: Int?
     /// Where the player last left it in the den.
     public var restSpot: DenSpot?
+    /// Kinlands distance, regions and Ancients this Wanderkin travelled with you (travels with it in trades).
+    public var travels: KinTravels?
 
     public var morphTrait: MorphTrait { MorphTrait(morph: morph, carried: carried) }
 
@@ -185,6 +187,8 @@ public struct GameState: Codable, Equatable {
     public var berryRain: BerryRainRecord?
     /// Buddy Diary facts, one per day, last 30 days (Diary.swift).
     public var diary: [DiaryDay]?
+    /// The Kinlands Journey: distance, landmarks, Ancients, caravan, rumours, postcards (Kinlands.swift).
+    public var journey: JourneyRecord?
 
     public init(createdAt: Date) { self.createdAt = createdAt }
 
