@@ -31,6 +31,12 @@ public enum AnimationName: String, CaseIterable, Codable, Hashable {
     case idle, walk, happy, sleep
     /// Winged animals only (bird rig): take off, flap, land. Rigs without it simply never fly.
     case fly
+    /// Living den (both rigs): lifted by the player, squirming, being petted, eating, shaking off water,
+    /// sitting and begging. Procedural clips on the existing parts, so no new creature art.
+    case held, wriggle, bliss, eat, shake, sit, beg
+
+    /// The den clips every rig has.
+    public static let den: [AnimationName] = [.held, .wriggle, .bliss, .eat, .shake, .sit, .beg]
 
     /// The clips every rig must have.
     public static let core: [AnimationName] = [.idle, .walk, .happy, .sleep]
