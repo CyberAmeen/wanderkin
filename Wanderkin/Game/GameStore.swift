@@ -74,7 +74,15 @@ final class GameStore {
         self.source = source
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        saveURL = dir.appendingPathComponent("game.json")
+        saveURL = dir.appendingPathComponent(DemoMode.isOn ? "game-demo.json" : "game.json")
+        if DemoMode.isOn {
+            // Screenshot mode: a fixed demo game, never the player's real save.
+            state = GameState(createdAt: Date())   // every stored property set before using the engine
+            state = DemoMode.makeState(engine: engine)
+            for flag in DemoMode.flags { devSetFlag(flag, true) }
+            stepsToday = 7_842
+            return
+        }
         if let data = try? Data(contentsOf: saveURL) {
             if let saved = try? JSONDecoder().decode(GameState.self, from: data) {
                 state = saved
@@ -375,6 +383,121 @@ final class GameStore {
     }()
 
     /// Buy decor with walked steps; returns a message if it can't.
+    // MARK: Living den (design doc: "Your den > Living den")
+
+    /// Today's wishes (starts a new den day when the date changes).
+    var denWishes: [Wish] {
+        guard let d = state.denDay, d.day == DayKey.of(Date()) else { return [] }
+        return d.wishes
+    }
+
+    /// Roll today's wishes if the day changed (call when the den appears).
+    func startDenDay() {
+        let before = state.denDay?.day
+        var rng = SystemRandomNumberGenerator()
+        // Phase 1 of the living den: only wishes the den can already grant (treats, toys and photos come later).
+        let hasCushion = (state.decor ?? []).contains { $0.item == "bed_cushion" }
+        // Phase 2: treat wishes once there's something in the pantry, play wishes for toys you own.
+        let pantry = state.supplies ?? DenSupplies()
+        engine.denDay(state: &state, now: Date(), allowed: { kind in
+            switch kind {
+            case .pet, .pond, .sitWith, .walk: true
+            case .nap: hasCushion
+            case .treat(let t): pantry.count(t) > 0
+            case .play(let toy): pantry.toys.contains(toy)
+            case .photo: false
+            }
+        }, rng: &rng)
+        if state.denDay?.day != before { save() }
+    }
+
+    /// The player petted, played with or fed an animal. Returns bond points added (0 once today's cap is hit).
+    @discardableResult
+    func denTouch(_ kinID: UUID, _ how: DenTouch) -> Int {
+        let before = state.kin.first { $0.id == kinID }
+        let added = engine.touch(kinID, how, state: &state, now: Date())
+        let after = state.kin.first { $0.id == kinID }
+        if added > 0 || before?.personality != after?.personality { save() }
+        return added
+    }
+
+    /// Something the player just did in the den might grant a wish. Returns the step reward (0 if none).
+    @discardableResult
+    func denDid(_ kinID: UUID, _ kind: Wish.Kind) -> Int {
+        var total = 0
+        for w in engine.wishesMatching(kinID, kind, state: state) {
+            total += engine.grantWish(w.id, state: &state) ?? 0
+        }
+        if total > 0 { save() }
+        return total
+    }
+
+    /// Walk wishes are granted from the den's tag once the steps are walked.
+    @discardableResult
+    func grantWish(_ wishID: UUID) -> Int {
+        guard let reward = engine.grantWish(wishID, state: &state) else { return 0 }
+        save()
+        return reward
+    }
+
+    // MARK: Living den phase 2 (pantry, toys, friendships)
+
+    var supplies: DenSupplies { state.supplies ?? DenSupplies() }
+
+    func buyTreat(_ t: DenTreat, count: Int = 1) -> String? {
+        switch engine.buyTreat(t, count: count, state: &state) {
+        case .success: save(); return nil
+        case .failure(let e): return Self.denShopMessage(e)
+        }
+    }
+
+    func buyToy(_ toy: DenToy) -> String? {
+        switch engine.buyToy(toy, state: &state) {
+        case .success: save(); return nil
+        case .failure(let e): return Self.denShopMessage(e)
+        }
+    }
+
+    private static func denShopMessage(_ e: GameEngine.DenShopError) -> String {
+        switch e {
+        case .notForSale: "That one can only be found on trips."
+        case .alreadyOwned: "You already have that toy."
+        case .notEnoughSteps(let missing): "Walk \(missing.formatted()) more steps first."
+        case .noneLeft: "The basket is out of those."
+        }
+    }
+
+    /// An animal ate a treat from the basket. Returns bond added (nil if the basket had none left).
+    @discardableResult
+    func feed(_ kinID: UUID, _ t: DenTreat) -> Int? {
+        guard case .success(let added) = engine.feed(kinID, t, state: &state, now: Date()) else { return nil }
+        save()
+        return added
+    }
+
+    func addFriendship(_ a: UUID, _ b: UUID) {
+        if engine.addFriendship(a, b, state: &state, now: Date()) > 0 { save() }
+    }
+
+    /// Each animal's best friend, if it has one.
+    var bestFriends: [UUID: UUID] {
+        var out: [UUID: UUID] = [:]
+        for k in state.kin { if let f = engine.bestFriend(of: k.id, state: state) { out[k.id] = f } }
+        return out
+    }
+
+    func mood(_ kinID: UUID) -> DenMood { engine.mood(kinID, state: state, now: Date()) }
+
+    func setRestSpot(_ kinID: UUID, x: Double, depth: Double) {
+        engine.setRestSpot(kinID, x: x, depth: depth, state: &state)
+        save()
+    }
+
+    func discoverFavoriteDecor(_ kinID: UUID) {
+        engine.discoverFavoriteDecor(kinID, state: &state)
+        save()
+    }
+
     func moveDecor(_ id: UUID, x: Double, depth: Double) {
         engine.moveDecor(id, x: x, depth: depth, state: &state)
         save()
@@ -409,6 +532,7 @@ final class GameStore {
         isRefreshing = true
         defer { isRefreshing = false }
         let now = Date()
+        if DemoMode.isOn { return }
         guard source.isAvailable else {
             stepProblem = "This device can't count steps. Use the dev buttons to test."
             return
@@ -622,6 +746,12 @@ final class GameStore {
         save()
     }
 
+    /// Swap in a changed state (for game rules that live in extensions, like the Daily Trail) and save it.
+    func replaceState(_ s: GameState) {
+        state = s
+        save()
+    }
+
     private func save() {
         do {
             let data = try JSONEncoder().encode(state)
@@ -629,5 +759,6 @@ final class GameStore {
         } catch {
             print("Save failed: \(error)")
         }
+        updateWidgets()
     }
 }

@@ -12,13 +12,13 @@ struct WelcomeTrailCard: View {
         let next = progress.first { !$0.done }?.rung
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Welcome Trail").font(.nunito(.headline, .bold))
+                Text("Welcome Trail").heading(.title3)
                 Spacer()
                 Text("\(progress.filter(\.done).count)/\(progress.count)")
                     .font(.nunito(.caption, .bold)).foregroundStyle(theme.muted)
             }
             if let next {
-                ThemedBar(value: min(1, Double(walked) / Double(max(1, next.steps))))
+                ThemedBar(value: min(1, Double(walked) / Double(max(1, next.steps))), height: 14)
                 Text("\(max(0, next.steps - walked).formatted()) steps to: \(next.title)")
                     .font(.nunito(.caption)).foregroundStyle(theme.muted)
             }

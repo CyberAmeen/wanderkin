@@ -15,6 +15,12 @@ enum CreatureLoadError: Error, CustomStringConvertible {
 /// Reads rigs and animals out of the app bundle.
 /// Layout: Rigs/<rig>.json and Creatures/<name>/{creature.json, body.png, head.png, ...}
 enum CreatureLibrary {
+    /// How much bigger than usual a species is shown, by rarity. Mythics are drawn grander and stand
+    /// about a fifth larger in the den, hatch, card and every other view (views still clamp to fit).
+    static func presence(for species: String) -> CGFloat {
+        catalog.info(species)?.rarity == .mythic ? 1.2 : 1
+    }
+
     /// Every animal folder under Creatures/ in the bundle, sorted.
     static var availableCreatures: [String] {
         guard let url = Bundle.main.url(forResource: "Creatures", withExtension: nil),
@@ -112,8 +118,30 @@ enum CreatureLibrary {
         }
     }
 
+    // Decoded part textures, shared between every view and scene showing the same look (so re-opening the den,
+    // a card or the book doesn't decode the PNGs again). NSCache also drops them when memory runs low.
+    private final class Box<T> { let value: T; init(_ v: T) { value = v } }
+    private static let fullCache: NSCache<NSString, Box<[Part: SKTexture]>> = {
+        let c = NSCache<NSString, Box<[Part: SKTexture]>>(); c.countLimit = 6; return c
+    }()
+    private static let croppedCache: NSCache<NSString, Box<CreatureArt>> = {
+        let c = NSCache<NSString, Box<CreatureArt>>(); c.countLimit = 16; return c
+    }()
+    private static func cacheKey(_ spec: CreatureSpec, _ morph: Morph?, _ coat: String?, _ maxPixels: CGFloat?) -> NSString {
+        "\(spec.name)|\(morph?.rawValue ?? "-")|\(coat ?? "-")|\(maxPixels.map { Int($0) } ?? 0)" as NSString
+    }
+
     static func textures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil, coat: String? = nil,
                          maxPixels: CGFloat? = nil) throws -> [Part: SKTexture] {
+        let key = cacheKey(spec, morph, coat, maxPixels)
+        if let hit = fullCache.object(forKey: key) { return hit.value }
+        let result = try loadTextures(for: spec, rig: rig, morph: morph, coat: coat, maxPixels: maxPixels)
+        fullCache.setObject(Box(result), forKey: key)
+        return result
+    }
+
+    private static func loadTextures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph?, coat: String?,
+                                     maxPixels: CGFloat?) throws -> [Part: SKTexture] {
         var result: [Part: SKTexture] = [:]
         let folder = partsFolder(spec.name, coat: coat, morph: morph)
         for part in rig.drawOrder {
@@ -128,6 +156,70 @@ enum CreatureLibrary {
             result[part] = texture
         }
         return result
+    }
+
+    /// Part images cropped to what's actually drawn, plus where each crop sits on the rig canvas.
+    /// Cropping lets the den load sharper (bigger) art for the same memory, and draws far fewer empty pixels.
+    static func croppedTextures(for spec: CreatureSpec, rig: RigDefinition, morph: Morph? = nil, coat: String? = nil,
+                                maxPixels: CGFloat? = nil) throws -> CreatureArt {
+        let key = cacheKey(spec, morph, coat, maxPixels)
+        if let hit = croppedCache.object(forKey: key) { return hit.value }
+        let art = try loadCropped(for: spec, rig: rig, morph: morph, coat: coat, maxPixels: maxPixels)
+        croppedCache.setObject(Box(art), forKey: key)
+        return art
+    }
+
+    private static func loadCropped(for spec: CreatureSpec, rig: RigDefinition, morph: Morph?, coat: String?,
+                                    maxPixels: CGFloat?) throws -> CreatureArt {
+        var art = CreatureArt()
+        let folder = partsFolder(spec.name, coat: coat, morph: morph)
+        for part in rig.drawOrder {
+            guard let url = Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: folder)
+                    ?? Bundle.main.url(forResource: part.rawValue, withExtension: "png", subdirectory: "Creatures/\(spec.name)"),
+                  let image = UIImage(contentsOfFile: url.path) else {
+                if rig.isOptional(part) { continue }
+                throw CreatureLoadError.missingPart("\(spec.name)/\(part.rawValue).png")
+            }
+            let small = MorphLook.recolor(downscaled(image, maxPixels: maxPixels), morph: morph)
+            guard let cg = small.cgImage, let box = alphaBounds(cg) else { continue }
+            guard let cropped = cg.cropping(to: box) else { continue }
+            let texture = SKTexture(image: UIImage(cgImage: cropped))
+            texture.filteringMode = .linear
+            // Pixel box -> rig canvas units (y down, like the art).
+            let k = CGFloat(spec.canvas) / CGFloat(cg.width)
+            art.textures[part] = texture
+            art.rects[part] = CGRect(x: box.minX * k, y: box.minY * k, width: box.width * k, height: box.height * k)
+        }
+        return art
+    }
+
+    /// The smallest pixel box holding every non-transparent pixel (with a 2px margin so edges stay soft).
+    static func alphaBounds(_ cg: CGImage) -> CGRect? {
+        let w = cg.width, h = cg.height
+        var alpha = [UInt8](repeating: 0, count: w * h)
+        guard let ctx = CGContext(data: &alpha, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return nil }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var minX = w, minY = h, maxX = -1, maxY = -1
+        // The context's first row is the image's top row.
+        for y in 0..<h {
+            let row = y * w
+            var x = 0
+            while x < w {
+                if alpha[row + x] > 3 {
+                    if x < minX { minX = x }
+                    if x > maxX { maxX = x }
+                    if y < minY { minY = y }
+                    if y > maxY { maxY = y }
+                }
+                x += 1
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return nil }
+        let pad = 2
+        let x0 = max(0, minX - pad), y0 = max(0, minY - pad)
+        let x1 = min(w, maxX + 1 + pad), y1 = min(h, maxY + 1 + pad)
+        return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
     }
 
     /// Where the drawn pixels sit on the canvas (canvas units, y down), across all parts. Cached per species.
@@ -169,4 +261,10 @@ enum CreatureLibrary {
         }
         return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
     }
+}
+
+/// A creature's part textures, cropped, with each crop's rectangle on the rig canvas (canvas units, y down).
+struct CreatureArt {
+    var textures: [Part: SKTexture] = [:]
+    var rects: [Part: CGRect] = [:]
 }

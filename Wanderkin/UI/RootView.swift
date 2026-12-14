@@ -6,18 +6,31 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Storybook by day, Night Atlas at night: re-checked every minute.
     @State private var theme = Theme.at(Date())
+    @State private var tab: AppTab = DemoMode.tab.flatMap(AppTab.init(rawValue:)) ?? .home
+    @State private var demoScreen = DemoMode.screen
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         Group {
             if store.state.hasPickedStarter {
-                TabView {
-                    HomeView().tabItem { Label("Home", systemImage: "house.fill") }
-                    ExpeditionsView().tabItem { Label("Trips", systemImage: "map.fill") }
-                        .badge(store.state.expeditions?.filter(\.isBack).count ?? 0)
-                    DenView().tabItem { Label("Den", systemImage: "leaf.fill") }
-                    CollectionView().tabItem { Label("Book", systemImage: "book.fill") }
+                GeometryReader { geo in
+                    // Wide space (iPhone Duo inner display): the bar becomes a rail on the leading edge,
+                    // away from the status-bar area on the right. Otherwise a floating pill at the bottom.
+                    if sizeClass == .regular || geo.size.width > 700 {
+                        HStack(spacing: 0) {
+                            WKTabBar(selection: $tab, vertical: true, badges: badges)
+                                .padding(.leading, 12).padding(.vertical, 12)
+                            tabs
+                        }
+                    } else {
+                        tabs.safeAreaInset(edge: .bottom, spacing: 0) {
+                            WKTabBar(selection: $tab, badges: badges)
+                                .padding(.horizontal, 16).padding(.bottom, 4)
+                        }
+                    }
                 }
-                .id(theme.skin) // rebuild bars so UIKit picks up the new look
+                .background(theme.page.ignoresSafeArea())
+                .id(theme.skin) // rebuild navigation bars so UIKit picks up the new look
             } else {
                 NestView()
             }
@@ -41,6 +54,16 @@ struct RootView: View {
                 .environment(\.theme, grand ? .atlas : theme)
         }
         .overlay(alignment: .top) { banner }
+        // Screenshot mode can open one screen on top.
+        .fullScreenCover(isPresented: Binding(get: { demoScreen == "kinweb" }, set: { if !$0 { demoScreen = nil } })) {
+            KinWebView().environment(\.theme, theme)
+        }
+        .sheet(isPresented: Binding(get: { demoScreen == "card" }, set: { if !$0 { demoScreen = nil } })) {
+            if let id = demoKin?.id { CardView(kinID: id).environment(\.theme, theme) }
+        }
+        .fullScreenCover(isPresented: Binding(get: { demoScreen == "hatch" }, set: { if !$0 { demoScreen = nil } })) {
+            if let kin = demoKin { HatchView(kin: kin) { demoScreen = nil }.environment(\.theme, theme) }
+        }
         .task {
             // Count steps now and every 20 seconds while the app is open.
             while !Task.isCancelled {
@@ -49,8 +72,34 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refresh() } }
+            if phase == .active { Task { await store.refresh(); await Reminders.shared.reschedule(store: store) } }
+            if phase == .background {
+                // Let iOS wake the game later to count steps, hatch eggs, update widgets and send reminders.
+                GameStore.scheduleBackgroundRefresh()
+                store.updateWidgets()
+                Task { await Reminders.shared.reschedule(store: store) }
+            }
         }
+    }
+
+    /// Screenshot mode: the Wanderkin the demo card / hatch screen shows (the buddy unless -WKKin picks another).
+    private var demoKin: Wanderkin? {
+        if let i = DemoMode.kinIndex, store.state.kin.indices.contains(i) { return store.state.kin[i] }
+        return store.state.buddy
+    }
+
+    /// The four tabs, with the system tab bar hidden (WKTabBar replaces it).
+    private var tabs: some View {
+        TabView(selection: $tab) {
+            HomeView().tag(AppTab.home).toolbar(.hidden, for: .tabBar)
+            ExpeditionsView().tag(AppTab.trips).toolbar(.hidden, for: .tabBar)
+            DenView().tag(AppTab.den).toolbar(.hidden, for: .tabBar)
+            CollectionView().tag(AppTab.book).toolbar(.hidden, for: .tabBar)
+        }
+    }
+
+    private var badges: [AppTab: Int] {
+        [.trips: store.state.expeditions?.filter(\.isBack).count ?? 0]
     }
 
     /// The Wanderkin to reveal, if the next pending event is a hatch.
@@ -66,15 +115,20 @@ struct RootView: View {
 
     @ViewBuilder private var banner: some View {
         if let event = store.pendingEvents.first, let text = bannerText(event) {
-            Text(text)
-                .font(.nunito(.headline, .extraBold)).padding(.horizontal, 18).padding(.vertical, 12)
+            HStack(spacing: 8) {
+                Twinkle(pinch: 0.3).fill(theme.onAccent).frame(width: 14, height: 14)
+                Text(text).font(.nunito(.headline, .extraBold))
+            }
+                .padding(.horizontal, 18).padding(.vertical, 12)
                 .background(theme.accent, in: Capsule()).foregroundStyle(theme.onAccent)
                 .overlay(Capsule().strokeBorder(theme.line, lineWidth: theme.lineWidth))
+                .shadow(color: .black.opacity(0.22), radius: 10, y: 6)
+                .sensoryFeedback(.success, trigger: text)
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .task {
                     try? await Task.sleep(for: .seconds(3))
-                    withAnimation { store.dismissEvent() }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { store.dismissEvent() }
                 }
                 .id(text)
         }

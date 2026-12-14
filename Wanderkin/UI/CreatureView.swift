@@ -18,11 +18,21 @@ struct CreatureView: View {
     @State private var scene = CreatureScene(size: CGSize(width: 300, height: 300))
 
     var body: some View {
-        if CreatureLibrary.artSpecies(for: species) == nil {
-            MysterySilhouette()
-        } else {
-            sprite
+        Group {
+            if CreatureLibrary.artSpecies(for: species) == nil {
+                MysterySilhouette()
+            } else {
+                sprite
+            }
         }
+        .accessibilityElement()
+        .accessibilityLabel(accessibilityName)
+        .accessibilityAddTraits(.isImage)
+    }
+
+    /// "Shadow Fox", "Starlit Eclipse Owlcat"
+    private var accessibilityName: String {
+        (morph.map { $0.title + " " } ?? "") + CreatureLibrary.displayName(for: species)
     }
 
     private var sprite: some View {
@@ -39,6 +49,7 @@ struct CreatureView: View {
         scene.strolls = strolls
         scene.creatureWidthShare = widthShare
         scene.groundShare = groundShare
+        scene.presence = CreatureLibrary.presence(for: species)
         guard let art = CreatureLibrary.artSpecies(for: species) else { return }
         // A coat only applies to the species' own art (not when a hybrid borrows it).
         scene.showCreature(named: art, playing: animation, morph: morph, coat: CreatureLibrary.usableCoat(coat, species: species, art: art), carried: carried,

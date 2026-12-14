@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var showElder = false
     @State private var showTrade = false
     @State private var showFriends = false
+    @State private var showReminders = false
     @State private var cardKin: Wanderkin?
     @State private var giveSpecies = "owl"
 
@@ -19,72 +20,135 @@ struct HomeView: View {
         store.state.hasPickedStarter && store.engine.welcomeProgress(store.state).contains { !$0.done }
     }
 
+    /// A display-only daily goal for the step ring (not a game rule).
+    private let dailyGoal = 10_000
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    ForEach(store.activeEvents) { event in eventCard(event) }
-                    buddyCard
-                    if engineHasOpenTrail { WelcomeTrailCard() }
-                    stepsCard
-                    if !store.state.eggs.isEmpty { eggsCard }
-                    if store.state.kin.count > 0 { collectionCard }
-                    if showDev { devCard }
-                }
-                .padding()
-            }
-            .themedPage()
-            .navigationTitle("Wanderkin")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Friends", systemImage: "person.2.fill") { showFriends = true }
-                        Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
-                        Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
-                        Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                VStack(spacing: 0) {
+                    header
+                    sheet
                 }
             }
+            .scrollIndicators(.hidden)
+            .background(alignment: .top) {
+                VStack(spacing: 0) { SkyBackdrop().frame(height: 360); theme.page }.ignoresSafeArea()
+            }
+            .foregroundStyle(theme.text)
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showRigLab) { RigLabView() }
             .sheet(isPresented: $showPair) { PairView() }
             .sheet(isPresented: $showElder) { ElderView() }
             .sheet(isPresented: $showTrade) { TradeView() }
             .sheet(isPresented: $showFriends) { FriendsView() }
+            .sheet(isPresented: $showReminders) { RemindersSheet() }
             .sheet(item: $cardKin) { kin in CardView(kinID: kin.id) }
         }
     }
 
-    // MARK: Cards
+    // MARK: Header: your sky island
 
-    @ViewBuilder private var buddyCard: some View {
-        if let buddy = store.state.buddy {
-            VStack(spacing: 6) {
-                CreatureView(kin: buddy, animation: .walk, strolls: true, widthShare: 0.62, groundShare: 0.3)
-                    .id(buddy.id)
-                    .frame(height: 230)
-                HStack(spacing: 8) {
-                    Text(buddy.name ?? CreatureLibrary.displayName(for: buddy.species)).heading(.title2)
-                    if buddy.isFirstKin {
-                        Label("First Kin", systemImage: "star.circle.fill").labelStyle(.iconOnly).foregroundStyle(.tint)
-                    }
-                }
-                Text("\(buddy.stage(balance).title) \(CreatureLibrary.title(for: buddy)) · walking buddy")
-                    .font(.nunito(.subheadline)).foregroundStyle(theme.muted)
-                MorphTags(kin: buddy, stamps: store.state.stamps ?? [])
-                growthBar(buddy)
-            }
-            .padding().paperCard()
-        } else if let egg = store.state.eggs.first {
-            VStack(spacing: 10) {
-                EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75)
-                    .frame(height: 220)
-                Text(egg.progress >= 0.75 ? "It's moving!" : "Your egg is waiting for steps")
-                    .heading(.title3)
-                Text("\(egg.stepsLeft.formatted()) steps to hatch").foregroundStyle(theme.muted)
-            }
+    private var header: some View {
+        SkyIslandHome(dailyGoal: dailyGoal) { cardKin = $0 }
+            .frame(height: 700)
             .frame(maxWidth: .infinity)
-            .padding().paperCard()
+            .overlay(alignment: .top) { topBar }
+            .background(alignment: .bottom) {
+                // Taller than the header so the sky also fills the status-bar area above it.
+                SkyBackdrop().frame(height: 900)
+            }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            Wordmark(size: 32)
+            Spacer(minLength: 4)
+            Menu {
+                Button("Friends", systemImage: "person.2.fill") { showFriends = true }
+                Button("Trade (practice)", systemImage: "arrow.left.arrow.right") { showTrade = true }
+                Button("Reminders", systemImage: "bell.fill") { showReminders = true }
+                Button("Rig Lab", systemImage: "figure.walk") { showRigLab = true }
+                Button(showDev ? "Hide dev tools" : "Show dev tools", systemImage: "hammer") { showDev.toggle() }
+            } label: {
+                RoundIcon(systemName: "ellipsis")
+            }
+            .accessibilityLabel("More")
         }
+        .padding(.horizontal, 18)
+        .padding(.top, 6)
+    }
+
+    // MARK: The page under the den
+
+    private var sheet: some View {
+        VStack(spacing: 16) {
+            if engineHasOpenTrail { WelcomeTrailCard() }
+            if store.state.hasPickedStarter { DailyTrailCard() }
+            if store.state.hasPickedStarter { JournalCard() }
+            if store.state.hasPickedStarter { KinlandsCard() }
+            if let buddy = store.state.buddy { buddyCard(buddy) }
+            if !store.state.kin.isEmpty { RemindersPrompt() }
+            ForEach(store.activeEvents) { event in eventCard(event) }
+            if store.isOn("firsts"), !store.newFirsts.isEmpty {
+                NewFirstBanner(keys: store.newFirsts) { withAnimation { store.newFirsts = [] } }
+            }
+            if let m = store.currentMigration { MigrationCard(migration: m, status: store.migrationStatus) }
+            if store.skyEventsOn {
+                let now = Date()
+                if !store.skyNow.isEmpty { SkyEventBanner(kinds: store.skyNow, now: now) }
+                SkyCalendarCard(upcoming: store.skyUpcoming)
+            }
+            // Eggs stand on the trail; pairing eggs also get a card for who they're leaning toward.
+            if store.state.eggs.contains(where: { pairingLean($0) != nil }) { eggsCard }
+            if store.state.kin.count > 0 { collectionCard }
+            if showDev { devCard }
+        }
+        .frame(maxWidth: 640)
+        .padding(.horizontal, 18)
+        .padding(.top, 22)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity)
+        .background {
+            ZStack {
+                SheetTop().fill(theme.page)
+                if theme.isAtlas {
+                    SheetTop().stroke(theme.line.opacity(0.6), lineWidth: 1)
+                } else {
+                    SheetTop().stroke(theme.line, lineWidth: 3)
+                }
+            }
+        }
+        .padding(.top, -30)
+    }
+
+    private func buddyCard(_ buddy: Wanderkin) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SectionLabel(text: "Walking buddy")
+                Spacer()
+                MorphTags(kin: buddy, stamps: store.state.stamps ?? [])
+            }
+            HStack(spacing: 0) {
+                buddyStat(buddy.stepsTogether.formatted(), "steps together")
+                buddyStat("\(max(1, (Calendar.current.dateComponents([.day], from: buddy.hatchedAt, to: Date()).day ?? 0) + 1))", "days")
+                buddyStat(buddy.stage(balance).title, "stage")
+            }
+            growthBar(buddy)
+            Button { cardKin = buddy } label: {
+                Label("See \(buddy.name ?? "its") card", systemImage: "sparkles.rectangle.stack").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(OutlineButtonStyle())
+        }
+        .padding().paperCard()
+    }
+
+    private func buddyStat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(theme.number(22)).foregroundStyle(theme.text).lineLimit(1).minimumScaleFactor(0.6)
+            Text(label.uppercased()).font(.nunito(.caption2, .black)).tracking(1).foregroundStyle(theme.muted)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func eventCard(_ event: LiveConfig.Event) -> some View {
@@ -101,27 +165,24 @@ struct HomeView: View {
         .padding().paperCard()
     }
 
-    private var stepsCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Today").font(.nunito(.subheadline)).foregroundStyle(theme.muted)
-            Text("\(store.stepsToday.formatted()) steps").font(.nunito(.largeTitle, .extraBold))
-            if let problem = store.stepProblem {
-                Text(problem).font(.nunito(.footnote)).foregroundStyle(.red)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding().paperCard()
-    }
-
     private var eggsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Eggs").font(.nunito(.headline, .bold))
+            Text("Eggs").heading(.title3)
             ForEach(store.state.eggs) { egg in
                 HStack(spacing: 14) {
                     EggView(kind: egg.kind, progress: egg.progress, wobble: egg.progress >= 0.75).frame(width: 64)
+                        // Nearly there: a warm glow behind the egg.
+                        .background {
+                            if egg.progress >= 0.75 {
+                                Circle().fill(RadialGradient(colors: [Theme.Palette.gold.opacity(0.55), .clear], center: .center,
+                                                             startRadius: 0, endRadius: 40))
+                                    .frame(width: 84, height: 84)
+                                    .modifier(NeonPulse(color: Theme.Palette.gold, active: true))
+                            }
+                        }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(eggTitle(egg)).font(.nunito(.subheadline, .bold))
-                        ThemedBar(value: egg.progress)
+                        Text(eggTitle(egg)).font(.nunito(.headline, .black))
+                        ThemedBar(value: egg.progress, height: 14)
                         Text("\(egg.steps.formatted()) / \(egg.stepsRequired.formatted()) steps")
                             .font(.nunito(.caption)).foregroundStyle(theme.muted)
                         if let lean = pairingLean(egg) {
@@ -134,10 +195,12 @@ struct HomeView: View {
         .padding().paperCard()
     }
 
+    private func rarityOf(_ kin: Wanderkin) -> Rarity { CreatureLibrary.catalog.info(kin.species)?.rarity ?? .common }
+
     private var collectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your Wanderkin").font(.nunito(.headline, .bold))
+                Text("Your Wanderkin").heading(.title3)
                 Spacer()
                 if !store.engine.elderCandidates(store.state).isEmpty {
                     Button("Elder", systemImage: "crown") { showElder = true }
@@ -160,8 +223,10 @@ struct HomeView: View {
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity)
-                        .background(kin.id == store.state.buddyID ? theme.highlight : theme.tile,
-                                    in: RoundedRectangle(cornerRadius: 14))
+                        .background(rarityOf(kin).color.opacity(kin.id == store.state.buddyID ? 0.28 : 0.14), in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(rarityOf(kin).color.opacity(0.7), lineWidth: 2.5))
+                        .modifier(NeonPulse(color: rarityOf(kin).color, active: kin.morph != nil || rarityOf(kin) == .mythic))
+                        .buddyMark(kin.id == store.state.buddyID)
                     }
                     .buttonStyle(.plain)
                 }
@@ -179,6 +244,18 @@ struct HomeView: View {
                 Button("+1,000 in a party of 3") { store.addDevSteps(1_000, partySize: 3) }
             }
             Button("Skip to tomorrow (gift egg)") { store.devMakeItTomorrow() }
+            Button(store.skyEventsOn ? "Turn sky events off" : "Turn sky events on (preview)") {
+                store.devSetSkyEvents(!store.skyEventsOn)
+            }
+            Button(store.isOn("kinWeb") ? "Turn Kin Web off" : "Turn Kin Web on (preview)") {
+                store.devSetFlag("kinWeb", !store.isOn("kinWeb"))
+            }
+            Button(store.isOn("firsts") ? "Turn world firsts off" : "Turn world firsts + migration on (preview)") {
+                let on = !store.isOn("firsts")
+                store.devSetFlag("firsts", on)
+                store.devSetFlag("migration", on)
+                Task { await store.refreshCommunity(force: true) }
+            }
             HStack {
                 Picker("Animal", selection: $giveSpecies) {
                     ForEach(devSpeciesChoices, id: \.self) { Text(CreatureLibrary.displayName(for: $0)).tag($0) }
@@ -242,7 +319,6 @@ struct HomeView: View {
                 Text("Fully grown").font(.nunito(.caption)).foregroundStyle(theme.muted)
             }
         }
-        .padding(.horizontal)
     }
 }
 
@@ -260,6 +336,8 @@ struct CreatureThumbnail: View {
         .task(id: "\(species)-\(morph?.rawValue ?? "")-\(coat ?? "")") {
             image = Self.image(species: species, morph: morph, coat: coat)
         }
+        // A picture of the animal; the name is always shown beside it, so VoiceOver skips the picture.
+        .accessibilityHidden(true)
     }
 
     private static var cache: [String: UIImage] = [:]
@@ -302,17 +380,23 @@ struct MorphTags: View {
             if kin.isFirstKin, stamps.contains("trailblazer") { tag("Trailblazer", Theme.Palette.sage) }
             if let m = kin.morph {
                 tag(m == .starlit ? "Starlit Eclipse" + (kin.constellation.map { " · \($0)" } ?? "") : m.title,
-                    m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)
+                    m == .cloud ? Color(hex: 0x7FA6EA) : m == .starlit ? Theme.Palette.gold : Color(hex: 0xA08BFF), star: true)
             }
-            if let c = kin.carried { tag(c.title, .gray) }
+            if let c = kin.carried { tag(c.title, Color(hex: 0x9A94B0)) }
             if kin.morph == nil, let coat = CreatureLibrary.coatCatalog?.coat(kin.coat, species: kin.species), coat.tier != .common {
                 tag(coat.tier == .superRare ? "Super rare coat" : "Rare coat", Theme.Palette.sage)
             }
         }
     }
 
-    private func tag(_ text: String, _ color: Color) -> some View {
-        Text(text).font(.nunito(.caption, .bold)).padding(.horizontal, 10).padding(.vertical, 4)
-            .background(color.opacity(0.15), in: Capsule()).foregroundStyle(color)
+    private func tag(_ text: String, _ color: Color, star: Bool = false) -> some View {
+        HStack(spacing: 4) {
+            if star { Twinkle().fill(color).frame(width: 9, height: 9) }
+            Text(text).font(.nunito(.caption, .black))
+        }
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(color.opacity(0.16), in: Capsule())
+        .overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
+        .foregroundStyle(color)
     }
 }

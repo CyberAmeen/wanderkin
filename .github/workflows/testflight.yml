@@ -70,12 +70,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|Error|failed|No profiles|No signing|provision" "$RUNNER_TEMP/archive.log" | sort -u | head -30 | while read -r l; do echo "::error title=Archive::$l"; done; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -n 20 "$RUNNER_TEMP/archive.log"
-      - name: Stamp entitlements (Sign in with Apple) onto the unsigned app
+      - name: Stamp entitlements (Sign in with Apple, App Group) onto the unsigned app and widget
         run: |
           APP=$(ls -d "$RUNNER_TEMP/Wanderkin.xcarchive/Products/Applications/"*.app | head -1)
           # Sign nested code first (ad-hoc), then the app with our entitlements. Export re-signs it all for the App Store
           # and keeps these entitlements, matching them against the App ID's capabilities.
-          find "$APP" -depth \( -name "*.framework" -o -name "*.appex" -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' f; do codesign --force --sign - "$f"; done
+          # The widget extension gets its own entitlements (App Group shared with the app).
+          find "$APP" -depth \( -name "*.framework" -o -name "*.appex" -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' f; do
+            case "$f" in
+              *WanderkinWidgets.appex) codesign --force --sign - --entitlements WanderkinWidgets/WanderkinWidgets.entitlements "$f" ;;
+              *) codesign --force --sign - "$f" ;;
+            esac
+          done
           codesign --force --sign - --entitlements Wanderkin/Wanderkin.entitlements "$APP"
           echo "::notice title=Entitlements::$(codesign -d --entitlements - --xml "$APP" 2>/dev/null | tr -d '\n\t' | head -c 300)"
       - name: Upload to TestFlight

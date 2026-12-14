@@ -34,6 +34,41 @@ enum EggArt {
     }
 }
 
+extension EggArt {
+    /// The crack overlay that fits this egg (narrower eggs have their own; others share crack_N).
+    static func crackName(_ level: Int, _ kind: Egg.Kind) -> String {
+        let fitted = "crack_\(level)_\(fileName(kind))"
+        return exists(fitted) ? fitted : "crack_\(level)"
+    }
+}
+
+/// Light leaking out through an egg's cracks: the crack art reused as a mask for a glow. Lay it over an
+/// EggView of the same size. `intensity` 0...1.
+struct EggCrackGlow: View {
+    let kind: Egg.Kind
+    var progress: Double
+    var color: Color
+    var intensity: Double
+
+    var body: some View {
+        let level = EggArt.crackLevel(progress)
+        ZStack {
+            if level > 0, intensity > 0 {
+                let name = EggArt.crackName(level, kind)
+                // A wide soft bloom, a tight glow, then a white-hot core along the crack itself.
+                color.mask(EggArt.image(name).resizable().scaledToFit()).blur(radius: 12)
+                color.mask(EggArt.image(name).resizable().scaledToFit()).blur(radius: 4)
+                Color.white.mask(EggArt.image(name).resizable().scaledToFit()).opacity(0.9)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .opacity(min(1, intensity))
+        .blendMode(.plusLighter)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct EggView: View {
     let kind: Egg.Kind
     /// 0...1 hatch progress; cracks show from 50%.

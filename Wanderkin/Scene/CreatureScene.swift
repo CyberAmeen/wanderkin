@@ -16,6 +16,8 @@ final class CreatureScene: SKScene {
 
     /// Creature width on screen, as a share of the scene width.
     var creatureWidthShare: CGFloat = 0.85 { didSet { layoutCreature() } }
+    /// Rarity size boost on top of the width share (mythics 1.2); the fit-to-view clamps still win.
+    var presence: CGFloat = 1 { didSet { layoutCreature() } }
     /// Where the feet sit, as a share of the scene height below the middle.
     var groundShare: CGFloat = 0.1 { didSet { layoutCreature() } }
     /// Tapping the creature makes it happy.
@@ -70,7 +72,7 @@ final class CreatureScene: SKScene {
     private func layoutCreature() {
         guard let creature, size.width > 0 else { return }
         let canvas = CGFloat(creature.spec.canvas)
-        var scale = size.width * creatureWidthShare / canvas
+        var scale = size.width * creatureWidthShare * presence / canvas
         // Also fit the height: on wide, short views (iPhone Duo, landscape) a width-based size would push
         // the head out of the top. Keep the tallest point (plus room for hops and wing flaps) inside the view.
         if let b = contentBounds, size.height > 0 {

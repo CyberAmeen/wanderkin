@@ -5,6 +5,7 @@ struct CollectionView: View {
     @Environment(\.theme) private var theme
     @Environment(GameStore.self) private var store
     @State private var showOnly: Filter = .all
+    @State private var showSky = false
 
     enum Filter: String, CaseIterable { case all = "All", found = "Found", missing = "Missing" }
 
@@ -15,13 +16,23 @@ struct CollectionView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18, pinnedViews: []) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("\(found.count) of \(catalog.totalSpecies) found").heading(.title2)
+                    ScreenTitle(title: "Book", subtitle: "Every Wanderkin you've found")
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("\(found.count)").font(theme.number(40))
+                            Text("of \(catalog.totalSpecies) found").font(.nunito(.headline, .black)).foregroundStyle(theme.muted)
+                        }
                         ThemedBar(value: Double(found.count) / Double(max(1, catalog.totalSpecies)))
                         Picker("Show", selection: $showOnly) {
                             ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) }
                         }
                         .pickerStyle(.segmented)
+                        if store.isOn("kinWeb") {
+                            Button { showSky = true } label: {
+                                Label("See my sky", systemImage: "sparkles").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(InkButtonStyle())
+                        }
                     }
                     .padding().paperCard()
 
@@ -49,10 +60,13 @@ struct CollectionView: View {
                         }
                     }
                 }
-                .padding()
+                .frame(maxWidth: 760)
+                .padding(.horizontal, 18).padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
             .themedPage()
-            .navigationTitle("Book")
+            .fullScreenCover(isPresented: $showSky) { KinWebView() }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -70,7 +84,12 @@ private struct BookTile: View {
                 if found {
                     CreatureThumbnail(species: info.id)
                 } else if isMythic {
-                    Image(systemName: "sparkles").font(.title).foregroundStyle(theme.accent.opacity(0.6))
+                    // A secret: just a wink of light where it will be.
+                    ZStack {
+                        Twinkle().fill(theme.accent.opacity(0.7)).frame(width: 30, height: 30)
+                        Twinkle().fill(theme.accent.opacity(0.45)).frame(width: 13, height: 13).offset(x: 17, y: -13)
+                        Twinkle().fill(theme.accent.opacity(0.35)).frame(width: 9, height: 9).offset(x: -16, y: 12)
+                    }
                 } else if let img = CreatureThumbnail.image(species: info.id, morph: nil) {
                     // Undiscovered: just the shape.
                     Image(uiImage: img).renderingMode(.template).resizable().scaledToFit()
@@ -81,9 +100,20 @@ private struct BookTile: View {
             }
             .frame(height: 56)
             Text(found ? info.name : (isMythic ? "Secret" : "???"))
-                .font(.nunito(.caption2, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                .font(.nunito(.caption2, .black)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(6).frame(maxWidth: .infinity)
-        .background(found ? theme.highlight : theme.tile, in: RoundedRectangle(cornerRadius: 12))
+        .background(found ? info.rarity.color.opacity(0.16) : theme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            if found {
+                // Found tiles wear their rarity colour.
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(info.rarity.color, lineWidth: 3)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(theme.line.opacity(theme.isAtlas ? 0 : 1), lineWidth: 1.5).padding(-1)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(found ? "\(info.name), \(info.rarity.title)" : (isMythic ? "Secret mythic, not found yet" : "Not found yet"))
     }
 }

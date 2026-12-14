@@ -23,7 +23,7 @@ struct FriendsView: View {
                             Text("Trades").heading(.title3)
                             ForEach(store.tradeInvites) { t in
                                 HStack {
-                                    Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title2).foregroundStyle(.tint)
+                                    FriendAvatar(name: t.partnerName, symbol: "arrow.left.arrow.right")
                                     Text(t.startedByMe ? "Trade with \(t.partnerName)" : "\(t.partnerName) wants to trade")
                                         .font(.nunito(.headline, .bold))
                                     Spacer()
@@ -38,7 +38,16 @@ struct FriendsView: View {
 
                     VStack(spacing: 10) {
                         Text("Your friend code").heading(.title3)
-                        Text(store.myFriendCode).font(.nunito(.largeTitle, .extraBold)).tracking(3).textSelection(.enabled)
+                        Text(store.myFriendCode)
+                            .font(.custom(Theme.frauncesBlack, size: 34)).tracking(3).textSelection(.enabled)
+                            .foregroundStyle(theme.isAtlas ? Theme.Palette.goldLight : Theme.Palette.ink)
+                            .padding(.horizontal, 22).padding(.vertical, 8)
+                            .background {
+                                // A ticket: candy fill, dashed inner edge.
+                                RoundedRectangle(cornerRadius: 16).fill(Color(hex: 0xFFC93C).opacity(theme.isAtlas ? 0.18 : 0.45))
+                                RoundedRectangle(cornerRadius: 12).strokeBorder(theme.isAtlas ? Theme.Palette.gold.opacity(0.6) : Theme.Palette.ink.opacity(0.5),
+                                                                                style: StrokeStyle(lineWidth: 2, dash: [6, 5])).padding(5)
+                            }
                         if let qr = Self.qr(FriendCode.link(store.myFriendCode).absoluteString) {
                             Image(uiImage: qr).interpolation(.none).resizable().scaledToFit()
                                 .frame(width: 180, height: 180)
@@ -73,7 +82,7 @@ struct FriendsView: View {
                         }
                         ForEach(store.state.friends ?? []) { f in
                             HStack {
-                                Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(.tint)
+                                FriendAvatar(name: f.name)
                                 VStack(alignment: .leading) {
                                     Text(f.name).font(.nunito(.headline, .bold))
                                     Text(f.uid != nil ? "\(f.code) · friends online" : "\(f.code) · connects when you sign in").font(.nunito(.caption)).foregroundStyle(theme.muted)
@@ -89,7 +98,7 @@ struct FriendsView: View {
                                         }
                                     }
                                     Button("Remove friend", role: .destructive) { store.removeFriendAnywhere(f) }
-                                } label: { Image(systemName: "ellipsis.circle") }
+                                } label: { RoundIcon(systemName: "ellipsis") }
                             }
                         }
                     }
@@ -99,6 +108,7 @@ struct FriendsView: View {
             }
             .themedPage()
             .navigationTitle("Friends")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear { store.ensureFriendCode() }
             .task { await store.syncWithServer(force: true) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
@@ -113,5 +123,26 @@ struct FriendsView: View {
         guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
               let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
         return UIImage(cgImage: cg)
+    }
+}
+
+/// A round candy avatar with the friend's initial (each name gets its own colour).
+struct FriendAvatar: View {
+    let name: String
+    var symbol: String? = nil
+    private static let colors: [Color] = [Color(hex: 0xFFC93C), Color(hex: 0x5BD16E), Color(hex: 0xFF7EB6), Color(hex: 0x8F7CFF), Color(hex: 0x3DA5FF)]
+    var body: some View {
+        let color = Self.colors[abs(name.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }) % Self.colors.count]
+        Group {
+            if let symbol { Image(systemName: symbol).font(.system(size: 16, weight: .black)) }
+            else { Text(String(name.prefix(1)).uppercased()).font(.custom(Theme.frauncesBlack, size: 20)) }
+        }
+        .foregroundStyle(.white)
+        .frame(width: 42, height: 42)
+        .background {
+            Circle().fill(Theme.Palette.ink).offset(y: 3)
+            Circle().fill(color)
+            Circle().strokeBorder(Theme.Palette.ink, lineWidth: 2.5)
+        }
     }
 }
