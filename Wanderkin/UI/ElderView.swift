@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Merge four Grown Wanderkin of one species into an Elder. The first one you tap is the keeper:
 /// it becomes the Elder and keeps its name and look; the other three join it for good.
@@ -11,6 +12,8 @@ struct ElderView: View {
     @State private var made: Wanderkin?
     @State private var error: String?
     @State private var celebrateAt = Date()
+    /// The reveal plays in beats: the Elder steps out, then its ribbon, then the words.
+    @State private var beat = 0
 
     private var groups: [(String, [Wanderkin])] {
         store.engine.elderCandidates(store.state).sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
@@ -24,17 +27,38 @@ struct ElderView: View {
                         VStack(spacing: 14) {
                             ZStack {
                                 SunRays(color: Theme.Palette.gold).frame(width: 640, height: 640).allowsHitTesting(false)
+                                    .opacity(beat >= 1 ? 1 : 0)
+                                // A pool of gold light for the Elder to stand in.
+                                Ellipse()
+                                    .fill(RadialGradient(colors: [Theme.Palette.gold.opacity(0.6), Theme.Palette.gold.opacity(0)],
+                                                         center: .center, startRadius: 0, endRadius: 150))
+                                    .frame(width: 300, height: 54).offset(y: 104)
+                                    .opacity(beat >= 1 ? 1 : 0)
                                 CreatureView(kin: made, animation: .happy).frame(height: 260)
+                                    .scaleEffect(beat >= 1 ? 1 : 0.2, anchor: UnitPoint(x: 0.5, y: 0.8))
+                                    .opacity(beat >= 1 ? 1 : 0)
                             }
-                            .frame(height: 280)
+                            .frame(width: 300, height: 280)   // the rays spill past this on purpose
                             RarityBanner(text: "ELDER!", color: Theme.Palette.gold, tier: 3)
+                                .scaleEffect(beat >= 2 ? 1 : 0.3).opacity(beat >= 2 ? 1 : 0)
                             Text("\(made.name ?? CreatureLibrary.displayName(for: made.species)) is an Elder now!")
                                 .heading(.title2).multilineTextAlignment(.center)
+                                .opacity(beat >= 3 ? 1 : 0).offset(y: beat >= 3 ? 0 : 10)
                             Button("Wonderful") { dismiss() }.buttonStyle(InkButtonStyle())
+                                .opacity(beat >= 3 ? 1 : 0)
                         }
                         .frame(maxWidth: .infinity)
                         .overlay { ConfettiBurst(start: celebrateAt, colors: [Theme.Palette.gold, .white, Color(hex: 0xFFC93C)], count: 70, originY: 0.3)
                             .allowsHitTesting(false).id(made.id) }
+                        .task {
+                            withAnimation(.spring(response: 0.55, dampingFraction: 0.55)) { beat = 1 }
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            try? await Task.sleep(for: .seconds(0.45))
+                            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                            withAnimation(.spring(response: 0.42, dampingFraction: 0.55)) { beat = 2 }
+                            try? await Task.sleep(for: .seconds(0.6))
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { beat = 3 }
+                        }
                     } else {
                         ScreenTitle(title: "Elder")
                         Text("Four Grown Wanderkin of the same kind can become one Elder. Tap the one to keep first: it keeps its name and look, and the other three join it for good.")

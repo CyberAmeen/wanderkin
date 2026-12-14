@@ -115,15 +115,20 @@ struct RootView: View {
 
     @ViewBuilder private var banner: some View {
         if let event = store.pendingEvents.first, let text = bannerText(event) {
-            Text(text)
-                .font(.nunito(.headline, .extraBold)).padding(.horizontal, 18).padding(.vertical, 12)
+            HStack(spacing: 8) {
+                Twinkle(pinch: 0.3).fill(theme.onAccent).frame(width: 14, height: 14)
+                Text(text).font(.nunito(.headline, .extraBold))
+            }
+                .padding(.horizontal, 18).padding(.vertical, 12)
                 .background(theme.accent, in: Capsule()).foregroundStyle(theme.onAccent)
                 .overlay(Capsule().strokeBorder(theme.line, lineWidth: theme.lineWidth))
+                .shadow(color: .black.opacity(0.22), radius: 10, y: 6)
+                .sensoryFeedback(.success, trigger: text)
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .task {
                     try? await Task.sleep(for: .seconds(3))
-                    withAnimation { store.dismissEvent() }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { store.dismissEvent() }
                 }
                 .id(text)
         }
