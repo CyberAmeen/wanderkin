@@ -408,11 +408,13 @@ struct CardScene: View {
     }
 
     private func disc(_ c: CGPoint, _ r: Double) -> Path {
-        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+        let x = Double(c.x), y = Double(c.y)
+        return Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
     }
 
     private func oval(_ c: CGPoint, _ rx: Double, _ ry: Double) -> Path {
-        Path(ellipseIn: CGRect(x: c.x - rx, y: c.y - ry, width: rx * 2, height: ry * 2))
+        let x = Double(c.x), y = Double(c.y)
+        return Path(ellipseIn: CGRect(x: x - rx, y: y - ry, width: rx * 2, height: ry * 2))
     }
 
     /// A layer's sideways slide for the current tilt; deeper layers pass a smaller `depth`.
@@ -519,8 +521,9 @@ struct CardScene: View {
                 let c = CGPoint(x: x * w + d.x, y: y0 * h + d.y)
                 let rw = w * 0.16 * scale, rh = h * 0.045 * scale
                 l.fill(oval(c, rw, rh), with: .color(Color.white.opacity(0.9)))
-                l.fill(oval(CGPoint(x: c.x - rw * 0.45, y: c.y - rh * 0.7), rw * 0.5, rh * 0.9), with: .color(Color.white.opacity(0.9)))
-                l.fill(oval(CGPoint(x: c.x + rw * 0.3, y: c.y - rh * 0.9), rw * 0.42, rh * 1.0), with: .color(Color.white.opacity(0.9)))
+                let cx = x * w + d.x, cy = y0 * h + d.y
+                l.fill(oval(CGPoint(x: cx - rw * 0.45, y: cy - rh * 0.7), rw * 0.5, rh * 0.9), with: .color(Color.white.opacity(0.9)))
+                l.fill(oval(CGPoint(x: cx + rw * 0.3, y: cy - rh * 0.9), rw * 0.42, rh * 1.0), with: .color(Color.white.opacity(0.9)))
             }
         }
         // Glints drifting down like down feathers.
@@ -589,7 +592,7 @@ struct CardScene: View {
         ctx.fill(disc(moon, r), with: .color(Color(hex: 0x05061A)))
         ctx.stroke(disc(moon, r), with: .color(Color(hex: 0xFFF6DA)), lineWidth: 1.4)
         // The "diamond ring": one bead of sunlight on the rim.
-        let bead = CGPoint(x: moon.x + cos(-0.85) * r, y: moon.y + sin(-0.85) * r)
+        let bead = CGPoint(x: Double(moon.x) + cos(-0.85) * r, y: Double(moon.y) + sin(-0.85) * r)
         ctx.drawLayer { l in
             l.addFilter(.blur(radius: 8))
             l.fill(disc(bead, 13), with: .color(Color.white.opacity(0.9)))
@@ -600,7 +603,7 @@ struct CardScene: View {
         if animated, u < 0.11 {
             let v = u / 0.11
             let head = CGPoint(x: w * (0.95 - 0.7 * v), y: h * (0.06 + 0.3 * v))
-            let tail = CGPoint(x: head.x + w * 0.16, y: head.y - h * 0.07)
+            let tail = CGPoint(x: w * (0.95 - 0.7 * v) + w * 0.16, y: h * (0.06 + 0.3 * v) - h * 0.07)
             var streak = Path()
             streak.move(to: tail)
             streak.addLine(to: head)
