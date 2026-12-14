@@ -2,3 +2,5 @@ starting 11:32:25
 booting
 booted
 0s simulator ready
+76s settled
+76s warmup: starting
