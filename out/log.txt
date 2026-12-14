@@ -6,3 +6,5 @@ booted
 76s warmup: starting
 101s warmup: terminate said 3
 107s warmup: launched
+212s warmup ok
+212s hatch-5-reveal: starting
