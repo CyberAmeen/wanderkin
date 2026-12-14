@@ -70,18 +70,14 @@ if [ "${3:-}" = "polish" ]; then
   }
   # The cloud simulator has no graphics chip and is slow to show a fresh launch, so waits are generous.
   pshot warmup            40 -WKTab home -WKNight 1
-  pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
-  pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
-  pshot home-day          14 -WKTab home -WKNight 0
-  DIAG=hatch-1-egg
-  pshot hatch-1-egg       10 -WKTab home -WKNight 0 -WKScreen hatch
-  pshot hatch-2-auto8      8 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
-  pshot hatch-3-auto10    10 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
-  pshot hatch-4-auto12    12 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
   pshot hatch-5-reveal    20 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-7-mythic    24 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  pshot hatch-8-rare      22 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
+  pshot hatch-9-shadow    22 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1 -WKKin 4
+  pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
   pshot hatch-6-mythic10  10 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
-  pshot hatch-7-mythic    22 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
-  pshot hatch-8-rare      20 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
+  pshot hatch-4-auto12    12 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot den-day           14 -WKTab den  -WKNight 0
   # Anything the app logged as a crash or hang while we were shooting.
   ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i wanderkin | tee -a "$LOG" || true
   echo "Saved to $OUT"
