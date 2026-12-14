@@ -71,8 +71,13 @@ struct WKTabBar: View {
         .background {
             // A soft fade so the islets read over whatever scrolls behind them.
             if !vertical {
-                LinearGradient(colors: [theme.page.opacity(0), theme.page.opacity(0.92)], startPoint: .top, endPoint: .center)
-                    .padding(.top, -24).padding(.horizontal, -40)
+                // Over the den the scene itself runs to the bottom edge, so only a light shade sits under the islets.
+                let base: Color = selection == .den ? Color(hex: 0x0B1026) : theme.page
+                let strength: Double = selection == .den ? (theme.isAtlas ? 0.5 : 0.28) : 1
+                LinearGradient(stops: [.init(color: base.opacity(0), location: 0),
+                                       .init(color: base.opacity(0.9 * strength), location: 0.32),
+                                       .init(color: base.opacity(strength), location: 0.58)], startPoint: .top, endPoint: .bottom)
+                    .padding(.top, -34).padding(.horizontal, -40)
                     .ignoresSafeArea(edges: .bottom)
                     .allowsHitTesting(false)
             }
@@ -271,7 +276,9 @@ struct RoundIconButtonStyle: ButtonStyle {
                 }
             }
             .offset(y: pressed && !theme.isAtlas ? 3 : 0)
+            .scaleEffect(pressed && theme.isAtlas ? 0.92 : 1)
             .animation(.spring(response: 0.18, dampingFraction: 0.55), value: pressed)
+            .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: pressed) { _, now in now }
     }
 }
 

@@ -36,13 +36,12 @@ struct NestView: View {
             Spacer()
             let p = Self.pages[page]
             VStack(spacing: 14) {
-                Image(systemName: p.symbol)
-                    .font(.system(size: 34, weight: .black)).foregroundStyle(.white)
-                    .frame(width: 78, height: 78)
+                // A little scene from the game itself instead of an icon.
+                pageArt(page)
+                    .frame(height: 150)
                     .background {
-                        Circle().fill(Theme.Palette.ink).offset(y: 4)
-                        Circle().fill(p.color)
-                        Circle().strokeBorder(Theme.Palette.ink, lineWidth: 3)
+                        Circle().fill(p.color.opacity(0.28)).frame(width: 170, height: 170).blur(radius: 18)
+                        Ellipse().fill(Theme.Palette.ink.opacity(0.12)).frame(width: 150, height: 16).offset(y: 62)
                     }
                 Text(p.title).heading(.largeTitle)
                 Text(p.text).font(.nunito(.title3, .bold)).foregroundStyle(theme.muted)
@@ -70,6 +69,26 @@ struct NestView: View {
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                     removal: .move(edge: .leading).combined(with: .opacity)))
             Spacer().frame(height: 40)
+        }
+    }
+
+    /// Walk: a fox out walking. Hatch: an egg about to crack, light showing. Collect: three very different Wanderkin.
+    @ViewBuilder private func pageArt(_ page: Int) -> some View {
+        switch page {
+        case 0:
+            CreatureView(species: "fox", animation: .walk, strolls: false, widthShare: 0.62, groundShare: 0.36)
+        case 1:
+            ZStack {
+                EggView(kind: .starter(pattern: 0), progress: 0.8, wobble: true)
+                EggCrackGlow(kind: .starter(pattern: 0), progress: 0.8, color: Color(hex: 0xFFC96B), intensity: 0.8)
+            }
+            .frame(width: 150)
+        default:
+            HStack(spacing: -34) {
+                CreatureThumbnail(species: "owlcat").frame(width: 120, height: 110).rotationEffect(.degrees(-6))
+                CreatureThumbnail(species: "emberfox").frame(width: 138, height: 126).zIndex(1)
+                CreatureThumbnail(species: "axolotl").frame(width: 120, height: 110).rotationEffect(.degrees(6))
+            }
         }
     }
 

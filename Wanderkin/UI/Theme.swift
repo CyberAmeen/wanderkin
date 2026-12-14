@@ -157,6 +157,10 @@ struct PaperCard: ViewModifier {
                 ZStack {
                     if !theme.isAtlas { shape.fill(theme.line).offset(y: 4) }
                     shape.fill(theme.card)
+                    // Light catches the top of the card and it warms toward the bottom, like real paper under a lamp.
+                    shape.fill(LinearGradient(colors: theme.isAtlas ? [Color.white.opacity(0.07), .clear, Color.black.opacity(0.12)]
+                                                                    : [Color.white.opacity(0.9), .clear, Color(hex: 0xF2D9B0).opacity(0.35)],
+                                              startPoint: .top, endPoint: .bottom))
                     shape.strokeBorder(theme.line, lineWidth: theme.lineWidth)
                     if theme.isAtlas { shape.inset(by: 4).strokeBorder(theme.line.opacity(0.35), lineWidth: 0.5) }
                 }
@@ -201,6 +205,8 @@ struct InkButtonStyle: ButtonStyle {
             .background { if !theme.isAtlas { shape.fill(theme.line).offset(y: 4) } }
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.spring(response: 0.22, dampingFraction: 0.45), value: pressed)
+            // You feel the slab go down.
+            .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: pressed) { _, now in now }
     }
 }
 
@@ -214,6 +220,9 @@ struct OutlineButtonStyle: ButtonStyle {
             .foregroundStyle(theme.text)
             .background(Capsule().fill(configuration.isPressed ? theme.highlight : .clear))
             .overlay(Capsule().strokeBorder(theme.line.opacity(theme.isAtlas ? 0.8 : 0.7), lineWidth: theme.isAtlas ? 1 : 1.5))
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(response: 0.2, dampingFraction: 0.5), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: configuration.isPressed) { _, now in now }
     }
 }
 
@@ -257,15 +266,63 @@ struct ThemedPage: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background {
-                ZStack {
-                    theme.page
-                    if theme.isAtlas { StarField() }
-                }
-                .ignoresSafeArea()
+                PageBackdrop().ignoresSafeArea()
             }
             .foregroundStyle(theme.text)
             .toolbarBackground(theme.page, for: .navigationBar)
             .toolbarColorScheme(theme.isAtlas ? .dark : .light, for: .navigationBar)
+    }
+}
+
+/// What sits behind a whole screen. Day: warm paper, lit from the top, with a faint grain so it is not a
+/// flat fill. Night: deep indigo with a glow low on the horizon and the fixed star field.
+struct PageBackdrop: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ZStack {
+            theme.page
+            if theme.isAtlas {
+                LinearGradient(colors: [Color(hex: 0x1B1F58).opacity(0.9), .clear], startPoint: .top, endPoint: .center)
+                RadialGradient(colors: [Color(hex: 0x4A3A9A).opacity(0.35), .clear], center: UnitPoint(x: 0.8, y: 1.05),
+                               startRadius: 0, endRadius: 520)
+                StarField()
+            } else {
+                LinearGradient(colors: [Color(hex: 0xFFF9EC), Color(hex: 0xFFF4E0), Color(hex: 0xFFEFD6)], startPoint: .top, endPoint: .bottom)
+                PaperGrain()
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Paper grain: seeded specks and short fibres, barely there. Drawn once (it never animates).
+struct PaperGrain: View {
+    var body: some View {
+        Canvas { ctx, size in
+            var rng = SeededRandom(seed: 0x9A9E2)
+            let count = Int(size.width * size.height / 900)
+            for i in 0..<count {
+                let x = Double.random(in: 0...1, using: &rng) * size.width
+                let y = Double.random(in: 0...1, using: &rng) * size.height
+                let r = Double.random(in: 0.4...1.1, using: &rng)
+                let dark = i % 3 != 0
+                if i % 11 == 0 {
+                    // A fibre.
+                    let angle = Double.random(in: 0...3.14, using: &rng)
+                    let len = Double.random(in: 4...10, using: &rng)
+                    var fibre = Path()
+                    fibre.move(to: CGPoint(x: x, y: y))
+                    fibre.addLine(to: CGPoint(x: x + cos(angle) * len, y: y + sin(angle) * len))
+                    ctx.stroke(fibre, with: .color(Color(hex: 0x8A5A2B).opacity(0.07)), lineWidth: 0.6)
+                } else {
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                             with: .color(dark ? Color(hex: 0x8A5A2B).opacity(0.07) : Color.white.opacity(0.5)))
+                }
+            }
+        }
+        .drawingGroup()
+        .allowsHitTesting(false)
     }
 }
 

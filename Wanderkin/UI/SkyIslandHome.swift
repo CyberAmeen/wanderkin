@@ -170,6 +170,8 @@ struct SkyIslandHome: View {
     var dailyGoal = 10_000
     var onOpenBuddy: (Wanderkin) -> Void = { _ in }
     @State private var bob = false
+    /// Drives the wave travelling along the steps pennant.
+    @State private var flutter: CGFloat = 0
     @State private var claimed: Int?
 
     /// Island art size in pixels (Resources/SkyIsland/island.png).
@@ -187,6 +189,10 @@ struct SkyIslandHome: View {
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in drawOrbit(ctx, frame, front: false) }
                 island(frame)
+                // The painting comes alive: lights flicker, the waterfall runs, petals or fireflies drift.
+                IslandLife(night: theme.isAtlas, still: reduceMotion)
+                    .frame(width: frame.width, height: frame.height)
+                    .position(x: frame.midX, y: frame.midY)
                 Canvas { ctx, _ in drawOrbit(ctx, frame, front: true) }
                 giftOnOrbit(frame)
                 buddy(frame)
@@ -199,6 +205,7 @@ struct SkyIslandHome: View {
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 3.6).repeatForever(autoreverses: true)) { bob = true }
+            withAnimation(.linear(duration: 2.6).repeatForever(autoreverses: false)) { flutter = 2 * .pi }
         }
         .accessibilityElement(children: .contain)
     }
@@ -405,7 +412,7 @@ struct SkyIslandHome: View {
     // MARK: Banner (today's steps)
 
     private var banner: some View {
-        let shape = Pennant()
+        let shape = Pennant(phase: flutter)
         return VStack(alignment: .center, spacing: -4) {
             Text(store.stepsToday.formatted())
                 .font(theme.number(42))
@@ -472,27 +479,182 @@ struct SkyIslandHome: View {
             }
         }
         .colorMultiply(theme.isAtlas ? Color(red: 0.75, green: 0.75, blue: 0.95) : .white)
+        // It drifts and leans a little, like a balloon on a breeze.
+        .rotationEffect(.degrees(bob ? 2.5 : -2.5), anchor: .bottom)
         .offset(y: bob ? 4 : -4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\((store.state.wallet ?? 0).formatted()) steps to spend")
     }
 }
 
-/// A banner with a wavy flying edge, attached on the left.
+/// A banner with a wavy flying edge, attached on the left. `phase` moves a wave along it (it flutters).
 struct Pennant: Shape {
+    var phase: CGFloat = 0
+    var animatableData: CGFloat {
+        get { phase }
+        set { phase = newValue }
+    }
+
     func path(in r: CGRect) -> Path {
+        // The cloth is pinned at the pole, so the wave grows toward the free end.
+        let near = sin(phase) * 3
+        let far = sin(phase - 1.7) * 5
+        let tip = sin(phase - 2.6) * 4
         var p = Path()
         p.move(to: CGPoint(x: r.minX, y: r.minY + 4))
-        p.addCurve(to: CGPoint(x: r.maxX, y: r.minY),
-                   control1: CGPoint(x: r.minX + r.width * 0.35, y: r.minY - 8),
-                   control2: CGPoint(x: r.minX + r.width * 0.65, y: r.minY + 10))
-        p.addLine(to: CGPoint(x: r.maxX - 16, y: r.midY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.addCurve(to: CGPoint(x: r.maxX, y: r.minY + tip),
+                   control1: CGPoint(x: r.minX + r.width * 0.35, y: r.minY - 8 + near),
+                   control2: CGPoint(x: r.minX + r.width * 0.65, y: r.minY + 10 + far))
+        p.addLine(to: CGPoint(x: r.maxX - 16, y: r.midY + tip))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY + tip))
         p.addCurve(to: CGPoint(x: r.minX, y: r.maxY - 2),
-                   control1: CGPoint(x: r.minX + r.width * 0.65, y: r.maxY + 10),
-                   control2: CGPoint(x: r.minX + r.width * 0.35, y: r.maxY - 8))
+                   control1: CGPoint(x: r.minX + r.width * 0.65, y: r.maxY + 10 + far),
+                   control2: CGPoint(x: r.minX + r.width * 0.35, y: r.maxY - 8 + near))
         p.closeSubpath()
         return p
+    }
+}
+
+/// Life laid over the island painting (same frame as island.png, positions are shares of it): the string
+/// lights, window and door lantern flicker warmly, the waterfall runs and throws mist, the pond glints,
+/// and petals drift down by day while fireflies wander at night. Light only adds (it never covers the art).
+struct IslandLife: View {
+    var night: Bool
+    var still: Bool
+
+    /// String-light bulbs on the painting.
+    private static let bulbs: [(Double, Double)] = [
+        (0.155, 0.248), (0.211, 0.249), (0.257, 0.238), (0.325, 0.212), (0.370, 0.189), (0.491, 0.212),
+        (0.550, 0.238), (0.620, 0.246), (0.685, 0.232), (0.770, 0.261), (0.818, 0.282),
+    ]
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { t in
+            let time = t.date.timeIntervalSinceReferenceDate
+            ZStack {
+                Canvas { ctx, size in drawLights(ctx, size, time) }
+                    .blendMode(.plusLighter)
+                Canvas { ctx, size in
+                    drawWater(ctx, size, time)
+                    if night { drawFireflies(ctx, size, time) } else { drawPetals(ctx, size, time) }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func glow(_ ctx: GraphicsContext, _ c: CGPoint, _ r: Double, _ color: Color, _ a: Double) {
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                 with: .radialGradient(Gradient(colors: [color.opacity(a), color.opacity(a * 0.35), color.opacity(0)]),
+                                       center: c, startRadius: 0, endRadius: r))
+    }
+
+    private func drawLights(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        let power = night ? 1.0 : 0.45
+        let warm = Color(hex: 0xFFC15A)
+        for (i, b) in Self.bulbs.enumerated() {
+            // Each bulb breathes at its own pace, with the odd quick flicker.
+            let slow = 0.5 + 0.5 * sin(time * (0.9 + Double(i % 4) * 0.23) + Double(i) * 1.9)
+            let quick = 0.5 + 0.5 * sin(time * 7.3 + Double(i) * 4.1)
+            let a = (0.55 + 0.35 * slow + 0.1 * quick) * power
+            glow(ctx, CGPoint(x: b.0 * w, y: b.1 * h), w * (night ? 0.062 : 0.045), warm, a)
+        }
+        // The round window: a slow hearth glow.
+        let hearth = 0.8 + 0.2 * sin(time * 1.3) * sin(time * 0.37)
+        glow(ctx, CGPoint(x: 0.695 * w, y: 0.343 * h), w * (night ? 0.16 : 0.1), Color(hex: 0xFFB13D), 0.75 * hearth * power)
+        // The door lantern: a candle.
+        let candle = 0.72 + 0.18 * sin(time * 9.1) * sin(time * 2.3) + 0.1 * sin(time * 15.7)
+        glow(ctx, CGPoint(x: 0.414 * w, y: 0.39 * h), w * (night ? 0.12 : 0.07), Color(hex: 0xFFA63A), 0.85 * candle * power)
+        if night {
+            // Warm light pooling on the doorstep, and moonlight on the pond.
+            glow(ctx, CGPoint(x: 0.54 * w, y: 0.47 * h), w * 0.2, Color(hex: 0xFF9A3D), 0.22 * hearth)
+            glow(ctx, CGPoint(x: 0.8 * w, y: 0.565 * h), w * 0.12, Color(hex: 0x9EC5FF), 0.3)
+        }
+    }
+
+    private func drawWater(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        let left = 0.708 * w, right = 0.796 * w, top = 0.66 * h, bottom = 0.955 * h
+        var rng = SeededRNG(seed: 0xFA115)
+        // Streaks of white water sliding down the fall.
+        for _ in 0..<11 {
+            let x = left + Double.random(in: 0.08...0.92, using: &rng) * (right - left)
+            let speed = Double.random(in: 0.55...0.95, using: &rng)
+            let phase = Double.random(in: 0...1, using: &rng)
+            let len = Double.random(in: 0.03...0.07, using: &rng) * h
+            let u = Ease.loop(time * speed + phase)
+            let y = top + u * u * (bottom - top)
+            var streak = Path()
+            streak.move(to: CGPoint(x: x, y: y))
+            streak.addLine(to: CGPoint(x: x, y: min(bottom, y + len)))
+            ctx.stroke(streak, with: .color(Color.white.opacity(0.55 * Ease.pulse(u))), style: StrokeStyle(lineWidth: w * 0.007, lineCap: .round))
+        }
+        // Mist puffing out where it falls away into the sky.
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: w * 0.012))
+            var rng2 = SeededRNG(seed: 0x3157)
+            for _ in 0..<6 {
+                let phase = Double.random(in: 0...1, using: &rng2)
+                let drift = Double.random(in: -0.05...0.05, using: &rng2)
+                let u = Ease.loop(time * 0.45 + phase)
+                let c = CGPoint(x: (left + right) / 2 + drift * w * u * 2, y: bottom - 0.01 * h + u * 0.03 * h)
+                let r = w * (0.02 + 0.035 * u)
+                l.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r * 0.7, width: r * 2, height: r * 1.4)),
+                       with: .color(Color.white.opacity((night ? 0.35 : 0.6) * Ease.pulse(u))))
+            }
+        }
+        // Glints on the pond.
+        let glints: [(Double, Double, Double)] = [(0.74, 0.585, 0), (0.86, 0.6, 2.1), (0.8, 0.548, 4.2), (0.9, 0.57, 1.2)]
+        for g in glints {
+            let wink = max(0, sin(time * 1.6 + g.2))
+            ctx.fill(Twinkle.path(center: CGPoint(x: g.0 * w, y: g.1 * h), radius: w * 0.016 * wink),
+                     with: .color(Color.white.opacity(0.9 * wink)))
+        }
+    }
+
+    private func drawPetals(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        var rng = SeededRNG(seed: 0x9E7A1)
+        for i in 0..<7 {
+            let x0 = Double.random(in: 0.1...0.9, using: &rng)
+            let speed = Double.random(in: 0.035...0.06, using: &rng)
+            let phase = Double.random(in: 0...1, using: &rng)
+            let sway = Double.random(in: 0.03...0.07, using: &rng)
+            let u = Ease.loop(time * speed + phase)
+            // They let go of the canopy and spiral down past the island.
+            let x = (x0 + sin(u * 9 + Double(i)) * sway + u * 0.08) * w
+            let y = (0.12 + u * 0.72) * h
+            var g = ctx
+            g.translateBy(x: x, y: y)
+            g.rotate(by: .radians(u * 14 + Double(i)))
+            g.scaleBy(x: 1, y: 0.35 + 0.65 * abs(cos(u * 11 + Double(i))))
+            g.opacity = Ease.pulse(u) * 0.95
+            let r = w * 0.011
+            let petal = Path(ellipseIn: CGRect(x: -r, y: -r * 0.62, width: r * 2, height: r * 1.24))
+            g.fill(petal, with: .color(Color(hex: i % 3 == 0 ? 0xFFB7CF : 0xFFF6EC)))
+            g.stroke(petal, with: .color(Theme.Palette.ink.opacity(0.35)), lineWidth: 0.8)
+        }
+    }
+
+    private func drawFireflies(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        var rng = SeededRNG(seed: 0xF1EF)
+        for i in 0..<12 {
+            let cx = Double.random(in: 0.08...0.92, using: &rng)
+            let cy = Double.random(in: 0.3...0.72, using: &rng)
+            let a = Double.random(in: 0.2...0.5, using: &rng)
+            let b = Double.random(in: 0.15...0.4, using: &rng)
+            let phase = Double.random(in: 0...6.28, using: &rng)
+            let x = (cx + sin(time * a + phase) * 0.06 + sin(time * a * 2.7 + phase) * 0.015) * w
+            let y = (cy + cos(time * b + phase * 1.3) * 0.05) * h
+            // Fireflies blink: mostly dark, then a slow pulse of light.
+            let blink = pow(max(0, sin(time * 0.9 + phase + Double(i))), 3)
+            let c = CGPoint(x: x, y: y)
+            glow(ctx, c, w * 0.03, Color(hex: 0xE9FF8A), 0.7 * blink)
+            ctx.fill(Path(ellipseIn: CGRect(x: x - 1.6, y: y - 1.6, width: 3.2, height: 3.2)), with: .color(Color(hex: 0xFBFFD6).opacity(blink)))
+        }
     }
 }
 

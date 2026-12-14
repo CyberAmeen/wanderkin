@@ -380,17 +380,23 @@ struct MorphTags: View {
             if kin.isFirstKin, stamps.contains("trailblazer") { tag("Trailblazer", Theme.Palette.sage) }
             if let m = kin.morph {
                 tag(m == .starlit ? "Starlit Eclipse" + (kin.constellation.map { " · \($0)" } ?? "") : m.title,
-                    m == .cloud ? Color(red: 0.55, green: 0.65, blue: 0.8) : .purple)
+                    m == .cloud ? Color(hex: 0x7FA6EA) : m == .starlit ? Theme.Palette.gold : Color(hex: 0xA08BFF), star: true)
             }
-            if let c = kin.carried { tag(c.title, .gray) }
+            if let c = kin.carried { tag(c.title, Color(hex: 0x9A94B0)) }
             if kin.morph == nil, let coat = CreatureLibrary.coatCatalog?.coat(kin.coat, species: kin.species), coat.tier != .common {
                 tag(coat.tier == .superRare ? "Super rare coat" : "Rare coat", Theme.Palette.sage)
             }
         }
     }
 
-    private func tag(_ text: String, _ color: Color) -> some View {
-        Text(text).font(.nunito(.caption, .bold)).padding(.horizontal, 10).padding(.vertical, 4)
-            .background(color.opacity(0.15), in: Capsule()).foregroundStyle(color)
+    private func tag(_ text: String, _ color: Color, star: Bool = false) -> some View {
+        HStack(spacing: 4) {
+            if star { Twinkle().fill(color).frame(width: 9, height: 9) }
+            Text(text).font(.nunito(.caption, .black))
+        }
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(color.opacity(0.16), in: Capsule())
+        .overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
+        .foregroundStyle(color)
     }
 }

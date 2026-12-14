@@ -23,6 +23,9 @@ struct DenView: View {
         ZStack(alignment: .top) {
             GeometryReader { geo in
                 SpriteView(scene: scene).ignoresSafeArea()
+                // Flickering lights, sun shafts and a soft vignette over the scene (never takes touches).
+                DenAtmosphere(time: DemoMode.timeOfDay(Date()))
+                    .frame(width: geo.size.width, height: geo.size.height)
                 if let tagged, let kin = store.state.kin.first(where: { $0.id == tagged.id }) {
                     KinTag(kin: kin, wish: store.denWishes.first { $0.kinID == kin.id && !$0.granted },
                            grantWalk: { grantWalkWish($0, kin: kin.id) },
