@@ -84,7 +84,12 @@ private struct BookTile: View {
                 if found {
                     CreatureThumbnail(species: info.id)
                 } else if isMythic {
-                    Image(systemName: "sparkles").font(.title).foregroundStyle(theme.accent.opacity(0.6))
+                    // A secret: just a wink of light where it will be.
+                    ZStack {
+                        Twinkle().fill(theme.accent.opacity(0.7)).frame(width: 30, height: 30)
+                        Twinkle().fill(theme.accent.opacity(0.45)).frame(width: 13, height: 13).offset(x: 17, y: -13)
+                        Twinkle().fill(theme.accent.opacity(0.35)).frame(width: 9, height: 9).offset(x: -16, y: 12)
+                    }
                 } else if let img = CreatureThumbnail.image(species: info.id, morph: nil) {
                     // Undiscovered: just the shape.
                     Image(uiImage: img).renderingMode(.template).resizable().scaledToFit()

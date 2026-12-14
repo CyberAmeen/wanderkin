@@ -173,6 +173,8 @@ struct SkyIslandHome: View {
     /// Drives the wave travelling along the steps pennant.
     @State private var flutter: CGFloat = 0
     @State private var claimed: Int?
+    /// The step count as drawn (it rolls up to the real number).
+    @State private var shownSteps = 0
 
     /// Island art size in pixels (Resources/SkyIsland/island.png).
     private let artAspect: CGFloat = 1283.0 / 1068.0
@@ -414,11 +416,11 @@ struct SkyIslandHome: View {
     private var banner: some View {
         let shape = Pennant(phase: flutter)
         return VStack(alignment: .center, spacing: -4) {
-            Text(store.stepsToday.formatted())
+            Text(shownSteps.formatted())
                 .font(theme.number(42))
                 .foregroundStyle(theme.isAtlas ? Theme.Palette.goldLight : Theme.Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
+                .contentTransition(.numericText(value: Double(shownSteps)))
             Text("of \(dailyGoal.formatted()) steps").font(.nunito(.caption, .black)).foregroundStyle(theme.muted)
             if let problem = store.stepProblem {
                 Text(problem).font(.nunito(.caption2, .bold)).foregroundStyle(Color(hex: 0xD2453A))
@@ -442,7 +444,9 @@ struct SkyIslandHome: View {
                 .offset(x: 10)
         }
         .rotationEffect(.degrees(-4))
-        .animation(.spring(response: 0.4), value: store.stepsToday)
+        // The count rolls up when Home opens and whenever new steps come in.
+        .onAppear { withAnimation(.easeOut(duration: reduceMotion ? 0 : 0.9)) { shownSteps = store.stepsToday } }
+        .onChange(of: store.stepsToday) { _, steps in withAnimation(.spring(response: 0.5)) { shownSteps = steps } }
         .accessibilityElement(children: .combine)
     }
 
