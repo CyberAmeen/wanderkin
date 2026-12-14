@@ -45,7 +45,7 @@ jobs:
           git -C /tmp/pub config user.name "wanderkin-bot"
           git -C /tmp/pub config user.email "actions@users.noreply.github.com"
           publish() {
-            cp shots/*.jpg shots/log.txt /tmp/pub/out/ 2>/dev/null || true
+            cp shots/*.jpg shots/log.txt shots/sample.txt /tmp/pub/out/ 2>/dev/null || true
             git -C /tmp/pub add -A out
             git -C /tmp/pub diff --cached --quiet && return 0
             git -C /tmp/pub commit -q -m "Preview screenshots from ${GITHUB_SHA::7}"

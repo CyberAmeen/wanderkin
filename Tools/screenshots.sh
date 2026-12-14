@@ -56,6 +56,13 @@ if [ "${3:-}" = "polish" ]; then
     limit 60 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
     note "$name: launched"
     sleep "$wait"
+    if [ "${DIAG:-}" = "$name" ]; then
+      # What the app and the machine are doing right now (main-thread stack, busiest processes).
+      top -l 1 -o cpu -n 6 -stats pid,command,cpu,mem 2>/dev/null | tail -8 >> "$LOG" || true
+      limit 60 sample Wanderkin 3 -file "$OUT/sample-full.txt" >/dev/null 2>&1 || note "$name: sample said $?"
+      head -c 14000 "$OUT/sample-full.txt" > "$OUT/sample.txt" 2>/dev/null || true
+      note "$name: sampled"
+    fi
     limit 120 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
     rm "$OUT/$name.png"
@@ -66,6 +73,7 @@ if [ "${3:-}" = "polish" ]; then
   pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
   pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
   pshot home-day          14 -WKTab home -WKNight 0
+  DIAG=hatch-1-egg
   pshot hatch-1-egg       10 -WKTab home -WKNight 0 -WKScreen hatch
   pshot hatch-2-auto8      8 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
   pshot hatch-3-auto10    10 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
