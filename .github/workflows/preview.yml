@@ -35,7 +35,7 @@ jobs:
               tail -n 30 build.log; exit 1; }
           tail -n 3 build.log
       - name: Take screenshots
-        timeout-minutes: 14
+        timeout-minutes: 22
         run: Tools/screenshots.sh build/Build/Products/Debug-iphonesimulator/Wanderkin.app shots polish
       - name: Commit to the screenshots branch
         if: always()

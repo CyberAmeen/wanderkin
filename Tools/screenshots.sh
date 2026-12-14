@@ -28,39 +28,45 @@ if [ "${3:-}" = "polish" ]; then
   # Look-and-feel check for the polish pass: half-size JPEGs of every screen the pass touches.
   WAIT=7
   # Nothing here may hang the run: every simulator call gets a time limit, and each shot leaves a note on the run.
-  limit() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
+  limit() { # seconds, then the command: killed hard if it overruns
+    local secs=$1; shift
+    "$@" &
+    local pid=$!
+    ( sleep "$secs"; kill -9 "$pid" 2>/dev/null ) &
+    local dog=$!
+    local rc=0
+    wait "$pid" || rc=$?
+    kill "$dog" 2>/dev/null || true
+    return $rc
+  }
   LOG="$OUT/log.txt"
   T0=$(date +%s)
   note() { echo "$(( $(date +%s) - T0 ))s $*" | tee -a "$LOG"; }
   note "simulator ready"
   pshot() { # name, seconds to wait, then launch arguments
     local name=$1 wait=$2; shift 2
-    limit 20 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || note "$name: terminate said $?"
-    limit 40 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
+    limit 30 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || note "$name: terminate said $?"
+    limit 60 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
     sleep "$wait"
-    limit 30 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
+    limit 60 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
     rm "$OUT/$name.png"
     note "$name ok"
   }
-  pshot home-day      $WAIT -WKTab home  -WKNight 0
-  pshot home-night    $WAIT -WKTab home  -WKNight 1
-  pshot den-day       $WAIT -WKTab den   -WKNight 0
-  pshot den-night     $WAIT -WKTab den   -WKNight 1
-  pshot book          $WAIT -WKTab book  -WKNight 0
-  pshot trips         $WAIT -WKTab trips -WKNight 0
-  pshot card-common   $WAIT -WKTab home  -WKNight 1 -WKScreen card
-  pshot card-cloud    $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 3
-  pshot card-shadow   $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 4
-  pshot card-mythic   $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 6
-  pshot card-starlit  $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 10
-  pshot hatch-egg-day     5   -WKTab home -WKNight 0 -WKScreen hatch
-  pshot hatch-cracked     4.6 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
-  pshot hatch-charge      5.6 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
-  pshot hatch-burst       6.2 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
-  pshot hatch-reveal-day  10  -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
-  pshot hatch-reveal-rare 11  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
-  pshot hatch-reveal-myth 12  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  # The cloud simulator has no graphics chip and is slow to show a fresh launch, so waits are generous.
+  pshot warmup            12 -WKTab home -WKNight 1
+  pshot hatch-1-egg       10 -WKTab home -WKNight 0 -WKScreen hatch
+  pshot hatch-2-auto8      8 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-3-auto10    10 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-4-auto12    12 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-5-reveal    20 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-6-mythic10  10 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  pshot hatch-7-mythic    22 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  pshot hatch-8-rare      20 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
+  pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
+  pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
+  pshot home-day          14 -WKTab home -WKNight 0
+  pshot den-day           14 -WKTab den  -WKNight 0
   # Anything the app logged as a crash or hang while we were shooting.
   ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i wanderkin | tee -a "$LOG" || true
   echo "Saved to $OUT"
