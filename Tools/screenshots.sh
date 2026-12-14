@@ -24,6 +24,40 @@ shot() { # name, then launch arguments
   xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png"
   echo "  $name"
 }
+if [ "${3:-}" = "polish" ]; then
+  # Look-and-feel check for the polish pass: half-size JPEGs of every screen the pass touches.
+  WAIT=7
+  pshot() { # name, seconds to wait, then launch arguments
+    local name=$1 wait=$2; shift 2
+    xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
+    xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null
+    sleep "$wait"
+    xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png"
+    sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
+    rm "$OUT/$name.png"
+    echo "  $name"
+  }
+  pshot home-day      $WAIT -WKTab home  -WKNight 0
+  pshot home-night    $WAIT -WKTab home  -WKNight 1
+  pshot den-day       $WAIT -WKTab den   -WKNight 0
+  pshot den-night     $WAIT -WKTab den   -WKNight 1
+  pshot book          $WAIT -WKTab book  -WKNight 0
+  pshot trips         $WAIT -WKTab trips -WKNight 0
+  pshot card-common   $WAIT -WKTab home  -WKNight 1 -WKScreen card
+  pshot card-cloud    $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 3
+  pshot card-shadow   $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 4
+  pshot card-mythic   $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 6
+  pshot card-starlit  $WAIT -WKTab home  -WKNight 1 -WKScreen card -WKKin 10
+  pshot hatch-egg-day     5   -WKTab home -WKNight 0 -WKScreen hatch
+  pshot hatch-cracked     4.6 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-charge      5.6 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  pshot hatch-burst       6.2 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-reveal-day  10  -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
+  pshot hatch-reveal-rare 11  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
+  pshot hatch-reveal-myth 12  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  echo "Saved to $OUT"
+  exit 0
+fi
 shot 01-home-day     -WKTab home  -WKNight 0
 shot 02-den-day      -WKTab den   -WKNight 0
 shot 03-den-night    -WKTab den   -WKNight 1 -WKFlags skyEvents

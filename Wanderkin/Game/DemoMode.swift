@@ -7,7 +7,9 @@ import Foundation
 ///   -WKTab home|trips|den|book
 ///   -WKNight 0|1         force the day (Storybook) or night (Night Atlas) look
 ///   -WKFlags kinWeb,skyEvents,firsts,migration   switch flagged features on
-///   -WKScreen kinweb|card|elder   open one screen on top
+///   -WKScreen kinweb|card|elder|hatch   open one screen on top
+///   -WKKin 3             which demo Wanderkin the card / hatch screen shows (index in the cast)
+///   -WKHatchAuto 1       the hatch screen taps its own egg
 enum DemoMode {
     static let defaults = UserDefaults.standard
     static var isOn: Bool { defaults.bool(forKey: "WKDemo") }
@@ -22,6 +24,11 @@ enum DemoMode {
     static func timeOfDay(_ date: Date) -> TimeOfDay {
         forcedNight.map { $0 ? .night : .day } ?? TimeOfDay.at(date)
     }
+
+    /// Screenshot mode, hatch screen: tap the egg by itself so the shot shows the reveal.
+    static var hatchAuto: Bool { isOn && defaults.bool(forKey: "WKHatchAuto") }
+    /// Screenshot mode: which demo Wanderkin (index in the cast) the hatch and card screens show.
+    static var kinIndex: Int? { isOn && defaults.object(forKey: "WKKin") != nil ? defaults.integer(forKey: "WKKin") : nil }
 
     static var flags: [String] {
         guard isOn else { return [] }

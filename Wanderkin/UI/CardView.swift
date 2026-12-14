@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// The trading-card style profile built to be shared (design doc: "Show-off card").
@@ -22,18 +23,39 @@ struct CardView: View {
         }
     }
 
+    @State private var motion = MotionTilt()
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 if let kin {
+                    let foil = Foil.for(rarity: CreatureLibrary.catalog.info(kin.species)?.rarity ?? .common, morph: kin.morph)
                     VStack(spacing: 18) {
+                        HStack {
+                            Spacer()
+                            Button { dismiss() } label: { Image(systemName: "xmark") }
+                                .buttonStyle(RoundIconButtonStyle())
+                                .accessibilityLabel("Close")
+                        }
                         WanderkinCard(kin: kin, balance: store.engine.balance, animated: true, stamps: store.state.stamps ?? [],
-                                      wanderer: wandererLine)
+                                      wanderer: wandererLine, tilt: reduceMotion ? .zero : CGSize(width: motion.x, height: motion.y))
+                            // The card is dealt onto the table: it turns to face you and settles.
+                            .rotation3DEffect(.degrees(appeared ? 0 : -24), axis: (x: 0.15, y: 1, z: 0), perspective: 0.55)
+                            .scaleEffect(appeared ? 1 : 0.86)
+                            .opacity(appeared ? 1 : 0)
+                            .background {
+                                // The card's own light spilling onto the page behind it.
+                                Ellipse().fill(foil.glow.opacity(0.22)).blur(radius: 70).scaleEffect(1.25)
+                                    .opacity(appeared ? 1 : 0)
+                            }
                         HStack(spacing: 12) {
                             if store.awayKin.contains(kin.id) {
-                                Label("Out exploring", systemImage: "map").foregroundStyle(theme.muted)
+                                Label("Out exploring", systemImage: "map").font(.nunito(.headline, .bold)).foregroundStyle(theme.muted)
                             } else if store.state.buddyID != kin.id {
                                 Button("Walk with \(kin.name ?? "this one")", systemImage: "figure.walk") {
+                                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                     store.setBuddy(kin.id)
                                 }
                                 .buttonStyle(InkButtonStyle(compact: true))
@@ -50,15 +72,25 @@ struct CardView: View {
                         FieldNotesStrip(species: kin.species).environment(\.theme, .atlas)
                         if let t = kin.travels, t.km >= 1 { KinTravelsStrip(travels: t).environment(\.theme, .atlas) }
                     }
-                    .padding()
+                    .padding(.horizontal).padding(.bottom)
+                    .padding(.top, 8)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity)
                 }
             }
             .themedPage()
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar(.hidden, for: .navigationBar)
         }
         // The show-off card always sits in the Starlit Luxe look, day or night.
         .environment(\.theme, .atlas)
+        .tint(Theme.Palette.gold)
         .preferredColorScheme(.dark)
+        .onAppear {
+            motion.start()
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.6, dampingFraction: 0.72)) { appeared = true }
+        }
+        .onDisappear { motion.stop() }
     }
 }
 
@@ -72,6 +104,8 @@ struct WanderkinCard: View {
     var stamps: [String] = []
     /// Who raised it and the title they wear (Passport), shown under the stats.
     var wanderer: String? = nil
+    /// How the phone is tipped (-1...1 each way): the foil, the scene behind the animal and the card itself lean with it.
+    var tilt: CGSize = .zero
 
     private var info: SpeciesInfo? { CreatureLibrary.catalog.info(kin.species) }
     private var speciesName: String { CreatureLibrary.displayName(for: kin.species) }
@@ -85,16 +119,18 @@ struct WanderkinCard: View {
                 Group {
                     if kin.morph == nil {
                         DenBackdrop(time: .night, groundRow: 1000, layers: ["sky", "clouds"])
-                    } else {
-                        CardBackground(morph: kin.morph, starSeed: kin.starSeed, animated: animated)
+                            .scaleEffect(1.06)
+                            .offset(x: -tilt.width * 7, y: -tilt.height * 5)
                     }
+                    // Shadow: a dark sun in drifting smoke. Cloud: a pearl morning. Starlit: an eclipse among the stars.
+                    CardScene(morph: kin.morph, starSeed: kin.starSeed, animated: animated, tilt: tilt, glow: foil.glow)
                 }
                 // A soft pool of light the animal stands in (a stage, not a sticker).
-                CardSpotlight(color: foil.glow)
+                CardSpotlight(color: kin.morph == .cloud ? Color(hex: 0x9DB7E8) : foil.glow)
                 if animated {
                     // Feet near the bottom and sized by height, so the animal fills the frame.
                     CreatureView(kin: kin, animation: .idle, widthShare: 1.0, groundShare: 0.36)
-                        .shadow(color: Theme.Palette.gold.opacity(0.3), radius: 14)
+                        .offset(x: tilt.width * 5, y: tilt.height * 3)
                 } else if let img = CreatureThumbnail.image(species: kin.species, morph: kin.morph, coat: kin.coat) {
                     // Drawn synchronously so the share picture isn't blank.
                     Image(uiImage: img).resizable().scaledToFit().padding(.horizontal, 6).padding(.top, 34).padding(.bottom, 4)
@@ -127,7 +163,7 @@ struct WanderkinCard: View {
                 if let parents = kin.parentSpecies, parents.count == 2 {
                     HStack(spacing: 14) {
                         parent(parents[0])
-                        Image(systemName: "sparkle").font(.system(size: 12, weight: .bold)).foregroundStyle(foil.accent)
+                        Twinkle().fill(foil.accent).frame(width: 12, height: 12)
                         parent(parents[1])
                     }
                     .padding(.top, 2)
@@ -144,26 +180,48 @@ struct WanderkinCard: View {
             .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 20)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(hex: 0x10122E))
+        .background {
+            // The plate under the art: night indigo with a faint lift toward the top, like lacquer.
+            LinearGradient(colors: [Color(hex: 0x181B45), Color(hex: 0x0E1029)], startPoint: .top, endPoint: .bottom)
+        }
+        // Rare foils and morphs are holographic: colour slides across the card as the phone tips.
+        .overlay { if animated, holo > 0 { HoloSheen(tilt: tilt, strength: holo) } }
         .clipShape(shape)
         .overlay {
+            // The metal frame. Its light turns as the phone tips; mythic frames also drift through the rainbow.
             if rarity == .mythic && animated {
-                // Mythic frames shift through the rainbow.
                 TimelineView(.animation(minimumInterval: 1 / 30)) { t in
-                    shape.strokeBorder(foil.gradient, lineWidth: 4)
+                    shape.strokeBorder(foil.gradient(turn: tilt.width * 50), lineWidth: 4)
                         .hueRotation(.degrees(t.date.timeIntervalSinceReferenceDate * 60))
                 }
             } else {
-                shape.strokeBorder(foil.gradient, lineWidth: 3)
+                shape.strokeBorder(foil.gradient(turn: tilt.width * 50), lineWidth: 3.5)
             }
         }
-        .overlay(shape.inset(by: 6).strokeBorder(foil.accent.opacity(0.35), lineWidth: 0.75))
+        // A bevel: a bright hairline on the outer lip and a darker one inside, so the frame reads as raised metal.
+        .overlay(shape.strokeBorder(Color.white.opacity(0.35), lineWidth: 0.75))
+        .overlay(shape.inset(by: 3.5).strokeBorder(Color.black.opacity(0.35), lineWidth: 0.75))
+        .overlay(shape.inset(by: 7).strokeBorder(foil.accent.opacity(0.4), lineWidth: 0.75))
         // A glint of light that travels slowly around the foil edge (replaces the old diagonal sweep).
         .overlay { if animated { FoilGlint(shape: shape).allowsHitTesting(false) } }
         // Morphs and mythics glow like neon; the rest get a soft foil glow.
         .modifier(NeonPulse(color: foil.glow, active: kin.morph != nil || rarity == .mythic))
         .shadow(color: foil.glow.opacity(0.35), radius: 16)
+        .shadow(color: .black.opacity(0.45), radius: 18, y: 14)
+        .rotation3DEffect(.degrees(Double(tilt.width) * 7), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .rotation3DEffect(.degrees(Double(-tilt.height) * 5), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
         .environment(\.theme, .atlas)
+    }
+
+    /// How holographic the card is: nothing for everyday foils, more for rarer ones and morphs.
+    private var holo: Double {
+        if kin.morph != nil { return 1 }
+        switch rarity {
+        case .common, .uncommon: return 0
+        case .rare: return 0.6
+        case .superRare: return 0.8
+        case .mythic: return 1
+        }
     }
 
     private var daysTogether: Int {
@@ -196,7 +254,11 @@ struct Foil {
     let accent: Color
     let glow: Color
 
-    var gradient: AngularGradient { AngularGradient(colors: colors + [colors[0]], center: .center) }
+    var gradient: AngularGradient { gradient(turn: 0) }
+    /// The same metal with its highlights turned by `turn` degrees (the card tipping in the light).
+    func gradient(turn: Double) -> AngularGradient {
+        AngularGradient(colors: colors + [colors[0]], center: .center, angle: .degrees(turn))
+    }
 
     static func `for`(rarity: Rarity, morph: Morph?) -> Foil {
         switch morph {
@@ -270,7 +332,7 @@ struct OrnamentRule: View {
     var body: some View {
         HStack(spacing: 10) {
             LinearGradient(colors: [.clear, color], startPoint: .leading, endPoint: .trailing).frame(height: 1)
-            Image(systemName: "sparkle").font(.system(size: 10, weight: .bold)).foregroundStyle(color)
+            Twinkle().fill(color).frame(width: 11, height: 11)
             LinearGradient(colors: [color, .clear], startPoint: .leading, endPoint: .trailing).frame(height: 1)
         }
         .frame(maxWidth: 260)
@@ -278,44 +340,274 @@ struct OrnamentRule: View {
     }
 }
 
-/// The picture area behind the animal: plain, dusky (Shadow), pearly (Cloud) or a night sky (Starlit).
-struct CardBackground: View {
+/// Rainbow light that slides across a holographic card as the phone tips. Almost nothing when held
+/// still (no fake glare sweeping by itself); it wakes up when you move.
+struct HoloSheen: View {
+    var tilt: CGSize
+    var strength: Double
+
+    var body: some View {
+        let shift: CGFloat = tilt.width * 0.55 + tilt.height * 0.35
+        let amount = Double(min(1, sqrt(tilt.width * tilt.width + tilt.height * tilt.height)))
+        LinearGradient(stops: [
+            .init(color: .clear, location: 0.0),
+            .init(color: Color(hex: 0xFF9ED2).opacity(0.5), location: 0.3),
+            .init(color: Color(hex: 0xFFE6A3).opacity(0.65), location: 0.42),
+            .init(color: Color(hex: 0xA6FFE0).opacity(0.5), location: 0.54),
+            .init(color: Color(hex: 0x9EC5FF).opacity(0.5), location: 0.66),
+            .init(color: .clear, location: 1.0),
+        ], startPoint: UnitPoint(x: -0.6 + shift, y: -0.3 + shift), endPoint: UnitPoint(x: 0.7 + shift, y: 1.1 + shift))
+        .blendMode(.plusLighter)
+        .opacity(strength * (0.03 + 0.5 * amount))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The world behind the animal on its card, drawn live:
+/// - Shadow: a dark sun ringed in violet, smoke drifting along the ground, embers rising.
+/// - Cloud: a pearl morning, a soft halo, clouds sliding by and glints falling like down.
+/// - Starlit Eclipse: an eclipse with a gold corona in deep space, three depths of stars and the odd shooting star.
+/// - Everyone else: slow gold dust over the night sky art.
+/// Layers slide against each other as the phone tips (`tilt`), so the card has depth.
+struct CardScene: View {
     let morph: Morph?
     let starSeed: UInt64?
     var animated = true
+    var tilt: CGSize = .zero
+    var glow: Color = Theme.Palette.gold
 
     var body: some View {
-        switch morph {
-        case .starlit:
-            ZStack {
-                FlatBands(colors: [Theme.Palette.indigoDeep, Color(hex: 0x171A44), Theme.Palette.indigo])
-                if animated {
-                    TimelineView(.animation) { t in sky(time: t.date.timeIntervalSinceReferenceDate) }
-                } else {
-                    sky(time: 0)
-                }
+        if animated {
+            TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+                canvas(time: t.date.timeIntervalSinceReferenceDate)
             }
-        case .shadow:
-            FlatBands(colors: [Color(red: 0.1, green: 0.09, blue: 0.16), Color(red: 0.2, green: 0.17, blue: 0.29),
-                               Color(red: 0.3, green: 0.26, blue: 0.42)])
-        case .cloud:
-            FlatBands(colors: [.white, Color(red: 0.93, green: 0.95, blue: 1.0), Color(red: 1.0, green: 0.94, blue: 0.97)])
-        case nil:
-            FlatBands(colors: [Color(hex: 0xFBEFD9), Color(hex: 0xF7DDBE), Theme.Palette.peach])
+        } else {
+            canvas(time: 0)
         }
     }
 
-    private func sky(time: Double) -> some View {
+    private func canvas(time: Double) -> some View {
         Canvas { ctx, size in
-            var rng = SeededRandom(seed: (starSeed ?? 7) ^ 0x5eed)
-            for _ in 0..<70 {
-                let x = Double.random(in: 0...1, using: &rng) * size.width
-                let y = Double.random(in: 0...1, using: &rng) * size.height
-                let r = Double.random(in: 0.6...2.0, using: &rng)
-                let phase = Double.random(in: 0...6.28, using: &rng)
-                let a = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * 1.6 + phase))
-                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(Theme.Palette.starlight.opacity(a)))
+            switch morph {
+            case .shadow: drawShadow(ctx, size, time)
+            case .cloud: drawCloud(ctx, size, time)
+            case .starlit: drawStarlit(ctx, size, time)
+            case nil: drawDust(ctx, size, time)
             }
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Helpers
+
+    private func fillSky(_ ctx: GraphicsContext, _ size: CGSize, _ colors: [Color]) {
+        ctx.fill(Path(CGRect(origin: .zero, size: size)),
+                 with: .linearGradient(Gradient(colors: colors), startPoint: CGPoint(x: size.width / 2, y: 0),
+                                       endPoint: CGPoint(x: size.width / 2, y: size.height)))
+    }
+
+    private func disc(_ c: CGPoint, _ r: Double) -> Path {
+        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+    }
+
+    private func oval(_ c: CGPoint, _ rx: Double, _ ry: Double) -> Path {
+        Path(ellipseIn: CGRect(x: c.x - rx, y: c.y - ry, width: rx * 2, height: ry * 2))
+    }
+
+    /// A layer's sideways slide for the current tilt; deeper layers pass a smaller `depth`.
+    private func slide(_ depth: Double) -> CGPoint {
+        CGPoint(x: -Double(tilt.width) * depth, y: -Double(tilt.height) * depth * 0.7)
+    }
+
+    // MARK: Everyone else
+
+    private func drawDust(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        var rng = SeededRNG(seed: 0xD0571)
+        let s = slide(10)
+        for _ in 0..<18 {
+            let x0 = Double.random(in: 0...1, using: &rng)
+            let y0 = Double.random(in: 0...1, using: &rng)
+            let speed = Double.random(in: 0.015...0.04, using: &rng)
+            let r = Double.random(in: 0.8...1.9, using: &rng)
+            let phase = Double.random(in: 0...6.28, using: &rng)
+            let y = Ease.loop(y0 - time * speed)
+            let x = x0 + sin(time * 0.4 + phase) * 0.02
+            let a = (0.25 + 0.45 * (0.5 + 0.5 * sin(time * 1.5 + phase))) * Ease.pulse(y)
+            ctx.fill(disc(CGPoint(x: x * size.width + s.x, y: y * size.height + s.y), r), with: .color(glow.opacity(a)))
+        }
+    }
+
+    // MARK: Shadow
+
+    private func drawShadow(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        fillSky(ctx, size, [Color(hex: 0x09060F), Color(hex: 0x1B1230), Color(hex: 0x3A2A5E)])
+        // The dark sun.
+        let s = slide(8)
+        let sun = CGPoint(x: w * 0.5 + s.x, y: h * 0.46 + s.y)
+        let r = w * 0.31
+        let breath = 0.85 + 0.15 * sin(time * 0.9)
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 18))
+            l.stroke(disc(sun, r), with: .color(Color(hex: 0x7B5CFF).opacity(0.75 * breath)), lineWidth: 20)
+        }
+        ctx.fill(disc(sun, r), with: .color(Color(hex: 0x07050D).opacity(0.82)))
+        ctx.stroke(disc(sun, r), with: .color(Color(hex: 0xD9CCFF).opacity(0.85)), lineWidth: 1.6)
+        ctx.stroke(disc(sun, r + 7), with: .color(Color(hex: 0xB9A6FF).opacity(0.25)), lineWidth: 0.8)
+        // Smoke sliding along the ground.
+        let near = slide(16)
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 22))
+            var rng = SeededRNG(seed: 0x5A0CE)
+            for i in 0..<6 {
+                let y0 = Double.random(in: 0.72...0.98, using: &rng)
+                let speed = Double.random(in: 0.012...0.03, using: &rng) * (i % 2 == 0 ? 1 : -1)
+                let phase = Double.random(in: 0...1, using: &rng)
+                let wide = Double.random(in: 0.28...0.5, using: &rng)
+                let x = Ease.loop(phase + time * speed) * 1.6 - 0.3
+                let c = CGPoint(x: x * w + near.x, y: y0 * h + near.y + sin(time * 0.5 + Double(i)) * 5)
+                l.fill(oval(c, wide * w, h * 0.07), with: .color(Color(hex: 0x9B86E8).opacity(0.2)))
+            }
+        }
+        // Embers.
+        var rng = SeededRNG(seed: 0xE3BE2)
+        for i in 0..<22 {
+            let x0 = Double.random(in: 0...1, using: &rng)
+            let y0 = Double.random(in: 0...1, using: &rng)
+            let speed = Double.random(in: 0.03...0.09, using: &rng)
+            let rr = Double.random(in: 0.9...2.2, using: &rng)
+            let phase = Double.random(in: 0...6.28, using: &rng)
+            let y = Ease.loop(y0 - time * speed)
+            let x = x0 + sin(time * 0.8 + phase) * 0.03
+            let a = (0.35 + 0.65 * (0.5 + 0.5 * sin(time * 3 + phase))) * Ease.pulse(y)
+            let p = CGPoint(x: x * w + near.x, y: y * h + near.y)
+            ctx.fill(disc(p, rr * 2.4), with: .color(Color(hex: 0x7B5CFF).opacity(a * 0.25)))
+            ctx.fill(disc(p, rr), with: .color(Color(hex: i % 4 == 0 ? 0xFF9EE0 : 0xD9CCFF).opacity(a)))
+        }
+    }
+
+    // MARK: Cloud
+
+    private func drawCloud(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        fillSky(ctx, size, [Color(hex: 0x8FB4F2), Color(hex: 0xCFE2FF), Color(hex: 0xFFE8F1)])
+        // A halo with a pearl ring.
+        let s = slide(8)
+        let sun = CGPoint(x: w * 0.5 + s.x, y: h * 0.46 + s.y)
+        ctx.fill(disc(sun, w * 0.5), with: .radialGradient(Gradient(colors: [Color.white.opacity(0.95), Color.white.opacity(0.35), Color.white.opacity(0)]),
+                                                            center: sun, startRadius: 0, endRadius: w * 0.5))
+        let pearls: [(UInt32, Double)] = [(0xFFB8DA, 0.3), (0xFFF1B8, 0.315), (0xB8F2DE, 0.33), (0xB8D0FF, 0.345)]
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 2.5))
+            for ring in pearls {
+                l.stroke(disc(sun, w * ring.1), with: .color(Color(hex: ring.0).opacity(0.7)), lineWidth: 3.2)
+            }
+        }
+        // Clouds sliding by, far ones slower.
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 9))
+            var rng = SeededRNG(seed: 0xC10D5)
+            for i in 0..<7 {
+                let y0 = Double.random(in: 0.08...0.95, using: &rng)
+                let speed = Double.random(in: 0.006...0.02, using: &rng)
+                let phase = Double.random(in: 0...1, using: &rng)
+                let scale = Double.random(in: 0.6...1.2, using: &rng)
+                let depth = 6 + Double(i) * 3
+                let d = slide(depth)
+                let x = Ease.loop(phase + time * speed) * 1.7 - 0.35
+                let c = CGPoint(x: x * w + d.x, y: y0 * h + d.y)
+                let rw = w * 0.16 * scale, rh = h * 0.045 * scale
+                l.fill(oval(c, rw, rh), with: .color(Color.white.opacity(0.9)))
+                l.fill(oval(CGPoint(x: c.x - rw * 0.45, y: c.y - rh * 0.7), rw * 0.5, rh * 0.9), with: .color(Color.white.opacity(0.9)))
+                l.fill(oval(CGPoint(x: c.x + rw * 0.3, y: c.y - rh * 0.9), rw * 0.42, rh * 1.0), with: .color(Color.white.opacity(0.9)))
+            }
+        }
+        // Glints drifting down like down feathers.
+        var rng = SeededRNG(seed: 0xF3A7)
+        let near = slide(18)
+        for _ in 0..<16 {
+            let x0 = Double.random(in: 0...1, using: &rng)
+            let y0 = Double.random(in: 0...1, using: &rng)
+            let speed = Double.random(in: 0.02...0.05, using: &rng)
+            let rr = Double.random(in: 2.5...6, using: &rng)
+            let phase = Double.random(in: 0...6.28, using: &rng)
+            let y = Ease.loop(y0 + time * speed)
+            let x = x0 + sin(time * 0.7 + phase) * 0.04
+            let wink = 0.5 + 0.5 * sin(time * 2.2 + phase)
+            let p = CGPoint(x: x * w + near.x, y: y * h + near.y)
+            ctx.fill(Twinkle.path(center: p, radius: rr * (0.5 + 0.5 * wink)), with: .color(Color.white.opacity(0.95 * Ease.pulse(y))))
+        }
+    }
+
+    // MARK: Starlit Eclipse
+
+    private func drawStarlit(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
+        let w = size.width, h = size.height
+        fillSky(ctx, size, [Color(hex: 0x04051A), Color(hex: 0x12143C), Color(hex: 0x2B2468)])
+        // Nebula.
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 42))
+            let far = slide(5)
+            l.fill(oval(CGPoint(x: w * 0.2 + far.x, y: h * 0.3 + far.y), w * 0.3, h * 0.2), with: .color(Color(hex: 0xB45CFF).opacity(0.3)))
+            l.fill(oval(CGPoint(x: w * 0.85 + far.x, y: h * 0.62 + far.y), w * 0.3, h * 0.22), with: .color(Color(hex: 0x2FC7C0).opacity(0.2)))
+            l.fill(oval(CGPoint(x: w * 0.6 + far.x, y: h * 0.12 + far.y), w * 0.28, h * 0.14), with: .color(Color(hex: 0x3D6BFF).opacity(0.28)))
+        }
+        // Three depths of stars.
+        var rng = SeededRandom(seed: (starSeed ?? 7) ^ 0x5eed)
+        let layers: [(Int, Double, Double, Double)] = [(64, 4, 0.5, 1.2), (30, 10, 0.9, 1.9), (9, 18, 2.6, 4.6)]
+        for (index, layer) in layers.enumerated() {
+            let d = slide(layer.1)
+            for _ in 0..<layer.0 {
+                let x = Double.random(in: -0.05...1.05, using: &rng) * w + d.x
+                let y = Double.random(in: -0.05...1.05, using: &rng) * h + d.y
+                let r = Double.random(in: layer.2...layer.3, using: &rng)
+                let phase = Double.random(in: 0...6.28, using: &rng)
+                let a = 0.4 + 0.6 * (0.5 + 0.5 * sin(time * (1.1 + Double(index) * 0.5) + phase))
+                let p = CGPoint(x: x, y: y)
+                if index == 2 {
+                    ctx.fill(disc(p, r * 1.6), with: .color(Theme.Palette.gold.opacity(0.18 * a)))
+                    ctx.fill(Twinkle.path(center: p, radius: r * (0.7 + 0.3 * a)), with: .color(Theme.Palette.starlight.opacity(a)))
+                } else {
+                    ctx.fill(disc(p, r), with: .color(Theme.Palette.starlight.opacity(a * (index == 0 ? 0.7 : 1))))
+                }
+            }
+        }
+        // The eclipse: a black moon wearing a gold corona.
+        let s = slide(8)
+        let moon = CGPoint(x: w * 0.5 + s.x, y: h * 0.44 + s.y)
+        let r = w * 0.29
+        let breath = 0.85 + 0.15 * sin(time * 0.8)
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 26))
+            l.stroke(disc(moon, r + 4), with: .color(Theme.Palette.gold.opacity(0.55 * breath)), lineWidth: 34)
+        }
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 7))
+            l.stroke(disc(moon, r), with: .color(Color(hex: 0xFFF1C9).opacity(0.95)), lineWidth: 7)
+        }
+        ctx.fill(disc(moon, r), with: .color(Color(hex: 0x05061A)))
+        ctx.stroke(disc(moon, r), with: .color(Color(hex: 0xFFF6DA)), lineWidth: 1.4)
+        // The "diamond ring": one bead of sunlight on the rim.
+        let bead = CGPoint(x: moon.x + cos(-0.85) * r, y: moon.y + sin(-0.85) * r)
+        ctx.drawLayer { l in
+            l.addFilter(.blur(radius: 8))
+            l.fill(disc(bead, 13), with: .color(Color.white.opacity(0.9)))
+        }
+        ctx.fill(Twinkle.path(center: bead, radius: 15 + 3 * sin(time * 2), pinch: 0.12), with: .color(.white))
+        // Now and then, a shooting star.
+        let u = Ease.loop(time / 7.5)
+        if animated, u < 0.11 {
+            let v = u / 0.11
+            let head = CGPoint(x: w * (0.95 - 0.7 * v), y: h * (0.06 + 0.3 * v))
+            let tail = CGPoint(x: head.x + w * 0.16, y: head.y - h * 0.07)
+            var streak = Path()
+            streak.move(to: tail)
+            streak.addLine(to: head)
+            ctx.stroke(streak, with: .linearGradient(Gradient(colors: [Color.white.opacity(0), Color.white.opacity(Ease.pulse(v))]),
+                                                     startPoint: tail, endPoint: head),
+                       style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.fill(disc(head, 2.2), with: .color(Color.white.opacity(Ease.pulse(v))))
         }
     }
 }

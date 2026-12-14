@@ -59,7 +59,10 @@ struct RootView: View {
             KinWebView().environment(\.theme, theme)
         }
         .sheet(isPresented: Binding(get: { demoScreen == "card" }, set: { if !$0 { demoScreen = nil } })) {
-            if let id = store.state.buddyID { CardView(kinID: id).environment(\.theme, theme) }
+            if let id = demoKin?.id { CardView(kinID: id).environment(\.theme, theme) }
+        }
+        .fullScreenCover(isPresented: Binding(get: { demoScreen == "hatch" }, set: { if !$0 { demoScreen = nil } })) {
+            if let kin = demoKin { HatchView(kin: kin) { demoScreen = nil }.environment(\.theme, theme) }
         }
         .task {
             // Count steps now and every 20 seconds while the app is open.
@@ -77,6 +80,12 @@ struct RootView: View {
                 Task { await Reminders.shared.reschedule(store: store) }
             }
         }
+    }
+
+    /// Screenshot mode: the Wanderkin the demo card / hatch screen shows (the buddy unless -WKKin picks another).
+    private var demoKin: Wanderkin? {
+        if let i = DemoMode.kinIndex, store.state.kin.indices.contains(i) { return store.state.kin[i] }
+        return store.state.buddy
     }
 
     /// The four tabs, with the system tab bar hidden (WKTabBar replaces it).

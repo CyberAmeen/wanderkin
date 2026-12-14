@@ -1,0 +1,48 @@
+# Look-and-feel preview for the polish branch: compiles the app for the simulator and takes screenshots of the
+# demo game (Tools/screenshots.sh), so every visual change is checked on a real build before it goes to TestFlight.
+# The PNGs land on the `screenshots` branch (same as the Screenshots workflow). Free while the repo is public.
+name: Preview
+on:
+  push:
+    branches: ["claude/project-thread-90isou"]
+permissions:
+  contents: write
+concurrency:
+  group: preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode 27
+        run: |
+          XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project Wanderkin.xcodeproj -scheme Wanderkin -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || {
+              # Each compiler error becomes an annotation on the run, readable without opening the log.
+              grep -E "error:" build.log | sort -u | head -n 40 | while IFS= read -r line; do
+                echo "::error title=Compile::${line#"$GITHUB_WORKSPACE/"}"
+              done
+              tail -n 30 build.log; exit 1; }
+          tail -n 3 build.log
+      - name: Take screenshots
+        run: Tools/screenshots.sh build/Build/Products/Debug-iphonesimulator/Wanderkin.app shots polish
+      - name: Commit to the screenshots branch
+        run: |
+          git config user.name "wanderkin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rf --cached . > /dev/null
+          mkdir -p out && cp shots/*.jpg out/
+          git add -f out
+          git commit -m "Preview screenshots from ${GITHUB_SHA::7}"
+          git push -f origin screenshots
