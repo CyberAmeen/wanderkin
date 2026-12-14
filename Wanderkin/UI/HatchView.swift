@@ -51,14 +51,17 @@ struct HatchView: View {
         case nil: rarity.color
         }
     }
+    /// The light in the room after the reveal. A common's own colour is a quiet grey (kept for its ribbon),
+    /// so its light stays the warm gold of the egg.
+    private var light: Color { tier == 0 ? Color(hex: 0xFFC96B) : glow }
     /// Before the reveal the egg gives nothing away: its light is plain warm gold until the third tap.
-    private var eggLight: Color { taps >= 3 ? glow : Color(hex: 0xFFC96B) }
+    private var eggLight: Color { taps >= 3 ? light : Color(hex: 0xFFC96B) }
     private var rainbow: Bool { tier >= 4 || kin.morph == .starlit }
     private var chargeDuration: Double { 1.1 + 0.35 * Double(tier) }
 
     var body: some View {
         ZStack {
-            HatchBackdrop(glow: glow, dim: dimAmount, lit: phase == .revealed)
+            HatchBackdrop(glow: light, dim: dimAmount, lit: phase == .revealed)
                 .animation(.easeInOut(duration: 0.8), value: phase)
             rays
             VStack(spacing: 14) {
@@ -105,7 +108,7 @@ struct HatchView: View {
     private var rays: some View {
         let lit = phase == .revealed
         return ZStack {
-            SunRays(color: lit ? glow : (theme.isAtlas ? Theme.Palette.gold : Theme.Palette.peach))
+            SunRays(color: lit ? light : (theme.isAtlas ? Theme.Palette.gold : Theme.Palette.peach))
                 .frame(width: 900, height: 900)
                 .opacity(lit ? 0.8 : phase == .charging ? 0.0 : 0.22)
             if rainbow && lit {
@@ -132,15 +135,17 @@ struct HatchView: View {
                 .offset(y: phase == .revealed ? 106 : 74)
                 .opacity(phase == .revealed ? 1 : 0.35 + 0.2 * Double(taps))
 
-            TimelineView(Ambient.action) { t in
-                HatchFX(time: t.date.timeIntervalSinceReferenceDate, color: phase == .revealed ? glow : eggLight,
-                        tier: tier, charge: inhale ? 0 : chargeProgress(t.date),
-                        tapAge: tapAt.map { t.date.timeIntervalSince($0) },
-                        burstAge: burstAt.map { t.date.timeIntervalSince($0) },
-                        night: theme.isAtlas, still: reduceMotion)
+            // The effects canvas is wider than a phone: it hangs off a 1-point anchor so it never widens the layout.
+            Color.clear.frame(width: 1, height: 1).overlay {
+                TimelineView(Ambient.action) { t in
+                    HatchFX(time: t.date.timeIntervalSinceReferenceDate, color: phase == .revealed ? light : eggLight,
+                            tier: tier, charge: inhale ? 0 : chargeProgress(t.date),
+                            tapAge: tapAt.map { t.date.timeIntervalSince($0) },
+                            burstAge: burstAt.map { t.date.timeIntervalSince($0) },
+                            night: theme.isAtlas, still: reduceMotion)
+                }
+                .frame(width: 760, height: 760)
             }
-            .frame(width: 760, height: 760)
-
             if phase != .revealed {
                 // Where the egg touches the ground.
                 Ellipse().fill(Color.black.opacity(theme.isAtlas ? 0.45 : 0.2))
@@ -166,7 +171,7 @@ struct HatchView: View {
             }
             // The new Wanderkin steps out of a ball of light.
             Circle()
-                .fill(RadialGradient(colors: [.white, .white.opacity(0.85), glow.opacity(0.5), glow.opacity(0)],
+                .fill(RadialGradient(colors: [.white, .white.opacity(0.85), light.opacity(0.5), light.opacity(0)],
                                      center: .center, startRadius: 0, endRadius: 190))
                 .frame(width: 380, height: 380)
                 .scaleEffect(0.6 + 0.9 * (1 - bloom))
@@ -181,7 +186,7 @@ struct HatchView: View {
         }
     }
 
-    private var glowOnStage: Color { phase == .revealed ? glow : eggLight }
+    private var glowOnStage: Color { phase == .revealed ? light : eggLight }
 
     private func eggBody(now: Date) -> some View {
         let c = chargeProgress(now)
@@ -216,7 +221,7 @@ struct HatchView: View {
     /// Paper in the hatch's own colour family (plus gold and cream), not a party-store mix.
     private var confettiColors: [Color] {
         if rainbow { return Rarity.allCases.map(\.color) + [Theme.Palette.gold, Color(hex: 0xFFF6DA), Color(hex: 0xFF7EB6)] }
-        return [glow, glow, Theme.Palette.gold, Color(hex: 0xFFF6DA), Color(hex: 0xFFD9A0)]
+        return [light, glow, Theme.Palette.gold, Color(hex: 0xFFF6DA), Color(hex: 0xFFD9A0)]
     }
 
     private var crackProgress: Double { [0.0, 0.6, 0.8, 0.95][min(taps, 3)] }

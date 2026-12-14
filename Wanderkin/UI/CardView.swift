@@ -495,11 +495,11 @@ struct CardScene: View {
 
     private func drawCloud(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
         let w = Double(size.width), h = Double(size.height)
-        fillSky(ctx, size, [Color(hex: 0x8FB4F2), Color(hex: 0xCFE2FF), Color(hex: 0xFFE8F1)])
+        fillSky(ctx, size, [Color(hex: 0x6C97E8), Color(hex: 0xA9C8F8), Color(hex: 0xF3CFE3)])
         // A halo with a pearl ring.
         let s = slide(8)
         let sun = CGPoint(x: w * 0.5 + s.x, y: h * 0.46 + s.y)
-        ctx.fill(disc(sun, w * 0.5), with: .radialGradient(Gradient(colors: [Color.white.opacity(0.95), Color.white.opacity(0.35), Color.white.opacity(0)]),
+        ctx.fill(disc(sun, w * 0.5), with: .radialGradient(Gradient(colors: [Color.white.opacity(0.7), Color.white.opacity(0.25), Color.white.opacity(0)]),
                                                             center: sun, startRadius: 0, endRadius: w * 0.5))
         let pearls: [(UInt32, Double)] = [(0xFFB8DA, 0.3), (0xFFF1B8, 0.315), (0xB8F2DE, 0.33), (0xB8D0FF, 0.345)]
         ctx.drawLayer { l in
