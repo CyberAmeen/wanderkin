@@ -8,3 +8,5 @@ booted
 107s warmup: launched
 212s warmup ok
 212s hatch-5-reveal: starting
+Tools/screenshots.sh: line 41: 19107 Terminated: 15          ( sleep "$secs"; kill "$pid" 2> /dev/null; sleep 5; kill -9 "$pid" 2> /dev/null )
+234s hatch-5-reveal: launched
