@@ -8,6 +8,7 @@ import SwiftUI
 struct DenAtmosphere: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var time: TimeOfDay
+    @State private var shaftsBright = false
 
     private static let canvas = CGSize(width: 2160, height: 2340)
     private static let bulbs: [(Double, Double)] = [
@@ -20,15 +21,21 @@ struct DenAtmosphere: View {
     var body: some View {
         let night = time == .night
         let dusk = time == .sunset || time == .dawn
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+        TimelineView(Ambient.slow(paused: reduceMotion)) { t in
             let now = t.date.timeIntervalSinceReferenceDate
-            ZStack {
-                Canvas { ctx, size in drawLights(ctx, size, now, power: night ? 1 : dusk ? 0.75 : 0.4) }
+            Canvas { ctx, size in drawLights(ctx, size, now, power: night ? 1 : dusk ? 0.75 : 0.4) }
+                .blendMode(.plusLighter)
+        }
+        .overlay {
+            // Sun shafts are drawn once; only their brightness breathes (cheap to animate).
+            if !night {
+                Canvas { ctx, size in drawSunShafts(ctx, size, 0, warm: dusk) }
                     .blendMode(.plusLighter)
-                if !night {
-                    Canvas { ctx, size in drawSunShafts(ctx, size, now, warm: dusk) }
-                        .blendMode(.plusLighter)
-                }
+                    .opacity(shaftsBright ? 1 : 0.55)
+                    .onAppear {
+                        guard !reduceMotion, !Ambient.still else { shaftsBright = true; return }
+                        withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { shaftsBright = true }
+                    }
             }
         }
         .overlay {
@@ -96,7 +103,7 @@ struct DenAtmosphere: View {
         var layer = ctx
         layer.addFilter(.blur(radius: 18))
         for s in shafts {
-            let breathe = 0.55 + 0.45 * sin(now * 0.22 + s.2)
+            let breathe = 0.75 + 0.25 * sin(now * 0.22 + s.2)
             let x0 = (s.0 - 0.25) * size.width
             let wide = s.1 * size.width
             let lean = size.width * 0.55

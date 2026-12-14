@@ -32,6 +32,26 @@ struct Twinkle: Shape {
     }
 }
 
+// MARK: Frame budget
+
+/// How often the ambient effects redraw. Slow, soft things (flicker, drifting dust) don't need 60 frames a
+/// second, and screenshot runs on the cloud simulator (no graphics chip) draw one still frame instead.
+enum Ambient {
+    static var still: Bool { DemoMode.isOn }
+    /// Slow ambience: lights, dust, clouds.
+    static func slow(paused: Bool = false) -> AnimationTimelineSchedule {
+        .animation(minimumInterval: 1.0 / 20, paused: paused || still)
+    }
+    /// Things the eye follows (card foil, sparkles).
+    static func smooth(paused: Bool = false) -> AnimationTimelineSchedule {
+        .animation(minimumInterval: 1.0 / 30, paused: paused || still)
+    }
+    /// Action (the hatch). Screenshot runs drop to a few frames a second so the simulator keeps up.
+    static var action: AnimationTimelineSchedule {
+        .animation(minimumInterval: still ? 1.0 / 6 : 1.0 / 60, paused: false)
+    }
+}
+
 // MARK: Easing
 
 enum Ease {

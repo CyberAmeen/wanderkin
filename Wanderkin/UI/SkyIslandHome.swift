@@ -404,7 +404,8 @@ struct SkyIslandHome: View {
                 .background(Capsule().fill(LinearGradient(colors: [Color(hex: 0xFFE38A), Theme.Palette.gold], startPoint: .top, endPoint: .bottom)))
                 .overlay(Capsule().stroke(Theme.Palette.ink, lineWidth: 2))
                 .shadow(color: Theme.Palette.gold.opacity(0.8), radius: 6)
-                .position(x: feet.x, y: feet.y - h * 0.92)
+                // Beside the ears, clear of the egg lanterns on the branch.
+                .position(x: feet.x + h * 0.5, y: feet.y - h * 0.84)
                 .accessibilityHidden(true)
             }
             .accessibilityLabel("Open \(kin.name ?? CreatureLibrary.displayName(for: kin.species))'s card, your walking buddy")
@@ -533,7 +534,7 @@ struct IslandLife: View {
     ]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { t in
+        TimelineView(Ambient.slow(paused: still)) { t in
             let time = t.date.timeIntervalSinceReferenceDate
             ZStack {
                 Canvas { ctx, size in drawLights(ctx, size, time) }
@@ -580,20 +581,20 @@ struct IslandLife: View {
 
     private func drawWater(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
         let w = Double(size.width), h = Double(size.height)
-        let left = 0.708 * w, right = 0.796 * w, top = 0.66 * h, bottom = 0.955 * h
+        let left = 0.708 * w, right = 0.796 * w, top = 0.66 * h, bottom = 0.94 * h
         var rng = SeededRNG(seed: 0xFA115)
         // Streaks of white water sliding down the fall.
         for _ in 0..<11 {
             let x = left + Double.random(in: 0.08...0.92, using: &rng) * (right - left)
             let speed = Double.random(in: 0.55...0.95, using: &rng)
             let phase = Double.random(in: 0...1, using: &rng)
-            let len = Double.random(in: 0.03...0.07, using: &rng) * h
+            let len = Double.random(in: 0.012...0.03, using: &rng) * h
             let u = Ease.loop(time * speed + phase)
             let y = top + u * u * (bottom - top)
             var streak = Path()
             streak.move(to: CGPoint(x: x, y: y))
             streak.addLine(to: CGPoint(x: x, y: min(bottom, y + len)))
-            ctx.stroke(streak, with: .color(Color.white.opacity(0.55 * Ease.pulse(u))), style: StrokeStyle(lineWidth: w * 0.007, lineCap: .round))
+            ctx.stroke(streak, with: .color(Color.white.opacity(0.45 * Ease.pulse(u))), style: StrokeStyle(lineWidth: w * 0.006, lineCap: .round))
         }
         // Mist puffing out where it falls away into the sky.
         ctx.drawLayer { l in

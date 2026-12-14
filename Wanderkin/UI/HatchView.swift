@@ -109,7 +109,7 @@ struct HatchView: View {
                 .frame(width: 900, height: 900)
                 .opacity(lit ? 0.8 : phase == .charging ? 0.0 : 0.22)
             if rainbow && lit {
-                TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+                TimelineView(Ambient.smooth()) { t in
                     SunRays(color: .red, count: 24)
                         .frame(width: 900, height: 900)
                         .hueRotation(.degrees(t.date.timeIntervalSinceReferenceDate * 90))
@@ -132,7 +132,7 @@ struct HatchView: View {
                 .offset(y: phase == .revealed ? 106 : 74)
                 .opacity(phase == .revealed ? 1 : 0.35 + 0.2 * Double(taps))
 
-            TimelineView(.animation(minimumInterval: 1 / 60)) { t in
+            TimelineView(Ambient.action) { t in
                 HatchFX(time: t.date.timeIntervalSinceReferenceDate, color: phase == .revealed ? glow : eggLight,
                         tier: tier, charge: inhale ? 0 : chargeProgress(t.date),
                         tapAge: tapAt.map { t.date.timeIntervalSince($0) },
@@ -148,7 +148,7 @@ struct HatchView: View {
                     .blur(radius: 5)
                     .offset(y: 72)
                     .opacity(dropIn ? 1 : 0)
-                TimelineView(.animation(minimumInterval: 1 / 60)) { t in
+                TimelineView(Ambient.action) { t in
                     eggBody(now: t.date)
                 }
                 .offset(y: dropIn ? 0 : -560)
@@ -583,7 +583,7 @@ struct ShellPop: View {
 
     var body: some View {
         let name = EggArt.fileName(kind)
-        TimelineView(.animation(minimumInterval: 1 / 60)) { t in
+        TimelineView(Ambient.action) { t in
             let age = t.date.timeIntervalSince(start)
             ZStack {
                 EggArt.image(EggArt.exists("shell_bottom_\(name)") ? "shell_bottom_\(name)" : "shell_bottom").resizable().scaledToFit()
@@ -614,7 +614,7 @@ struct RarityBanner: View {
         let letters = Array(text)
         let ink = Theme.Palette.ink
         let plate = RoundedRectangle(cornerRadius: 9, style: .continuous)
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !rainbow && tier < 2)) { t in
+        TimelineView(Ambient.smooth(paused: !rainbow && tier < 2)) { t in
             let time = t.date.timeIntervalSinceReferenceDate
             HStack(spacing: 1.5) {
                 ForEach(letters.indices, id: \.self) { i in
@@ -700,7 +700,7 @@ struct Shockwave: View {
     let start: Date
     let color: Color
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60)) { t in
+        TimelineView(Ambient.action) { t in
             let u = Ease.outQuint(t.date.timeIntervalSince(start) / 0.8)
             ZStack {
                 Circle().stroke(color, lineWidth: 18 * (1 - u) + 2)
@@ -724,7 +724,7 @@ struct ConfettiBurst: View {
     var originY: CGFloat = 0.4
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60)) { t in
+        TimelineView(Ambient.action) { t in
             let time = t.date.timeIntervalSince(start)
             Canvas { ctx, size in
                 guard time < 4.5, !reduceMotion, !colors.isEmpty else { return }

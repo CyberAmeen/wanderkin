@@ -29,15 +29,19 @@ if [ "${3:-}" = "polish" ]; then
   WAIT=7
   # Nothing here may hang the run: every simulator call gets a time limit, and each shot leaves a note on the run.
   limit() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
+  LOG="$OUT/log.txt"
+  T0=$(date +%s)
+  note() { echo "$(( $(date +%s) - T0 ))s $*" | tee -a "$LOG"; }
+  note "simulator ready"
   pshot() { # name, seconds to wait, then launch arguments
     local name=$1 wait=$2; shift 2
-    limit 20 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
-    limit 40 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null || { echo "::warning title=shot::$name: launch failed or timed out"; return 0; }
+    limit 20 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || note "$name: terminate said $?"
+    limit 40 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
     sleep "$wait"
-    limit 30 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { echo "::warning title=shot::$name: screenshot failed or timed out"; return 0; }
+    limit 30 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
     rm "$OUT/$name.png"
-    echo "::notice title=shot::$name"
+    note "$name ok"
   }
   pshot home-day      $WAIT -WKTab home  -WKNight 0
   pshot home-night    $WAIT -WKTab home  -WKNight 1
@@ -57,6 +61,8 @@ if [ "${3:-}" = "polish" ]; then
   pshot hatch-reveal-day  10  -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
   pshot hatch-reveal-rare 11  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
   pshot hatch-reveal-myth 12  -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
+  # Anything the app logged as a crash or hang while we were shooting.
+  ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i wanderkin | tee -a "$LOG" || true
   echo "Saved to $OUT"
   exit 0
 fi

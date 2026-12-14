@@ -47,7 +47,9 @@ struct CardView: View {
                             .opacity(appeared ? 1 : 0)
                             .background {
                                 // The card's own light spilling onto the page behind it.
-                                Ellipse().fill(foil.glow.opacity(0.22)).blur(radius: 70).scaleEffect(1.25)
+                                RadialGradient(colors: [foil.glow.opacity(0.3), foil.glow.opacity(0)], center: .center,
+                                               startRadius: 40, endRadius: 330)
+                                    .scaleEffect(1.35)
                                     .opacity(appeared ? 1 : 0)
                             }
                         HStack(spacing: 12) {
@@ -190,7 +192,7 @@ struct WanderkinCard: View {
         .overlay {
             // The metal frame. Its light turns as the phone tips; mythic frames also drift through the rainbow.
             if rarity == .mythic && animated {
-                TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+                TimelineView(Ambient.smooth()) { t in
                     shape.strokeBorder(foil.gradient(turn: tilt.width * 50), lineWidth: 4)
                         .hueRotation(.degrees(t.date.timeIntervalSinceReferenceDate * 60))
                 }
@@ -291,7 +293,7 @@ struct Foil {
 struct FoilGlint: View {
     let shape: RoundedRectangle
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+        TimelineView(Ambient.smooth()) { t in
             let turn = (t.date.timeIntervalSinceReferenceDate / 7).truncatingRemainder(dividingBy: 1)
             let glint = AngularGradient(
                 stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.40),
@@ -379,7 +381,7 @@ struct CardScene: View {
 
     var body: some View {
         if animated {
-            TimelineView(.animation(minimumInterval: 1 / 30)) { t in
+            TimelineView(Ambient.smooth()) { t in
                 canvas(time: t.date.timeIntervalSinceReferenceDate)
             }
         } else {
