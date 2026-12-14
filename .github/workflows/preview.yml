@@ -35,9 +35,12 @@ jobs:
               tail -n 30 build.log; exit 1; }
           tail -n 3 build.log
       - name: Take screenshots
+        timeout-minutes: 14
         run: Tools/screenshots.sh build/Build/Products/Debug-iphonesimulator/Wanderkin.app shots polish
       - name: Commit to the screenshots branch
+        if: always()
         run: |
+          ls shots/*.jpg > /dev/null 2>&1 || { echo "No screenshots to save"; exit 0; }
           git config user.name "wanderkin-bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan screenshots

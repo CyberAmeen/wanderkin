@@ -27,15 +27,17 @@ shot() { # name, then launch arguments
 if [ "${3:-}" = "polish" ]; then
   # Look-and-feel check for the polish pass: half-size JPEGs of every screen the pass touches.
   WAIT=7
+  # Nothing here may hang the run: every simulator call gets a time limit, and each shot leaves a note on the run.
+  limit() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
   pshot() { # name, seconds to wait, then launch arguments
     local name=$1 wait=$2; shift 2
-    xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
-    xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null
+    limit 20 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
+    limit 40 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null || { echo "::warning title=shot::$name: launch failed or timed out"; return 0; }
     sleep "$wait"
-    xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png"
+    limit 30 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { echo "::warning title=shot::$name: screenshot failed or timed out"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
     rm "$OUT/$name.png"
-    echo "  $name"
+    echo "::notice title=shot::$name"
   }
   pshot home-day      $WAIT -WKTab home  -WKNight 0
   pshot home-night    $WAIT -WKTab home  -WKNight 1
