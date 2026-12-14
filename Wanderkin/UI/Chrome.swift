@@ -199,7 +199,7 @@ struct Wordmark: View {
     var size: CGFloat = 34
     var body: some View {
         if let logo = SkyArt.image("wordmark") {
-            // Amin's pick (Dec 13): chunky sunset-orange logo with a plum outline and maroon 3D edge
+            // Amin's pick (Dec 14): friendly rounded orange letters, paw toes on the W, dotted trail ending in a pawprint
             // (ChatGPT, keyed from green screen: art/logos). Same art by day and night.
             Image(uiImage: logo).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                 .frame(height: size * 1.55)
