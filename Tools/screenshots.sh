@@ -35,7 +35,7 @@ if [ "${3:-}" = "polish" ]; then
     local secs=$1; shift
     "$@" &
     local pid=$!
-    ( sleep "$secs"; kill -9 "$pid" 2>/dev/null ) &
+    ( sleep "$secs"; kill "$pid" 2>/dev/null; sleep 5; kill -9 "$pid" 2>/dev/null ) &
     local dog=$!
     local rc=0
     wait "$pid" || rc=$?
@@ -46,6 +46,9 @@ if [ "${3:-}" = "polish" ]; then
   T0=$(date +%s)
   note() { echo "$(( $(date +%s) - T0 ))s $*" | tee -a "$LOG"; }
   note "simulator ready"
+  # A freshly booted cloud simulator is busy with its own first-run work for a while: let it settle.
+  sleep 75
+  note "settled"
   pshot() { # name, seconds to wait, then launch arguments
     local name=$1 wait=$2; shift 2
     note "$name: starting"
@@ -53,13 +56,13 @@ if [ "${3:-}" = "polish" ]; then
     limit 60 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
     note "$name: launched"
     sleep "$wait"
-    limit 60 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
+    limit 120 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
     rm "$OUT/$name.png"
     note "$name ok"
   }
   # The cloud simulator has no graphics chip and is slow to show a fresh launch, so waits are generous.
-  pshot warmup            12 -WKTab home -WKNight 1
+  pshot warmup            40 -WKTab home -WKNight 1
   pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
   pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
   pshot home-day          14 -WKTab home -WKNight 0
