@@ -555,7 +555,7 @@ struct IslandLife: View {
     }
 
     private func drawLights(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         let power = night ? 1.0 : 0.45
         let warm = Color(hex: 0xFFC15A)
         for (i, b) in Self.bulbs.enumerated() {
@@ -579,7 +579,7 @@ struct IslandLife: View {
     }
 
     private func drawWater(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         let left = 0.708 * w, right = 0.796 * w, top = 0.66 * h, bottom = 0.955 * h
         var rng = SeededRNG(seed: 0xFA115)
         // Streaks of white water sliding down the fall.
@@ -619,7 +619,7 @@ struct IslandLife: View {
     }
 
     private func drawPetals(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         var rng = SeededRNG(seed: 0x9E7A1)
         for i in 0..<7 {
             let x0 = Double.random(in: 0.1...0.9, using: &rng)
@@ -643,7 +643,7 @@ struct IslandLife: View {
     }
 
     private func drawFireflies(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         var rng = SeededRNG(seed: 0xF1EF)
         for i in 0..<12 {
             let cx = Double.random(in: 0.08...0.92, using: &rng)

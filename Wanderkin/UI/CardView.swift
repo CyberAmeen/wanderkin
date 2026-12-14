@@ -416,8 +416,8 @@ struct CardScene: View {
     }
 
     /// A layer's sideways slide for the current tilt; deeper layers pass a smaller `depth`.
-    private func slide(_ depth: Double) -> CGPoint {
-        CGPoint(x: -Double(tilt.width) * depth, y: -Double(tilt.height) * depth * 0.7)
+    private func slide(_ depth: Double) -> (x: Double, y: Double) {
+        (x: -Double(tilt.width) * depth, y: -Double(tilt.height) * depth * 0.7)
     }
 
     // MARK: Everyone else
@@ -434,14 +434,14 @@ struct CardScene: View {
             let y = Ease.loop(y0 - time * speed)
             let x = x0 + sin(time * 0.4 + phase) * 0.02
             let a = (0.25 + 0.45 * (0.5 + 0.5 * sin(time * 1.5 + phase))) * Ease.pulse(y)
-            ctx.fill(disc(CGPoint(x: x * size.width + s.x, y: y * size.height + s.y), r), with: .color(glow.opacity(a)))
+            ctx.fill(disc(CGPoint(x: x * Double(size.width) + s.x, y: y * Double(size.height) + s.y), r), with: .color(glow.opacity(a)))
         }
     }
 
     // MARK: Shadow
 
     private func drawShadow(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         fillSky(ctx, size, [Color(hex: 0x09060F), Color(hex: 0x1B1230), Color(hex: 0x3A2A5E)])
         // The dark sun.
         let s = slide(8)
@@ -490,7 +490,7 @@ struct CardScene: View {
     // MARK: Cloud
 
     private func drawCloud(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         fillSky(ctx, size, [Color(hex: 0x8FB4F2), Color(hex: 0xCFE2FF), Color(hex: 0xFFE8F1)])
         // A halo with a pearl ring.
         let s = slide(8)
@@ -543,7 +543,7 @@ struct CardScene: View {
     // MARK: Starlit Eclipse
 
     private func drawStarlit(_ ctx: GraphicsContext, _ size: CGSize, _ time: Double) {
-        let w = size.width, h = size.height
+        let w = Double(size.width), h = Double(size.height)
         fillSky(ctx, size, [Color(hex: 0x04051A), Color(hex: 0x12143C), Color(hex: 0x2B2468)])
         // Nebula.
         ctx.drawLayer { l in
