@@ -36,16 +36,25 @@ jobs:
           tail -n 3 build.log
       - name: Take screenshots
         timeout-minutes: 22
-        run: Tools/screenshots.sh build/Build/Products/Debug-iphonesimulator/Wanderkin.app shots polish
-      - name: Commit to the screenshots branch
-        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          ls shots/*.jpg > /dev/null 2>&1 || { echo "No screenshots to save"; exit 0; }
-          git config user.name "wanderkin-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git checkout --orphan screenshots
-          git rm -rf --cached . > /dev/null
-          mkdir -p out && cp shots/*.jpg out/ && cp shots/log.txt out/ 2>/dev/null || true
-          git add -f out
-          git commit -m "Preview screenshots from ${GITHUB_SHA::7}"
-          git push -f origin screenshots
+          # Shots are published as they are taken (every 45 s), so a stalled simulator still leaves evidence.
+          mkdir -p shots /tmp/pub/out
+          git -C /tmp/pub init -q
+          git -C /tmp/pub config user.name "wanderkin-bot"
+          git -C /tmp/pub config user.email "actions@users.noreply.github.com"
+          publish() {
+            cp shots/*.jpg shots/log.txt /tmp/pub/out/ 2>/dev/null || true
+            git -C /tmp/pub add -A out
+            git -C /tmp/pub diff --cached --quiet && return 0
+            git -C /tmp/pub commit -q -m "Preview screenshots from ${GITHUB_SHA::7}"
+            git -C /tmp/pub push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:screenshots || true
+          }
+          ( while sleep 45; do publish; done ) > /dev/null 2>&1 &
+          LOOP=$!
+          rc=0
+          Tools/screenshots.sh build/Build/Products/Debug-iphonesimulator/Wanderkin.app shots polish || rc=$?
+          kill $LOOP 2>/dev/null || true
+          publish
+          exit $rc

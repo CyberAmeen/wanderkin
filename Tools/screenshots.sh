@@ -7,11 +7,14 @@ APP=${1:-build/Build/Products/Debug-iphonesimulator/Wanderkin.app}
 OUT=${2:-screenshots}
 BUNDLE=com.cyberameen.wanderkin
 mkdir -p "$OUT"
+echo "starting $(date -u +%H:%M:%S)" >> "$OUT/log.txt"
 DEVICE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$DEVICE" ] || { echo "No Pro Max simulator found"; xcrun simctl list devices available; exit 1; }
 echo "Using simulator $DEVICE"
 xcrun simctl boot "$DEVICE" 2>/dev/null || true
+echo "booting" >> "$OUT/log.txt"
 xcrun simctl bootstatus "$DEVICE" -b
+echo "booted" >> "$OUT/log.txt"
 xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl install "$DEVICE" "$APP"
 xcrun simctl privacy "$DEVICE" grant motion "$BUNDLE" 2>/dev/null || true
@@ -45,8 +48,10 @@ if [ "${3:-}" = "polish" ]; then
   note "simulator ready"
   pshot() { # name, seconds to wait, then launch arguments
     local name=$1 wait=$2; shift 2
+    note "$name: starting"
     limit 30 xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || note "$name: terminate said $?"
     limit 60 xcrun simctl launch "$DEVICE" "$BUNDLE" -WKDemo 1 "$@" >/dev/null 2>>"$LOG" || { note "$name: LAUNCH FAILED ($?)"; return 0; }
+    note "$name: launched"
     sleep "$wait"
     limit 60 xcrun simctl io "$DEVICE" screenshot "$OUT/$name.png" >/dev/null 2>&1 || { note "$name: SCREENSHOT FAILED ($?)"; return 0; }
     sips -Z 1434 -s format jpeg -s formatOptions 80 "$OUT/$name.png" --out "$OUT/$name.jpg" >/dev/null
@@ -55,6 +60,9 @@ if [ "${3:-}" = "polish" ]; then
   }
   # The cloud simulator has no graphics chip and is slow to show a fresh launch, so waits are generous.
   pshot warmup            12 -WKTab home -WKNight 1
+  pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
+  pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
+  pshot home-day          14 -WKTab home -WKNight 0
   pshot hatch-1-egg       10 -WKTab home -WKNight 0 -WKScreen hatch
   pshot hatch-2-auto8      8 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
   pshot hatch-3-auto10    10 -WKTab home -WKNight 0 -WKScreen hatch -WKHatchAuto 1
@@ -63,10 +71,6 @@ if [ "${3:-}" = "polish" ]; then
   pshot hatch-6-mythic10  10 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
   pshot hatch-7-mythic    22 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 6
   pshot hatch-8-rare      20 -WKTab home -WKNight 1 -WKScreen hatch -WKHatchAuto 1 -WKKin 5
-  pshot card-cloud        14 -WKTab home -WKNight 1 -WKScreen card -WKKin 3
-  pshot card-mythic       14 -WKTab home -WKNight 1 -WKScreen card -WKKin 6
-  pshot home-day          14 -WKTab home -WKNight 0
-  pshot den-day           14 -WKTab den  -WKNight 0
   # Anything the app logged as a crash or hang while we were shooting.
   ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i wanderkin | tee -a "$LOG" || true
   echo "Saved to $OUT"
